@@ -36,11 +36,107 @@ PAGE_MARGIN_SOURCE = ENGINE_REGRESSION_SOURCE.with_name('page-margin-fonts-2.5.4
 PAGE_MARGIN_NATIVE = ENGINE_REGRESSION_SOURCE.with_name('page-margin-native-2.5.51.json')
 GENERATED_COUNTER_SOURCE = ENGINE_REGRESSION_SOURCE.with_name('generated-counters-2.5.51.json')
 FONT_CASCADE_SOURCE = ENGINE_REGRESSION_SOURCE.with_name('font-cascade-2.5.51.json')
+PAGE_STYLES_SOURCE = ENGINE_REGRESSION_SOURCE.with_name('page-styles.json')
+ENGINE_BASELINE = Path(__file__).with_name('engine-baseline.json')
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def verify_engine_reuse_evidence(report, build, package):
+    provenance = build.get('engineProvenance')
+    if not provenance and not report.get('engine_reuse'):
+        return
+    pin = json.loads(ENGINE_BASELINE.read_bytes())
+    expected = dict(schema='fullbleed.reused-engine.v1', sourceCommit=pin['sourceCommit'],
+                    packageVersion=pin['packageVersion'], packageSha256=pin['tarballSha256'],
+                    buildManifestSha256=pin['buildManifestSha256'], wasmSha256=pin['wasmSha256'],
+                    engineInputs=pin['engineInputs'])
+    require(provenance == report.get('engine_reuse') == expected,
+            'Reused engine provenance must match both the package and pinned public release')
+    require(build.get('adapterVersion') == package['fullbleed'].get('adapterVersion') == pin['adapterVersion']
+            and build.get('engineVersion') == report.get('engine_version') == pin['engineVersion']
+            and report.get('wasm_sha256') == pin['wasmSha256'], 'Reused engine or adapter version differs')
+    native_source = dict(kind='published-native-reference', packageVersion=pin['packageVersion'],
+        sourceCommit=pin['sourceCommit'], platform='linux', archiveSha256=pin['verificationArchiveSha256'],
+        manifestSha256=pin['nativeEvidenceManifestSha256'], nativeReportSha256=pin['nativeVerificationSha256'],
+        wasmSha256=pin['wasmSha256'])
+    require(report.get('native_source') == native_source, 'Published native reference provenance is incomplete')
+    rows = report.get('native_wasi_fixtures', [])
+    require(len(rows) == len({row.get('name') for row in rows}) == 421
+            and all(row.get('nativeEvidenceSource') == 'published:'+pin['packageVersion']
+                    and row.get('nativeWasiPdfEqual') is True and row.get('nativeWasiPreviewsEqual') is True
+                    for row in rows), 'Published native references must cover every fresh Wasm comparison')
+
+
+def verify_page_style_evidence(report):
+    source_bytes = PAGE_STYLES_SOURCE.read_bytes()
+    fixtures = {row['name']: row for row in json.loads(source_bytes)['cases']}
+    source_sha = hashlib.sha256(source_bytes).hexdigest()
+    evidence = report.get('page_styles', {})
+    require(evidence.get('sourceSha256') == source_sha, 'Page-style evidence targets another fixture source')
+    installed = evidence.get('installed', [])
+    identities = {(row.get('platform'), row.get('nodeVersion', '').split('.')[0]) for row in installed}
+    require(len(installed) == 9 and identities == {(p,n) for p in ['linux','win32','darwin'] for n in ['22','24','26']},
+            'Page styles require all nine installed package configurations')
+    reference = None
+    for row in installed:
+        require(row.get('ok') is True and row.get('packageVersion') == report['package_version']
+                and row.get('engineVersion') == report['engine_version'] and row.get('sourceSha256') == source_sha
+                and row.get('installedTarballSha256') == report['package_sha256']
+                and row.get('wasmSha256') == report['wasm_sha256'], 'Page-style render tested another package or engine')
+        cases = row.get('cases', [])
+        require(len(cases) == len(fixtures) and {case.get('name') for case in cases} == set(fixtures),
+                'Installed page-style fixtures are missing or duplicated')
+        outputs = {}
+        for case in cases:
+            expected = fixtures[case['name']]
+            require(case.get('pages') == expected['pages'] and case.get('engineVersion') == report['engine_version']
+                    and case.get('explicitPageRulePdfAndPreviewsEqual') is True
+                    and case.get('styledHtmlPdfAndPreviewsEqual') is True
+                    and re.fullmatch(r'[0-9a-f]{64}', case.get('pdfSha256',''))
+                    and len(case.get('previewSha256', [])) == expected['pages']
+                    and all(re.fullmatch(r'[0-9a-f]{64}', value) for value in case['previewSha256']),
+                    'Page-style PDF, preview or HTML export comparison failed')
+            outputs[case['name']] = (case['pdfSha256'], case['previewSha256'])
+        reference = reference or outputs
+        require(outputs == reference, 'Page-style bytes differ across installed platforms')
+    inspections = evidence.get('inspections', [])
+    require(len(inspections) == 2 and {row.get('platform') for row in inspections} == {'linux','win32'},
+            'Page-style geometry requires independent Windows and Linux inspections')
+    for row in inspections:
+        require(row.get('ok') is True and row.get('sourceSha256') == source_sha
+                and row.get('packageVersion') == report['package_version'] and row.get('engineVersion') == report['engine_version']
+                and row.get('installedTarballSha256') == report['package_sha256'], 'Page geometry inspected another package')
+        records = row.get('records', [])
+        require(len(records) == len(fixtures) and {r.get('name') for r in records} == set(fixtures),
+                'Page geometry inspection is incomplete')
+        for case in records:
+            expected = fixtures[case['name']]
+            require(case.get('pages') == expected['pages'] and case.get('textWithinPage') is True
+                    and case.get('embeddedFonts') and case.get('pdfSha256') == reference[case['name']][0]
+                    and case.get('paperSizePt') == [mm*72/25.4 for mm in expected['sizeMm']],
+                    'Page-style paper geometry, font or text evidence differs')
+    browsers = evidence.get('browsers', [])
+    require(len(browsers) == 3 and all(len(row.get('browsers', [])) == 1 for row in browsers)
+            and {row['browsers'][0].get('browser') for row in browsers}
+            == {'chrome','firefox','webkit'}, 'Page styles require all three browsers')
+    for row in browsers:
+        require(row.get('ok') is True and row.get('packageVersion') == report['package_version']
+                and row.get('engineVersion') == report['engine_version'] and row.get('sourceSha256') == source_sha
+                and row.get('installedTarballSha256') == report['package_sha256']
+                and row.get('wasmSha256') == report['wasm_sha256'] and len(row.get('browsers', [])) == 1,
+                'Page-style browser checked another package')
+        browser = row['browsers'][0]
+        cases = browser.get('cases', [])
+        require(not browser.get('errors') and len(cases) == len(fixtures)
+                and {case.get('name') for case in cases} == set(fixtures), 'Page-style browser coverage is incomplete')
+        require(all(case.get('pages') == fixtures[case['name']]['pages']
+                    and case.get('pdfSha256') == reference[case['name']][0]
+                    and case.get('nodePdfAndPreviewsEqual') is True and case.get('htmlCssExportsEqual') is True
+                    and case.get('cssomPageRules') for case in cases), 'Page-style browser output differs')
 
 
 def verify_component_evidence(report):
@@ -707,6 +803,8 @@ def verify_binding(version, run_id, run, release, tag_commit, report):
             verify_generated_counter_evidence(report)
         if release_version >= (0, 9, 4):
             verify_font_cascade_evidence(report)
+        if release_version >= (0, 9, 6):
+            verify_page_style_evidence(report)
 
 
 def verify_tarball(data, info, report):
@@ -738,6 +836,7 @@ def verify_tarball(data, info, report):
             build = json.load(archive.extractfile('package/dist/build.json'))
             require(wasm_sha == build['files']['dist/engine.wasm']['sha256'] == report.get('wasm_sha256'),
                     'Radial evidence does not identify the actual packaged WASM bytes')
+            verify_engine_reuse_evidence(report, build, package)
     require(all(item['tarball_sha256'] == sha for item in report['installed_matrix']), 'Matrix tested another tarball')
     if tuple(map(int, info['version'].split('.'))) >= (0, 3, 0):
         require({'dist/browser/client.js', 'dist/browser/worker.js', 'dist/browser/asset-manifest.json', 'src/browser.d.ts', 'src/copy-browser-assets.cjs'}.issubset(names),

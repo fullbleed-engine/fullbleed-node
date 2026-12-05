@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 import { Document, Box, Text, Paragraph, Strong, Header, Footer, Heading, LineBreak,
   Section, LayoutGrid, Table, TableCaption, THead, TBody, Tr, Th, Td } from 'fullbleed/ui';
-import { invoiceStyles } from './styles.mjs';
+import { invoicePageStyle, invoiceStyles } from './styles.mjs';
 import { money } from './document.mjs';
 
 export interface Item { name: string; detail: string; quantity: number; rate_cents: number; progress: number }
@@ -43,7 +43,7 @@ function PaymentNote({ paid }: { paid: boolean }) {
   </Box>;
 }
 export function Invoice({ data }: { data: InvoiceData }) {
-  return <Document title="Northstar Studio / Invoice" lang="en" styles={invoiceStyles}>
+  return <Document title="Northstar Studio / Invoice" lang="en" pageStyle={invoicePageStyle} styles={invoiceStyles}>
     <Header className="brand"><Paragraph className="wordmark">NORTHSTAR / STUDIO</Paragraph>
       <Paragraph className="brand-note">{'Independent design.\nThoughtful by nature.'}</Paragraph></Header>
     <Section className="intro"><Paragraph className="eyebrow">{`Invoice ${data.number} · ${data.period}`}</Paragraph>

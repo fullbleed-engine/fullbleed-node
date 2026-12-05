@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 import { StyleSheet } from "fullbleed/ui";
 
+export const invoicePageStyle = Object.freeze({ size: 'A4', margin: '17mm 18mm' });
 export const invoiceStyles = new StyleSheet({
-  "@page": {"size": "A4", "margin": "17mm 18mm"},
   "body": {"margin": "0", "fontFamily": "Inter", "fontSize": "10pt", "lineHeight": "1.5", "color": "#233c36", "background": "#fff"},
   "*": {"boxSizing": "border-box"},
   "h1, h2, p": {"margin": "0"},

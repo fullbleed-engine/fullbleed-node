@@ -117,9 +117,15 @@ export interface DocumentOptions {
   children?: Child;
   title?: string;
   lang?: string;
-  /** Authoring metadata only. Set actual PDF page geometry in styles or engine options. */
+  /** @deprecated Authoring metadata only. Use pageStyle.size for paper dimensions. */
   page?: string;
+  /** @deprecated Authoring metadata only. Use pageStyle.margin for page margins. */
   margin?: string;
+  /** Authored @page declarations, e.g. { size: 'A4', margin: '20mm' }.
+   * Captured once; document styles and explicit render/export overrides follow in cascade order.
+   * Included even when component defaults are disabled. Lengths need explicit CSS units.
+   */
+  pageStyle?: StyleFragment;
   /** Adds a class; does not load styles. Default false. */
   bootstrap?: boolean;
   styles?: SheetFragment;

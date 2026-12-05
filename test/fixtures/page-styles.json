@@ -1,0 +1,14 @@
+{
+  "schema": "fullbleed.page-style-cases.v1",
+  "cases": [
+    { "name": "a5-portrait", "pageStyle": { "size": "A5", "margin": "12mm" }, "sizeMm": [148, 210], "marginsMm": [12, 12, 12, 12], "pages": 1 },
+    { "name": "a4-landscape", "pageStyle": { "size": "A4 landscape", "margin": ["10mm", "15mm"] }, "sizeMm": [297, 210], "marginsMm": [10, 15, 10, 15], "pages": 1 },
+    { "name": "custom-card", "pageStyle": { "size": "100mm 80mm", "margin": "8mm" }, "sizeMm": [100, 80], "marginsMm": [8, 8, 8, 8], "pages": 1 },
+    { "name": "asymmetric", "pageStyle": [{ "size": "A5", "margin": "12mm" }, { "marginTop": "18mm", "marginLeft": "20mm" }], "sizeMm": [148, 210], "marginsMm": [18, 12, 12, 20], "pages": 1 },
+    { "name": "document-override", "pageStyle": { "size": "A5", "margin": "12mm" }, "styles": { "@page": { "size": "Letter", "margin": "20mm" } }, "sizeMm": [215.9, 279.4], "marginsMm": [20, 20, 20, 20], "pages": 1 },
+    { "name": "render-override", "pageStyle": { "size": "A5", "margin": "12mm" }, "overrides": { "@page": { "size": "110mm 90mm", "margin": "10mm" } }, "sizeMm": [110, 90], "marginsMm": [10, 10, 10, 10], "pages": 1 },
+    { "name": "first-page", "pageStyle": { "size": "A5", "margin": "12mm" }, "styles": { "@page :first": { "marginTop": "20mm" } }, "sizeMm": [148, 210], "marginsMm": [12, 12, 12, 12], "firstTopMm": 20, "pages": 2, "forceSecondPage": true },
+    { "name": "without-component-defaults", "pageStyle": { "size": "A5", "margin": "12mm" }, "includeComponentStyles": false, "sizeMm": [148, 210], "marginsMm": [12, 12, 12, 12], "pages": 1 },
+    { "name": "bottom-margin-flow", "pageStyle": { "size": "A5", "margin": "12mm", "marginBottom": "30mm" }, "sizeMm": [148, 210], "marginsMm": [12, 12, 30, 12], "pages": 2, "flowRows": 60, "rowHeightPt": 12 }
+  ]
+}

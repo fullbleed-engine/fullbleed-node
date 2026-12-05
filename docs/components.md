@@ -14,12 +14,11 @@ import { Document, Heading, Paragraph, Strong, Stack, StyleSheet } from 'fullble
 
 const Line = ({ label, amount }) => Paragraph(Strong(label), ': ', amount);
 const styles = new StyleSheet({
-  '@page': { size: 'A4', margin: '18mm' },
   body: { fontFamily: 'Inter', color: '#233c36' },
   h1: { fontSize: '32pt', letterSpacing: '-1pt' },
   p: { margin: 0 },
 });
-const Invoice = ({ customer, items }) => Document({ title: 'Invoice', styles },
+const Invoice = ({ customer, items }) => Document({ title: 'Invoice', pageStyle: { size: 'A4', margin: '18mm' }, styles },
   Stack({ gap: '12pt' }, Heading({ level: 1 }, 'Made for ', customer),
     items.map(item => Line(item))));
 
@@ -32,7 +31,7 @@ await writeFile('invoice.pdf', result.pdf);
 await writeFile('invoice.png', result.previews[0]);
 ```
 
-Save this as `invoice.mjs`, install `fullbleed@0.7.1`, and run `node invoice.mjs`
+Save this as `invoice.mjs`, install `fullbleed@0.9.6`, and run `node invoice.mjs`
 with Node 22 or newer. Functions need no special wrapper. The optional
 `component(fn)` identity helper preserves the function and its types.
 
@@ -51,7 +50,7 @@ function Line({ label, amount }: { label: string; amount: string }) {
   return <Paragraph><Strong>{label}</Strong>: {amount}</Paragraph>;
 }
 function Invoice({ customer }: { customer: string }) {
-  return <Document title="Invoice" styles={{ '@page': { size: 'A4', margin: '18mm' } }}>
+  return <Document title="Invoice" pageStyle={{ size: 'A4', margin: '18mm' }}>
     <Stack gap="12pt">
       <Heading level={1}>Made for {customer}</Heading>
       <Line label="Design" amount="$120.00" />
@@ -237,7 +236,7 @@ unit: use `'12pt'`, `'4mm'`, or `'1.5em'` where a length needs a unit. Custom pr
 names preserve case. `StyleSheet` accepts ordered rule maps, raw CSS and other
 stylesheets; use raw CSS for nested at-rules.
 
-`document.toCss(...overrides)` returns layout defaults, document styles and then
+`document.toCss(...overrides)` returns layout defaults, page styles, document styles and then
 overrides in cascade order. `document.toHtml()` returns HTML only. When calling
 the underlying API yourself, pass both: `renderPdf({ html: doc.toHtml(), css: doc.toCss() })`.
 Starting with 0.7.1, the pinned engine also reads supported static `<style>` sheets
@@ -246,9 +245,38 @@ defaultStyles: false })` carries the component CSS with the HTML. The installed
 package checks both paths against the same seven component examples. Remote
 stylesheets are not fetched; supply their CSS explicitly.
 
-The document's `title` and `lang` describe its HTML. `page` and `margin` are
-authoring metadata; set actual PDF page geometry in `@page` CSS. They do not set
-PDF metadata or imply a standards profile. The renderer's existing
+### Paper size and margins
+
+Starting with 0.9.6, use `pageStyle` to author the document's `@page` declarations with the same style
+objects used by components:
+
+```javascript
+const report = Document({
+  title: 'Account summary',
+  pageStyle: { size: 'A5', margin: '12mm', marginBottom: '18mm' },
+}, Heading({ level: 1 }, 'Account summary'), Paragraph('Prepared for Northstar Studio'));
+
+await report.renderPdf(renderPdf);
+const printableHtml = report.toHtml({ includeStyles: true });
+```
+
+Use `'A4 landscape'` for orientation or `'148mm 210mm'` for custom dimensions.
+Lengths require units, just as in component styles. Style fragments can compose a
+base page setup: `pageStyle: [stationeryPage, { marginTop: '30mm' }]`. Inputs are
+captured when the document is created; changing a shared style later does not
+change an existing document.
+
+Page styles remain active with `includeComponentStyles: false`. More specific
+rules, such as `styles: { '@page :first': { marginTop: '30mm' } }`, use the usual
+CSS cascade. Document styles and render/export style overrides follow the page
+rule, so an explicit override can replace its size or margins. Styled HTML
+includes the rule; unstyled HTML omits it. Omitting `pageStyle` preserves the
+existing output.
+
+The document's `title` and `lang` describe its HTML. The older `page` and `margin`
+options are deprecated authoring metadata; they do not set paper geometry. Use
+`pageStyle` or explicit `@page` CSS for that. These options do not set PDF metadata
+or imply a standards profile. The renderer's existing
 `defaultStyles` option is preserved; use `false` when your stylesheet owns all
 font defaults.
 

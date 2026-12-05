@@ -6,9 +6,12 @@ const Amount = ui.component((value: number) => ui.el('p', null, value));
 const html: string = ui.document({ title: 'CJS' }, Amount(12)).toHtml();
 const styled: string = ui.Document(Amount(12)).toHtml({ includeStyles: true, styles: 'p { color:navy }' });
 const plain: string = ui.toHtml(Amount(12), { includeStyles: false });
+const page: string = ui.Document({ pageStyle: { size: 'A5', margin: '12mm' } }).toCss();
+// @ts-expect-error CommonJS also rejects invalid page-style values.
+ui.Document({ pageStyle: true });
 // @ts-expect-error Export options also remain checked through CommonJS declarations.
 ui.toHtml(Amount(12), { includeStyles: false, styles: 'p {}' });
-void [styled, plain];
+void [styled, plain, page];
 void html;
 // @ts-expect-error Types survive the CommonJS export.
 Amount('twelve');

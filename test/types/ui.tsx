@@ -4,7 +4,7 @@ import { Document, Paragraph, Strong, Heading, Stack, Row, LayoutGrid, Image, Li
 
 const Label = component(({ value, children }: { value: string; children?: Child }) =>
   <Paragraph><Strong>{value}</Strong>{children}</Paragraph>);
-const Page = () => <Document title="Report" styles={new StyleSheet({ '@page': { size: 'A4' } })}>
+const Page = () => <Document title="Report" pageStyle={{ size: 'A4', margin: '20mm' }} styles={new StyleSheet({ h1: { color: 'navy' } })}>
   <Heading level={1}>Report</Heading>
   <Stack gap="12pt"><Label value="Total">{0}</Label>{false}{[<Paragraph key="a">One</Paragraph>]}</Stack>
   <Row wrap={false} justify="space-between"><Paragraph>Left</Paragraph><Paragraph>Right</Paragraph></Row>
@@ -28,9 +28,11 @@ const level = <Heading level={7}>Invalid</Heading>;
 const alt = <Image src="asset:logo" />;
 // @ts-expect-error Row wrapping is a boolean, not CSS text.
 const wrap = <Row wrap="wrap" />;
+// @ts-expect-error Page styles use declaration fragments, not booleans other than false.
+const pageStyle = <Document pageStyle={true}>Invalid page style</Document>;
 // @ts-expect-error Async components are not static document components.
 const Async = <AsyncComponent />;
 async function AsyncComponent() { return <Paragraph>Async</Paragraph>; }
 // @ts-expect-error Object representations cannot become text.
 const object = <Paragraph>{{ customer: 'Alice' }}</Paragraph>;
-void [missing, bad, level, alt, wrap, Async, object];
+void [missing, bad, level, alt, wrap, pageStyle, Async, object];

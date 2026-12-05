@@ -1,0 +1,20 @@
+{
+  "schema": "fullbleed.engine-baseline.v1",
+  "packageVersion": "0.9.5",
+  "adapterVersion": "0.9.5",
+  "engineVersion": "2.5.51",
+  "sourceCommit": "b832c653a170174767d8316b8de23eef08d76cfd",
+  "tarballSha256": "d8280126d561bb731aea6aa1a762aa5dbd6b6c3136c35e89ec360448e9dee86c",
+  "buildManifestSha256": "4b232d736e8e9ba669e73a54fe193674bbc0fc22d9766b793b893415de1bc66f",
+  "wasmSha256": "be9031ffa038841e0a11283549940d3c75a396bb1795d6bee6c53aa1343bef8b",
+  "verificationArchiveSha256": "9eb126cc76efef3e67198d10cb196ea0c18bbae82af4924c5943308c143826d6",
+  "releaseVerificationSha256": "84c981da21515cc6e3f167c31f1cebcd77eac06b858f3ef5efc13452f76107de",
+  "nativeVerificationSha256": "7438f6d980e5d0d1da0f54524eb2852c227fdab6b8c48c97e397e0c1b6071064",
+  "nativeEvidenceManifestSha256": "2cb4cfd2792b82784316419cb9e90f6db0472d1bbcfe799d2b443a3f7e7b902b",
+  "engineInputs": {
+    "engine/.cargo/config.toml": "cfabd1f210701e6d3b62378228ec46934f5a57ebab637e3acf1b5a6b30b7360c",
+    "engine/Cargo.lock": "a29d17f899612bca5e0fcc17dea4a6edf0b7ea4cba3fab7f4e82ff174ba11a03",
+    "engine/Cargo.toml": "299114e3bc9945ac62d2b22f9d4da21e072f35387db7854175186c8a6a08fe5f",
+    "engine/src/main.rs": "d23b72a6461b3e13c5ddf68f639d6dd1444c98951dbbecf936b2969c516b9094"
+  }
+}
