@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { component, Document, Box, Text, Paragraph, Strong, Header, Footer, Heading,
   LineBreak, Section, LayoutGrid, Table, TableCaption, THead, TBody, Tr, Th, Td } from 'fullbleed/ui';
-import { invoiceStyles } from './styles.mjs';
+import { invoicePageStyle, invoiceStyles } from './styles.mjs';
 
 export function money(cents) {
   if (!Number.isSafeInteger(cents)) throw new TypeError('Amounts must be safe integer cents');
@@ -35,7 +35,7 @@ export const PaymentNote = component(({ paid }) => Box(
   Paragraph({ className: 'note' }, Strong('Onward, together.'),
     'Please include the invoice number with your payment. We’re grateful to be part of what comes next.'),
   paid && Paragraph({ style: { fontSize: '8pt', marginTop: '6pt' } }, 'This invoice has been settled.')));
-export const Invoice = component(({ data }) => Document({ title: 'Northstar Studio / Invoice', lang: 'en', styles: invoiceStyles },
+export const Invoice = component(({ data }) => Document({ title: 'Northstar Studio / Invoice', lang: 'en', pageStyle: invoicePageStyle, styles: invoiceStyles },
   Header({ className: 'brand' }, Paragraph({ className: 'wordmark' }, 'NORTHSTAR / STUDIO'),
     Paragraph({ className: 'brand-note' }, 'Independent design.\nThoughtful by nature.')),
   Section({ className: 'intro' }, Paragraph({ className: 'eyebrow' }, `Invoice ${data.number} · ${data.period}`),

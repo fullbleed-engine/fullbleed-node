@@ -7,9 +7,12 @@ const html: string = toHtml(document({ title: 'Report' }, rows));
 const styled: string = document(rows).toHtml({ includeStyles: true, styles: { '.line': { color: 'navy' } } });
 const plain: string = Line({ label: 'Total', amount: 12 }).toHtml({ includeStyles: false });
 const fragment: string = toHtml(rows, { includeStyles: true });
+const page: string = document({ pageStyle: [style({ size: 'A5' }), { margin: '12mm' }] }, rows).toCss();
+// @ts-expect-error Page declarations cannot contain nested objects.
+document({ pageStyle: { margin: { top: '12mm' } } });
 const includeStyles: boolean = Math.random() > 0.5;
 toHtml(rows, { includeStyles });
-void [styled, plain, fragment];
+void [styled, plain, fragment, page];
 // @ts-expect-error Styles must explicitly be included when supplying export CSS.
 toHtml(rows, { styles: 'p { color:red }' });
 // @ts-expect-error Unstyled HTML cannot also request CSS overrides.

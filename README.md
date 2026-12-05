@@ -6,10 +6,12 @@ no Python, Rust compiler, browser, or system fonts. MIT licensed.
 
 Use `fullbleed` in Node.js, `fullbleed/browser` in a web application, or
 [`fullbleed/cloudflare`](docs/cloudflare.md) inside a Cloudflare Worker.
-Package **0.9.5** wraps the published **Fullbleed 2.5.51** engine.
+Package **0.9.6** wraps the published **Fullbleed 2.5.51** engine.
 
-This release fixes a Windows worker-startup cancellation race. Aborted renders
-release their worker before the queue starts the next render.
+Set paper size and margins directly on a component document with
+`pageStyle: { size: 'A4', margin: '20mm' }`. It composes like component styles and
+is included in styled HTML exports. See [page styling](docs/components.md#paper-size-and-margins).
+This JavaScript release reuses the verified engine from 0.9.5.
 
 A winning `font-family` declaration replaces an earlier variable-based
 family. If its variable cannot resolve, the text inherits its parent
@@ -55,7 +57,7 @@ await writeFile('invoice.png', result.previews[0]);
 Open `invoice.pdf` or its PNG preview. Inter is the default font. CommonJS also
 works: `const { renderPdf } = require('fullbleed')`. TypeScript declarations are
 included. For a pinned installation, use
-`npm install --save-exact fullbleed@0.9.0`.
+`npm install --save-exact fullbleed@0.9.6`.
 
 Prefer components? [Compose documents with functions or JSX](#compose-documents-with-components)
 and export HTML with or without styles using `fullbleed/ui`.
@@ -98,8 +100,7 @@ import { renderPdf } from 'fullbleed';
 import { Document, Heading, Paragraph, Strong, Stack, StyleSheet } from 'fullbleed/ui';
 
 const Line = ({ label, amount }) => Paragraph(Strong(label), ': ', amount);
-const invoice = Document({ title: 'Invoice', styles: new StyleSheet({
-  '@page': { size: 'A4', margin: '20mm' },
+const invoice = Document({ title: 'Invoice', pageStyle: { size: 'A4', margin: '20mm' }, styles: new StyleSheet({
   h1: { color: '#175c52' },
 }) }, Stack({ gap: '12pt' },
   Heading({ level: 1 }, 'Invoice NS-1042'),
@@ -476,20 +477,24 @@ with independent text, color, and Chrome print expectations.
 
 ## Build and verify from source
 
-Contributors need Node.js 22+ and Rust 1.97.0 with the WASI target. The independent
-PDF checks also use Python with the test-only readers listed below. Package users
-do not need a compiler or Python. Dependencies are pinned in both lockfiles.
+For JavaScript-only changes, contributors can reuse the checksum-pinned published
+engine with Node.js 22+ and Python 3.11+. This verifies the unchanged Rust inputs,
+fonts, package and engine bytes, then rebuilds the JavaScript bundles. The independent
+PDF checks use the test-only readers below. Package users need neither Python nor
+a compiler. See [engine reuse and native builds](docs/engine-reuse.md).
 
 ```bash
-rustup target add wasm32-wasip1
 npm ci --ignore-scripts
-npm run build
+python tools/prepare-engine-baseline.py --native-evidence
+npm run build:reuse -- --baseline-dir target/published-engine-baseline/baseline --tarball target/published-engine-baseline/fullbleed-0.9.5.tgz
 npm test
 npm run check:types
-npm run verify:native
+npm run verify:native -- --native-baseline target/published-engine-baseline/native-evidence --summary
 npm run verify:pack
 python -m pip install pypdf==6.19.0 pypdfium2==5.14.0 fonttools==4.65.0 pillow==12.3.0
 npm run verify:text
+npm run render:page-styles
+npm run verify:page-styles
 npm run render:fonts
 npm run verify:fonts
 npm run render:families

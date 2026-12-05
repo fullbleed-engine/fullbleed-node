@@ -134,11 +134,12 @@ function toHtml(node, options) {
 }
 
 class DocumentArtifact {
+  #pageCss;
   constructor(options = {}, children) {
     if (!plain(options)) throw new TypeError('Document options must be a plain object');
     const extracted = extractChildren(options, children);
     const { title = 'fullbleed document', lang = 'en', page = 'LETTER', margin = '0.5in', bootstrap = false,
-      styles, includeComponentStyles = true, ...unknown } = extracted.props;
+      pageStyle, styles, includeComponentStyles = true, ...unknown } = extracted.props;
     delete unknown.key;
     if (Object.keys(unknown).length) throw new TypeError(`Unknown Document option: ${Object.keys(unknown)[0]}`);
     if ([title, lang, page, margin].some(value => typeof value !== 'string')) throw new TypeError('Document metadata must be strings');
@@ -147,6 +148,8 @@ class DocumentArtifact {
     this.lang = lang.trim() || 'en';
     this.page = page;
     this.margin = margin;
+    const pageDeclarations = style(pageStyle).toCss();
+    this.#pageCss = pageDeclarations ? `@page { ${pageDeclarations} }` : '';
     this.styles = new StyleSheet(styles);
     this.includeComponentStyles = includeComponentStyles;
     this.root = el('main', { class_name: 'fb-document-root report-root' + (bootstrap ? ' fb-bootstrap-enabled' : ''),
@@ -161,7 +164,7 @@ class DocumentArtifact {
       `<title>${escape(this.title)}</title>${sheet}</head><body>${render(this.root, includeStyles === false)}</body></html>`;
   }
   toCss(...overrides) {
-    return new StyleSheet(this.includeComponentStyles && componentStyles(), this.styles, ...overrides).toCss();
+    return new StyleSheet(this.includeComponentStyles && componentStyles(), this.#pageCss, this.styles, ...overrides).toCss();
   }
   renderPdf(renderer, options) { return renderDocument(this, renderer, options); }
 }

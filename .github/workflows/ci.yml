@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      rebuild_engine:
+        description: 'Explicitly rebuild Rust instead of reusing the pinned published engine'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,28 +20,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+        if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
         with:
           toolchain: '1.97.0'
           targets: wasm32-wasip1
           components: rustfmt
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: cargo fmt --manifest-path engine/Cargo.toml --check
+        if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
       - run: npm run build
+        if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
+      - name: Reuse the checksum-pinned published engine without compiling Rust
+        if: github.event_name != 'workflow_dispatch' || !inputs.rebuild_engine
+        run: |
+          python tools/prepare-engine-baseline.py --native-evidence
+          node tools/build-from-package.mjs --baseline-dir target/published-engine-baseline/baseline --tarball target/published-engine-baseline/fullbleed-0.9.5.tgz
       - run: npm test
       - run: npm run check:types
       - run: npm run verify:native
+        if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
+      - name: Compare fresh Wasm output with authenticated published native evidence
+        if: github.event_name != 'workflow_dispatch' || !inputs.rebuild_engine
+        run: npm run verify:native -- --native-baseline target/published-engine-baseline/native-evidence --summary
       - run: npm run example
       - run: node examples/render-queue.mjs
       - run: npm run verify:pack
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - run: python -m pip install pypdf==6.19.0 pypdfium2==5.14.0 fonttools==4.65.0 pillow==12.3.0
+      - name: Verify component page styles from the installed package
+        run: |
+          node tools/render-page-styles.mjs
+          python tools/verify-page-styles.py
       - name: Read installed batch outputs and actual README examples independently
         run: python tools/verify-batches.py
       - name: Verify the packed Workers entry in local workerd
@@ -169,6 +192,7 @@ jobs:
             output/native-verification/**/style.css
             output/native-verification/**/records.json
             output/native-verification/**/result.json
+            output/page-styles/
             output/batch-verification/
             output/pack-verification/batch-tests.log
             output/pack-verification/installed-batches.log
@@ -236,6 +260,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
@@ -252,6 +278,7 @@ jobs:
       - run: npm test
       - run: npm run check:types
       - run: npm run verify:pack -- --package-dir input
+      - run: node tools/render-page-styles.mjs
       - uses: actions/setup-python@v6
         if: matrix.os == 'windows-latest' && matrix.node == '22'
         with:
@@ -272,6 +299,7 @@ jobs:
           python tools/verify-font-cascade.py output/font-cascade
           node tools/render-generated-counters.mjs
           python tools/verify-generated-counters.py output/generated-counters
+          python tools/verify-page-styles.py
           npm run render:inline
           npm run verify:inline
           npm run render:standard
@@ -305,6 +333,7 @@ jobs:
         with:
           name: node-windows-font-evidence
           path: |
+            output/page-styles/
             output/font-subsets/
             output/font-families/
             output/page-margin-fonts/
@@ -343,6 +372,7 @@ jobs:
           name: node-installed-${{ matrix.os }}-${{ matrix.node }}
           path: |
             output/pack-verification/verification.json
+            output/page-styles/
             output/pack-verification/queue-tests.log
             output/pack-verification/startup-cancellation.log
             output/pack-verification/default-styles-tests.log
@@ -386,6 +416,7 @@ jobs:
           path: input
       - run: npm run verify:pack -- --package-dir input
       - run: npm run verify:browser:prepare
+      - run: node tools/render-page-styles.mjs
       - run: python -m pip install -r tools/browser-requirements.txt
       - name: Use the reachable official Ubuntu mirrors
         run: |
@@ -401,6 +432,7 @@ jobs:
         timeout-minutes: 5
       - run: python tools/check-browser.py --browser ${{ matrix.browser }} --label ci
       - run: python tools/check-html-export.py --browser ${{ matrix.browser }} --label ci
+      - run: python tools/check-page-styles-browser.py --browser ${{ matrix.browser }}
       - run: python tools/verify-engine-regressions.py output/browser-${{ matrix.browser }}-ci --browser
       - run: python tools/verify-hidden-text.py output/browser-${{ matrix.browser }}-ci --browser
       - run: python tools/verify-engine-paint.py output/browser-${{ matrix.browser }}-ci --browser
@@ -419,4 +451,6 @@ jobs:
             output/browser-verification/*.png
             output/browser-${{ matrix.browser }}-ci/
             output/html-export-${{ matrix.browser }}-ci/
+            output/page-styles/
+            output/page-styles-browser-${{ matrix.browser }}/
           retention-days: 14

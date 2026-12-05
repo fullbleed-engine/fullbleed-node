@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { verifyEngineProvenance } from './engine-reuse.mjs';
 
 const root = new URL('../', import.meta.url);
 const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
@@ -9,6 +11,7 @@ const manifest = JSON.parse(await readFile(new URL('dist/build.json', root), 'ut
 assert.equal(manifest.packageVersion, pkg.version);
 assert.equal(manifest.engineVersion, pkg.fullbleed.engineVersion);
 assert.deepEqual(manifest.engineFeatures, ['svg_raster']);
+await verifyEngineProvenance(fileURLToPath(root), manifest, pkg);
 const notices = await readFile(new URL('dist/THIRD_PARTY_NOTICES.txt', root), 'utf8');
 for (const family of ['Liberation', 'NotoSans', 'NotoSansMath', 'NotoSansSymbols', 'NotoSansSymbols2']) {
   const path = `dist/preview-font-notices/LICENSE-${family}.txt`;

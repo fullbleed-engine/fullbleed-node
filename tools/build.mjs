@@ -19,8 +19,9 @@ function run(args, options = {}) {
 }
 run(['build', '--release', '--locked', '--target', 'wasm32-wasip1'], { stdio: 'inherit' });
 const metadata = JSON.parse(run(['metadata', '--format-version', '1', '--locked']));
-assert.equal(metadata.packages.find(p => p.name === 'fullbleed-node-adapter').version, pkg.version,
-  'The npm package and Rust adapter versions must match');
+const adapterVersion = metadata.packages.find(p => p.name === 'fullbleed-node-adapter').version;
+assert.equal(adapterVersion, pkg.fullbleed.adapterVersion ?? pkg.version,
+  'The declared Rust adapter version must match Cargo metadata');
 const core = metadata.packages.find(p => p.name === 'fullbleed');
 assert.equal(core.version, pkg.fullbleed.engineVersion);
 assert(core.source?.startsWith('registry+'), 'Build from the published crate');
@@ -63,7 +64,7 @@ for (const name of ['dist/engine.wasm', 'dist/THIRD_PARTY_NOTICES.txt', ...previ
   files[name] = { bytes: bytes.length, sha256: hash(bytes) };
 }
 const manifest = {
-  packageVersion: pkg.version, engineVersion: core.version, engineSource: `https://crates.io/crates/fullbleed/${core.version}`,
+  packageVersion: pkg.version, adapterVersion, engineVersion: core.version, engineSource: `https://crates.io/crates/fullbleed/${core.version}`,
   engineFeatures,
   target: 'wasm32-wasip1', memoryMaximumBytes: 536870912,
   fonts: ['Inter-Variable.ttf', 'DMSerifDisplay-Regular.ttf', 'DMSerifDisplay-Italic.ttf', 'BebasNeue-Regular.ttf'],
