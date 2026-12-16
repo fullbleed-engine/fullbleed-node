@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Markdown to PDF with custom CSS and fonts · Fullbleed</title>
+  <meta name="description" content="Open or paste Markdown, pick a print design, and download a PDF in your browser. Add a local font, edit CSS, or take the project into Node.js. No document upload.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v3M3 19l3-8h16l-3 8Z"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+  <header>
+    <div class="brand"><a href="https://docs.fullbleed.dev/" target="_blank" rel="noopener"><img src="icon.svg" alt="" width="30" height="30">Fullbleed</a>
+      <h1>Markdown to PDF</h1>
+    </div>
+    <nav aria-label="Resources"><a href="#guide">How it works</a>
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown" target="_blank" rel="noopener">Source ↗</a>
+    </nav>
+  </header>
+  <noscript>Enable JavaScript for local rendering or use the <a href="https://docs.fullbleed.dev/guides/markdown-pdf/">Python guide</a>.</noscript>
+  <main>
+    <div class="workspace" id="workspace" data-screen="edit">
+      <div class="toolbar">
+        <button id="open-file" class="btn"><svg aria-hidden="true"><use href="#open"/></svg>Open .md</button>
+        <input hidden id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+        <div class="settings">
+          <label>Design<select id="theme"><option value="field">Field notes</option><option value="studio">Studio</option><option value="ink">Black ink</option></select></label>
+          <label>Paper<select id="paper"><option>A4</option><option value="Letter">US Letter</option></select></label>
+        </div>
+        <button class="btn quiet" id="export" disabled title="Editable Markdown, CSS, assets and Node.js code in a ZIP"><svg aria-hidden="true"><use href="#code"/></svg>Export project</button>
+        <button class="btn primary" id="download" disabled><svg aria-hidden="true"><use href="#down"/></svg>Download PDF</button>
+      </div>
+      <div class="screens" role="group" aria-label="Workspace view">
+        <button id="edit-view" aria-pressed="true">Edit</button>
+        <button id="preview-view" aria-pressed="false">PDF preview</button>
+        <button class="btn" id="mobile-open"><svg aria-hidden="true"><use href="#open"/></svg>Open .md</button>
+      </div>
+      <div class="columns">
+        <section class="editor" aria-label="Source editor">
+          <div class="bar">
+            <div class="tabs" role="group" aria-label="Edit source">
+              <button id="md-tab" aria-pressed="true">Markdown</button>
+              <button id="css-tab" aria-pressed="false">Print CSS</button>
+            </div>
+            <button id="save" class="plain" title="Save Markdown"><svg aria-hidden="true"><use href="#down"/></svg><span>Save .md</span></button>
+          </div>
+          <textarea id="markdown" aria-label="Markdown source" placeholder="Paste Markdown or open a .md file…" wrap="soft" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div id="css-panel" hidden>
+            <p>Add rules after the design CSS. Save the full stylesheet to see both.</p>
+            <textarea id="custom" aria-label="Custom print CSS" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          </div>
+          <div class="lower">
+            <div class="tools">
+              <button class="plain" id="add-image"><svg aria-hidden="true"><use href="#photo"/></svg>Image</button>
+              <input hidden id="image-file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+              <button class="plain" id="add-font"><b aria-hidden="true">Aa</b><span>Body font</span></button>
+              <input hidden id="font-file" type="file" accept=".ttf,.otf">
+              <button id="remove-font" class="plain" hidden>Remove font</button>
+              <button class="plain" id="clear">New</button>
+            </div>
+            <div class="meta"><span id="filename"></span><span id="words"></span></div>
+          </div>
+        </section>
+        <section class="proof" aria-label="Generated PDF">
+          <div class="bar">
+            <strong>PDF preview</strong>
+            <div class="pages">
+              <button aria-label="Previous page" id="prev" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+              <span id="position">– / –</span>
+              <button aria-label="Next page" id="next" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+            <button class="plain" id="zoom" aria-pressed="false" disabled>Zoom in</button>
+          </div>
+          <div id="stage" tabindex="0" aria-label="Print preview area">
+            <div id="waiting">Preparing your first page…</div>
+            <img hidden id="page" alt="Rendered PDF page">
+          </div>
+        </section>
+      </div>
+      <div class="info">
+        <span class="private"><svg aria-hidden="true"><use href="#lock"/></svg>Rendered on this device</span>
+        <div class="feedback"><span id="status" role="status" aria-live="polite">Loading the editor…</span><button hidden id="action" class="plain">Cancel</button></div>
+      </div>
+      <p id="notice" hidden role="status"></p>
+    </div>
+
+    <section id="guide">
+      <h2>From a note to a printed page</h2>
+      <div class="help">
+        <div><h3>Start with your file</h3><p>Open a UTF-8 Markdown file or paste text over the sample. Tables, lists, quotes and fenced code are supported. Raw HTML prints as text. Links print their labels.</p>
+          <button class="text" id="sample">Load the example again</button></div>
+        <div><h3>Make it yours</h3><p>Choose A4 or US Letter. Add a TTF or OTF body font, attach a PNG or JPEG, or edit the print CSS. Images use bare filenames like <code>![Tree](oak.jpg)</code>. Unattached or remote images print as labels.</p></div>
+        <div><h3>Automate the next one</h3><p><strong>Export project</strong> saves your Markdown, print CSS, referenced images, selected font and a Node.js script. Extract the ZIP, then run <code>npm install --ignore-scripts</code> and <code>npm run render</code> with Node.js 22 or later.</p>
+          <a href="https://docs.fullbleed.dev/getting-started/node/">Node.js guide ↗</a> · <a href="https://docs.fullbleed.dev/guides/markdown-pdf/">Python guide ↗</a></div>
+      </div>
+      <p class="limits">Files stay in this tab. Save your work before leaving. The browser fetches the app, engine and bundled fonts from this host. Up to 200 KiB of Markdown, 32 KiB of CSS, 20 pages, 12 images and 20 MiB of local assets. Check the PDF before sharing it.</p>
+    </section>
+  </main>
+  <footer>
+    <span>Fullbleed <span id="version"></span></span>
+    <a href="fullbleed/LICENSE.txt">License</a>
+    <a href="fullbleed/THIRD_PARTY_NOTICES.txt">Notices</a>
+    <a href="parser-license.txt">Markdown parser</a>
+    <a href="https://docs.fullbleed.dev/support/">Support Fullbleed</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,242 @@
+"""Exercise the prepared or published site and run its exported Node project."""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+from urllib.parse import urlsplit, unquote
+from zipfile import ZipFile
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+from pypdf import PdfReader
+
+from prepare import ROOT, PACKAGES, fetch
+
+
+def package_files(location):
+    """Use only the compiled distributions validated by prepare.py, with no npm hooks."""
+    for name in PACKAGES:
+        with fetch(name) as tar:
+            package = location / "node_modules" / name
+            for item in tar.getmembers():
+                prefix = "package/"
+                if not item.isfile() or not item.name.startswith(prefix):
+                    continue
+                path = item.name[len(prefix):]
+                if path == "package.json" or path.startswith(("src/", "dist/", "assets/fonts/")):
+                    dest = package / path
+                    if not dest.resolve().is_relative_to(package.resolve()):
+                        raise ValueError(path)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with dest.open("xb") as output:
+                        output.write(tar.extractfile(item).read())
+
+
+def check_project(node, archive, pdf, expected, directory):
+    with ZipFile(archive) as z:
+        assert z.testzip() is None and set(z.namelist()) == expected
+        for script in ("render.mjs", "document.mjs"):
+            assert z.read(script) == (ROOT / script).read_text(encoding="utf-8").encode()
+        for name in expected:
+            target = directory / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as destination:
+                destination.write(z.read(name))
+        config = json.loads(z.read("package.json"))
+        assert config["dependencies"] == {name: pins[0] for name, pins in PACKAGES.items()}
+    package_files(directory)
+    subprocess.run([node, "render.mjs"], check=True, cwd=directory, timeout=90)
+    assert (directory / "document.pdf").read_bytes() == pdf.read_bytes(), "Node and browser PDF bytes differ"
+
+
+def check(args):
+    if not __debug__:
+        raise RuntimeError("Run with Python assertions enabled")
+    site = args.site.resolve(strict=True)
+    out = args.out
+    out.mkdir(parents=True, exist_ok=False)
+    url = args.url or "http://127.0.0.1:38965/fullbleed-node/"
+    prefix = urlsplit(url)
+    assert url.endswith("/")
+    pages, requests, errors, unexpected = {}, set(), [], []
+    # Use Playwright's route handler for local assets, with the same URL layout as Pages.
+    types = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html; charset=utf-8",
+             ".css": "text/css", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".ttf": "font/ttf"}
+
+    def route(handler):
+        request = handler.request
+        parts = urlsplit(request.url)
+        name = unquote(parts.path.removeprefix(prefix.path)) or "index.html"
+        path = (site / name).resolve()
+        if (request.method != "GET" or parts.netloc != prefix.netloc or parts.scheme != prefix.scheme
+                or not parts.path.startswith(prefix.path) or parts.query not in ("", "v=0.9.6")
+                or not path.is_relative_to(site) or not path.is_file()):
+            unexpected.append((request.method, parts.path[:80]))
+            handler.abort()
+            return
+        requests.add(name)
+        if args.url:
+            handler.continue_()
+        else:
+            handler.fulfill(body=path.read_bytes(), content_type=types[path.suffix])
+
+    def download(page, selector, name):
+        with page.expect_download(timeout=45000) as got:
+            page.click("#" + selector)
+        destination = out / name
+        got.value.save_as(destination)
+        return destination
+
+    def ready(page):
+        page.wait_for_selector("#status[data-kind=ok], #status[data-kind=error]", timeout=70000)
+        assert page.get_attribute("#status", "data-kind") == "ok", page.text_content("#status")
+        page.locator("#page").evaluate("image => image.decode()")
+        assert page.evaluate("!document.querySelector('#download').disabled")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    def text(path, size, count=None):
+        reader = PdfReader(path)
+        if count:
+            assert len(reader.pages) == count
+        for doc_page in reader.pages:
+            assert abs(float(doc_page.mediabox.width) - size[0]) < 1
+            assert abs(float(doc_page.mediabox.height) - size[1]) < 1
+        pages[path.name] = len(reader.pages)
+        return " ".join(" ".join(p.extract_text() for p in reader.pages).split())
+
+    def new_tab(browser, width, height):
+        ctx = browser.new_context(viewport={"width": width, "height": height}, accept_downloads=True)
+        ctx.route("**/*", route)
+        page = ctx.new_page()
+        page.set_default_timeout(45000)
+        page.on("pageerror", lambda error: errors.append(str(error)[:220]))
+        page.on("console", lambda msg: errors.append(msg.text[:220]) if msg.type == "error" else None)
+        response = page.goto(url, wait_until="domcontentloaded", timeout=65000)
+        assert response.status == 200
+        ready(page)
+        return page
+
+    letter, a4 = (612, 792), (595, 842)
+    common = {"START.md", "LICENSE", "package.json", "render.mjs", "document.mjs", "document.md",
+              "print.css", "assets.json"}
+    sample_pdf = out / "sample.pdf"
+    custom_pdf = out / "custom.pdf"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="chrome", headless=True)
+        page = new_tab(browser, 1370, 945)
+        page.screenshot(path=out / "desktop.png")
+        download(page, "download", sample_pdf.name)
+        sample_text = text(sample_pdf, a4, 1)
+        assert all(s in sample_text for s in ("A field guide to dusk", "18:55", "One last sketch"))
+        standard = download(page, "export", "sample.zip")
+        print("Sample PDF and project downloaded", flush=True)
+
+        page.set_input_files("#file", {"name": "brief.md", "mimeType": "text/markdown",
+                             "buffer": b"# Flight log\n\nLocal sample 37\n\n<script>1</script>\n\n![Remote](https://example.invalid/a.png)\n\n![Chart](chart.png)\n\n**End marker**"})
+        page.wait_for_selector('#filename:has-text("brief.md")')
+        ready(page)
+        assert "2 image label" in page.text_content("#status")
+        page.select_option("#theme", "studio")
+        page.select_option("#paper", "Letter")
+        page.click("#css-tab")
+        page.fill("#custom", "h1 { color: #ad3915; } p { font-size: 13pt; }")
+        css = download(page, "save", "print.css").read_text(encoding="utf-8")
+        assert "size: Letter" in css and "#ad3915" in css and "Bebas Neue" in css
+        page.click("#md-tab")
+        image = io.BytesIO()
+        Image.new("RGB", (100, 32), color=(205, 64, 39)).save(image, "PNG")
+        page.set_input_files("#image-file", {"name": "chart.png", "mimeType": "image/png", "buffer": image.getvalue()})
+        page.wait_for_selector('#status:has-text("1 image label"), #status[data-kind=error]')
+        ready(page)
+        font = ROOT.parents[1] / "test/fonts/family/LibreCaslonText[wght].ttf"
+        page.set_input_files("#font-file", str(font))
+        page.wait_for_selector("#remove-font:visible")
+        ready(page)
+        download(page, "download", custom_pdf.name)
+        custom_text = text(custom_pdf, letter, 1)
+        assert "Local sample 37" in custom_text and "<script>1</script>" in custom_text and "[Remote]" in custom_text
+        assert "End marker" in custom_text and b"LibreCaslon" in custom_pdf.read_bytes()
+        assert b"/Subtype /Image" in custom_pdf.read_bytes()
+        custom = download(page, "export", "custom.zip")
+        print("Local PNG, uploaded font, escaped HTML, print CSS, and Letter passed", flush=True)
+
+        # Editing invalidates the previous PDF immediately, even before a new worker is started.
+        page.fill("#markdown", "")
+        assert page.evaluate("document.querySelector('#download').disabled && document.querySelector('#export').disabled")
+        page.wait_for_selector('#status:has-text("Waiting")')
+        page.fill("#markdown", "## Lines\n\n" + "\n\n".join(f"Line {i:03}" for i in range(75)))
+        ready(page)
+        many = download(page, "download", "pages.pdf")
+        long_text = text(many, letter)
+        assert pages[many.name] >= 2 and all(f"Line {i:03}" in long_text for i in range(75))
+        page.click("#next")
+        assert page.text_content("#position").startswith("2 /")
+        page.click("#prev")
+        page.click("#zoom")
+        assert page.get_attribute("#zoom", "aria-pressed") == "true"
+        page.set_input_files("#file", {"name": "broken.md", "mimeType": "text/markdown", "buffer": b"\xff"})
+        page.wait_for_selector("#notice:visible")
+        assert "UTF-8" in page.text_content("#notice")
+        assert "Line 074" in page.input_value("#markdown")
+        # Cancel as soon as rendering starts, before either worker can finish.
+        page.evaluate("""() => {
+            const action = document.getElementById('action');
+            const observer = new MutationObserver(() => {
+                if (!action.hidden && action.textContent === 'Cancel') {
+                    observer.disconnect();
+                    action.click();
+                }
+            });
+            observer.observe(action, {attributes:true, childList:true});
+        }""")
+        page.fill("#markdown", "# Recovery check")
+        page.wait_for_selector('#status:has-text("Cancelled")')
+        assert page.evaluate("document.querySelector('#download').disabled")
+        page.click("#action")
+        ready(page)
+        page.fill("#markdown", "x" * (201 * 1024))
+        page.wait_for_selector("#status[data-kind=error]")
+        assert "200 KiB" in page.text_content("#status")
+        assert page.evaluate("document.querySelector('#download').disabled")
+        page.fill("#markdown", "# Recovered")
+        ready(page)
+        print("Stale download, pagination, zoom and invalid import checks passed", flush=True)
+        mobile = new_tab(browser, 390, 844)
+        mobile.screenshot(path=out / "mobile-edit.png")
+        mobile.click("#preview-view")
+        mobile.wait_for_selector("#page:visible")
+        mobile.screenshot(path=out / "mobile-preview.png")
+        assert download(mobile, "download", "mobile.pdf").read_bytes() == sample_pdf.read_bytes()
+        mobile.click("#edit-view")
+        mobile.select_option("#theme", "ink")
+        ready(mobile)
+        ink = download(mobile, "download", "ink.pdf")
+        assert ink.read_bytes() != sample_pdf.read_bytes()
+        assert "One last sketch" in text(ink, a4)
+        for width in (320, 768, 800, 1024):
+            mobile.set_viewport_size({"width": width, "height": 800})
+            assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        browser.close()
+    assert not errors and not unexpected, (errors, unexpected)
+    for pdf, archive, expected in [(sample_pdf, standard, common), (custom_pdf, custom, common | {"images/1.png", "body.ttf"})]:
+        with tempfile.TemporaryDirectory(prefix="fullbleed-md-") as folder:
+            check_project(args.node, archive, pdf, expected, Path(folder))
+    record = {"url": args.url or "local", "pages": pages, "observedGets": sorted(requests),
+              "unexpectedRequests": unexpected, "browserErrors": errors, "nodeMatchesBothPdfs": True,
+              "evidence": {f.name: sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.is_file()}}
+    (out / "verification.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    print("Verified desktop, mobile, all requests and both exported Node projects", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, default=ROOT / "output/site")
+    parser.add_argument("--out", type=Path, default=ROOT / "output/checks")
+    parser.add_argument("--url")
+    parser.add_argument("--node", default="node")
+    check(parser.parse_args())
