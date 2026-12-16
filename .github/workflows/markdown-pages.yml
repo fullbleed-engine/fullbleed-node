@@ -1,0 +1,63 @@
+name: Markdown PDF editor
+
+on:
+  pull_request:
+    paths: ['examples/markdown/**', '.github/workflows/markdown-pages.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified editor from main to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: markdown-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Assemble static files from verified browser distributions
+        run: python examples/markdown/prepare.py
+      - name: Test local rendering and both exported projects
+        run: |
+          python -m pip install --only-binary=:all: -r tools/browser-requirements.txt
+          python examples/markdown/check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: markdown-checks
+          path: examples/markdown/output/checks
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        with:
+          path: examples/markdown/output/site
+
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
