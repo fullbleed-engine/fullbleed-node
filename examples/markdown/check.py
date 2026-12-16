@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import argparse
-from hashlib import sha256
+from base64 import b64encode
+from hashlib import sha256, sha512
 import io
 import json
 from pathlib import Path
 import subprocess
+import tarfile
 import tempfile
 from urllib.parse import urlsplit, unquote
+from urllib.request import urlopen
 from zipfile import ZipFile
 
 from PIL import Image
@@ -18,10 +21,30 @@ from pypdf import PdfReader
 from prepare import ROOT, PACKAGES, fetch
 
 
+def wasi_distribution(name, version):
+    """Verify the same runtime package pinned by the Node integration."""
+    lock = json.loads((ROOT.parents[1] / "package-lock.json").read_bytes())
+    record = lock["packages"]["node_modules/" + name]
+    url = f"https://registry.npmjs.org/{name}/-/browser_wasi_shim-{version}.tgz"
+    assert record["version"] == version and record["resolved"] == url
+    with urlopen(url, timeout=45) as response:
+        data = response.read(2_000_000)
+    assert "sha512-" + b64encode(sha512(data).digest()).decode() == record["integrity"]
+    return tarfile.open(fileobj=io.BytesIO(data), mode="r:gz")
+
+
 def package_files(location):
-    """Use only the compiled distributions validated by prepare.py, with no npm hooks."""
-    for name in PACKAGES:
-        with fetch(name) as tar:
+    """Use the pinned browser bundles and the Node engine's explicit WASI dependency."""
+    wasi = "@bjorn3/browser_wasi_shim"
+    fullbleed = location / "node_modules/fullbleed/package.json"
+    for name in [*PACKAGES, wasi]:
+        if name == wasi:
+            dependencies = json.loads(fullbleed.read_bytes())["dependencies"]
+            assert set(dependencies) == {wasi}
+            archive = wasi_distribution(wasi, dependencies[wasi])
+        else:
+            archive = fetch(name)
+        with archive as tar:
             package = location / "node_modules" / name
             for item in tar.getmembers():
                 prefix = "package/"
@@ -35,6 +58,7 @@ def package_files(location):
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     with dest.open("xb") as output:
                         output.write(tar.extractfile(item).read())
+    assert (location / "node_modules" / wasi / "dist/index.js").is_file()
 
 
 def check_project(node, archive, pdf, expected, directory):
