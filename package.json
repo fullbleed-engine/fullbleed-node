@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.9.6",
-  "description": "Generate PDFs from HTML/CSS, components or JSX in Node.js, browsers and Cloudflare Workers, with bundled fonts and PNG previews.",
+  "version": "0.10.0",
+  "description": "HTML to PDF for Node.js, browsers and Cloudflare Workers. Use CSS, components or JSX with bundled fonts. Try npx fullbleed demo.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -74,6 +74,9 @@
     "src/",
     "dist/",
     "assets/fonts/",
+    "examples/invoice.html",
+    "examples/invoice.css",
+    "examples/invoice.mjs",
     "LICENSE",
     "README.md"
   ],
@@ -129,6 +132,7 @@
   "keywords": [
     "pdf",
     "html-to-pdf",
+    "pdf-cli",
     "pdf-generation",
     "fullbleed",
     "invoice",
@@ -153,6 +157,7 @@
     "wrangler": "4.151.3"
   },
   "bin": {
+    "fullbleed": "src/cli.cjs",
     "fullbleed-browser-assets": "src/copy-browser-assets.cjs"
   }
 }

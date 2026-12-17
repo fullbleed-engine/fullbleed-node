@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { checkInstalledCli } from './check-installed-cli.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'output/pack-verification');
@@ -37,7 +38,9 @@ for (const family of ['Liberation', 'NotoSans', 'NotoSansMath', 'NotoSansSymbols
   const required = `dist/preview-font-notices/LICENSE-${family}.txt`;
   assert(names.includes(required), 'Packed preview font notice is missing: ' + required);
 }
-assert(names.every(n => /^(?:dist\/|src\/|assets\/fonts\/|LICENSE$|README\.md$|package\.json$)/.test(n)), names);
+const demoFiles = ['examples/invoice.html', 'examples/invoice.css', 'examples/invoice.mjs'];
+for (const name of ['src/cli.cjs', ...demoFiles]) assert(names.includes(name), 'Missing CLI file: ' + name);
+assert(names.every(n => demoFiles.includes(n) || /^(?:dist\/|src\/|assets\/fonts\/|LICENSE$|README\.md$|package\.json$)/.test(n)), names);
 assert(!names.some(n => /(?:\.env|node_modules|target|test\/|engine\/)/.test(n)), names);
 const tarball = join(packageDirectory, packed.filename);
 assert.equal('sha512-' + createHash('sha512').update(await readFile(tarball)).digest('base64'), packed.integrity);
@@ -52,6 +55,7 @@ assert.deepEqual(Object.keys(tree.dependencies), ['fullbleed']);
 assert.deepEqual(Object.keys(tree.dependencies.fullbleed.dependencies), ['@bjorn3/browser_wasi_shim']);
 assert(!tree.dependencies.fullbleed.dependencies['@bjorn3/browser_wasi_shim'].dependencies);
 for (const name of names) assert.deepEqual(await readFile(join(install, 'node_modules/fullbleed', name)), await readFile(join(root, name)), name + ': installed bytes differ from verified source/build');
+const cliSmoke = await checkInstalledCli(install, cache, packed);
 const script = `
 import assert from 'node:assert/strict';
 import { renderPdf, FullbleedError, engineVersion } from 'fullbleed';
@@ -231,6 +235,6 @@ assert.equal(inline.stdout.trim().replaceAll('\r', ''), '1\n1');
 const report = { ok: true, node: process.version, platform: process.platform, package: packed.filename,
   tarballSha256: createHash('sha256').update(await readFile(tarball)).digest('hex'), files: names,
   freshCacheInstall: true, offlineInstallFromGeneratedLock: true, runtimePath: 'Node executable directory only', installDirectory: install.slice(output.length + 1),
-  inlineModule: true, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke };
+  inlineModule: true, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
 await writeFile(join(output, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));

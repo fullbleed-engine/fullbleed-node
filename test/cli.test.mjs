@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: MIT
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, writeFile, rm, readdir, link } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { renderPdf, version } from '../src/index.js';
+
+const cli = fileURLToPath(new URL('../src/cli.cjs', import.meta.url));
+async function fixture(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'fullbleed cli '));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  return {
+    path: name => join(dir, name),
+    read: name => readFile(join(dir, name)),
+    save: (name, data) => writeFile(join(dir, name), data),
+    list: () => readdir(dir),
+    run(args, { input, error } = {}) {
+      const p = spawnSync(process.execPath, [cli, ...args], { cwd: dir, input, timeout: 45000 });
+      assert.ifError(p.error);
+      assert.equal(p.signal, null);
+      if (error) {
+        assert.notEqual(p.status, 0);
+        assert.match(p.stderr.toString(), error);
+        assert.equal(p.stdout.length, 0);
+      } else {
+        assert.equal(p.status, 0, p.stderr.toString());
+      }
+      return p.stdout;
+    },
+  };
+}
+
+test('help, version and unknown commands never create output', async t => {
+  const { run, list } = await fixture(t);
+  for (const args of [[], ['--help'], ['render', '-h']]) assert.match(run(args).toString(), /npx fullbleed demo/);
+  assert(run(['-v']).toString().includes(version));
+  run(['install'], { error: /Choose demo or render/ });
+  run(['demo', '--force'], { error: /directory/ });
+  assert.deepEqual(await list(), []);
+});
+
+test('demo includes editable Northstar sources and protects an existing directory', async t => {
+  const { run, read, save } = await fixture(t);
+  const folder = 'Invoice project';
+  run(['demo', folder]);
+  const html = await read(folder + '/invoice.html'), css = await read(folder + '/invoice.css');
+  const expected = await renderPdf({ html: html.toString(), css: css.toString(), previewDpi: 96 });
+  assert.equal(expected.pages, 1);
+  assert.deepEqual(await read(folder + '/invoice.pdf'), expected.pdf);
+  assert.deepEqual(await read(folder + '/page-1.png'), expected.previews[0]);
+  assert.equal(JSON.parse(await read(folder + '/package.json')).dependencies.fullbleed, version);
+  await save(folder + '/invoice.html', 'Local edits');
+  run(['demo', folder], { error: /already exists/ });
+  assert.equal((await read(folder + '/invoice.html')).toString(), 'Local edits');
+});
+
+test('file, CSS and pipe modes agree with the Node API, including UTF-8 and multiple pages', async t => {
+  const { run, read, save } = await fixture(t);
+  const html = '<h1>Café</h1><p>Page 2</p>', css = '@page { size: A5 } p { break-before: page }';
+  await save('a b.HTM', '\ufeff' + html);
+  await save('print.css', css);
+  const result = await renderPdf({ html, css });
+  assert.equal(result.pages, 2);
+  run(['render', 'a b.HTM', '--css', 'print.css']);
+  assert.deepEqual(await read('a b.pdf'), result.pdf);
+  assert.deepEqual(run(['render', '-', '--css', 'print.css', '-o', '-'], { input: html }), result.pdf);
+  run(['render', '-', '--output', 'from stdin.pdf'], { input: html });
+  assert.deepEqual(await read('from stdin.pdf'), (await renderPdf({ html })).pdf);
+});
+
+test('aliases, local fonts and an explicit asset resolve identically to the API', async t => {
+  const { run, save } = await fixture(t);
+  const html = '<p>Caslon</p><img src="assets/art/logo.svg" width="90" height="30">';
+  const css = '@font-face{font-family:Brand;src:url("assets/Brand.ttf")}p{font-family:Brand}';
+  const logo = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="90" height="30"><rect width="90" height="30" fill="#a12"/></svg>');
+  const data = await readFile(new URL('./fonts/family/LibreCaslonText[wght].ttf', import.meta.url));
+  await save('real=logo.svg', logo);
+  await save('Brand.ttf', data);
+  await save('style.css', css);
+  const result = await renderPdf({ html, css, assets: { 'art/logo.svg': logo }, fonts: [{ name: 'Brand.ttf', data }] });
+  const args = ['render', '-', '--css', 'style.css', '--asset', 'art/logo.svg=real=logo.svg', '--font', 'Brand.ttf', '-o', '-'];
+  assert.deepEqual(run(args, { input: html }), result.pdf);
+  run([...args, '--asset', 'art/logo.svg=other.svg'], { input: html, error: /Duplicate asset/ });
+  run([...args, '--asset', '../parent=real=logo.svg'], { input: html, error: /Invalid asset path/ });
+});
+
+test('replacement is opt-in, protects inputs and preserves the old PDF on render failure', async t => {
+  const { run, save, read, path, list } = await fixture(t);
+  const html = '<p>A receipt</p>';
+  await save('receipt.html', html);
+  await save('receipt.pdf', 'Old document');
+  run(['render', 'receipt.html'], { error: /exists/ });
+  run(['render', '-', '-o', 'receipt.pdf', '--force'], { input: ' ', error: /INVALID_INPUT/ });
+  assert.equal((await read('receipt.pdf')).toString(), 'Old document');
+  run(['render', 'receipt.html', '--force']);
+  assert.deepEqual(await read('receipt.pdf'), (await renderPdf({ html })).pdf);
+  await link(path('receipt.html'), path('alias.pdf'));
+  run(['render', 'receipt.html', '--force', '-o', 'alias.pdf'], { error: /Refusing/ });
+  assert.equal((await read('alias.pdf')).toString(), html);
+  assert.equal((await list()).length, 3);
+});
+
+test('bad flags and invalid or oversized input fail without PDF output', async t => {
+  const { run, list } = await fixture(t);
+  for (const args of [[], ['a', 'b'], ['-', '-o', 'x.pdf', '-o', 'y.pdf'], ['-', '-o', 'x.css'],
+    ['-', '--unknown'], ['-', '-o', '-', '--force'], ['-', '-o', '-', '--asset', 'logo']]) {
+    run(['render', ...args], { input: 'Hi', error: /USAGE|ERR_PARSE_ARGS/ });
+  }
+  const args = ['render', '-', '-o', 'report.pdf'];
+  run(args, { input: Buffer.from([0xc3, 0x28]), error: /ENCODING|UTF-8/i });
+  run(args, { input: Buffer.alloc(4_000_001, 0x41), error: /4000000/ });
+  assert.deepEqual(await list(), []);
+});

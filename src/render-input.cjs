@@ -127,4 +127,4 @@ function stylesheet(job) {
   return (job.defaultStyles ? 'body { font-family: Inter; }\n' : '') + job.css;
 }
 
-module.exports = { FullbleedError, normalize, stylesheet };
+module.exports = { FullbleedError, normalize, stylesheet, sourceLimit, assetLimit };

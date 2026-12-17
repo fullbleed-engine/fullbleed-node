@@ -11,6 +11,32 @@ release_check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release_check)
 
 
+class CliReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.report = dict(package_version='0.10.0', package_sha256='a' * 64, installed_matrix=[
+            dict(os=os, node=node, tarball_sha256='a' * 64, cli=dict(version='0.10.0', demoPdf='b' * 64,
+                 demoPng='c' * 64, renderMatches=True, projectMatches=True, browserAssets=True))
+            for os in ('ubuntu-latest', 'windows-latest', 'macos-latest') for node in ('22', '24', '26')])
+
+    def test_matching_nine_installations(self):
+        release_check.verify_cli_evidence(self.report)
+
+    def test_cli_requires_the_same_demo_in_each_installation(self):
+        for key, value in [('version', '0.9.6'), ('demoPdf', 'd' * 64), ('demoPng', 'x'),
+                           ('renderMatches', False), ('projectMatches', False), ('browserAssets', False)]:
+            report = copy.deepcopy(self.report)
+            report['installed_matrix'][4]['cli'][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                release_check.verify_cli_evidence(report)
+
+    def test_duplicate_platform_or_unrelated_tarball_fails(self):
+        for field, value in [('os', 'windows-latest'), ('tarball_sha256', 'e' * 64)]:
+            report = copy.deepcopy(self.report)
+            report['installed_matrix'][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                release_check.verify_cli_evidence(report)
+
+
 class NamedFontEvidenceTests(unittest.TestCase):
     def setUp(self):
         evidence = dict(ok=True, fontSha256=hashlib.sha256(release_check.NAMED_FONT_FILE.read_bytes()).hexdigest(),

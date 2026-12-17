@@ -680,6 +680,26 @@ def verify_font_cascade_evidence(report):
 
 
 
+CLI_TEMPLATES = {'examples/invoice.' + suffix for suffix in ('html', 'css', 'mjs')}
+
+
+def verify_cli_evidence(report):
+    matrix = report['installed_matrix']
+    platforms = {'ubuntu-latest', 'windows-latest', 'macos-latest'}
+    require(len(matrix) == 9 and {(row['os'], row['node']) for row in matrix} ==
+            {(p, n) for p in platforms for n in ('22', '24', '26')}, 'CLI installation matrix is incomplete')
+    first = None
+    for row in matrix:
+        result = row.get('cli', {})
+        require(result.get('version') == report['package_version']
+                and row.get('tarball_sha256') == report['package_sha256']
+                and all(result.get(k) is True for k in ('renderMatches', 'projectMatches', 'browserAssets'))
+                and all(re.fullmatch(r'[0-9a-f]{64}', result.get(k, '')) for k in ('demoPdf', 'demoPng')),
+                'Installed CLI did not reproduce the demo or preserve the browser asset command')
+        first = first or result
+        require(result == first, 'CLI demo PDF or PNG differs across installations')
+
+
 def verify_binding(version, run_id, run, release, tag_commit, report):
     require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'Use a stable numeric version')
     require(re.fullmatch(r'[0-9]+', run_id), 'Use a numeric CI run ID')
@@ -805,6 +825,8 @@ def verify_binding(version, run_id, run, release, tag_commit, report):
             verify_font_cascade_evidence(report)
         if release_version >= (0, 9, 6):
             verify_page_style_evidence(report)
+        if release_version >= (0, 10, 0):
+            verify_cli_evidence(report)
 
 
 def verify_tarball(data, info, report):
@@ -817,7 +839,12 @@ def verify_tarball(data, info, report):
     require(info['filename'] == f'fullbleed-{info["version"]}.tgz', 'Unexpected tarball filename')
     names = {f['path'] for f in info['files']}
     require(len(names) == len(info['files']) == report['package_files'], 'Duplicate package paths')
-    require(all(name in {'LICENSE', 'README.md', 'package.json'} or name.startswith(('src/', 'dist/', 'assets/fonts/'))
+    cli = tuple(map(int, info['version'].split('.'))) >= (0, 10, 0)
+    allowed = {'LICENSE', 'README.md', 'package.json'}
+    if cli:
+        allowed.update(CLI_TEMPLATES)
+        require(CLI_TEMPLATES.union({'src/cli.cjs'}).issubset(names), 'Missing CLI or demo project files')
+    require(all(name in allowed or name.startswith(('src/', 'dist/', 'assets/fonts/'))
                 for name in names), 'Unexpected package file')
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as archive:
         members = archive.getmembers()
@@ -828,6 +855,13 @@ def verify_tarball(data, info, report):
             require(member.isfile() and not path.is_absolute() and '..' not in path.parts
                     and '\\' not in member.name, 'Unsafe archive member')
         package = json.load(archive.extractfile('package/package.json'))
+        if cli:
+            require(package.get('bin') == {'fullbleed': 'src/cli.cjs',
+                                           'fullbleed-browser-assets': 'src/copy-browser-assets.cjs'},
+                    'Unexpected CLI entry points')
+            for name in CLI_TEMPLATES.union({'src/cli.cjs'}):
+                require(archive.extractfile('package/' + name).read() == (Path(__file__).resolve().parents[1] / name).read_bytes(),
+                        'CLI project does not match the release source')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')
