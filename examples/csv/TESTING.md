@@ -11,7 +11,7 @@ python examples/csv/prepare.py
 python examples/csv/verify.py
 ```
 
-The Markdown preparation step verifies the pinned packages and assembles the shared engine. All three editors use the same static site. For manual checks, run `python -m http.server 8080 --bind 127.0.0.1 --directory examples/markdown/output/site` and open [the CSV editor](http://127.0.0.1:8080/csv/).
+The Markdown preparation step verifies the pinned packages and assembles the shared engine. All three editors use the same static site. For manual checks, run `python examples/markdown/serve.py --port 8080` and open [the CSV editor](http://127.0.0.1:8080/csv/). This server sets the JavaScript module and WebAssembly content types explicitly, including on Windows.
 
 The verifier drives Chrome, checks for unexpected requests, downloads and inspects PDFs, and opens both sample and custom ZIPs. It compares the scripts with the checked-out sources before running them. The Node PDFs must match the originals byte for byte. Python output is checked for page dimensions and extracted text. Both scripts are also exercised with updated and ambiguous CSV exports. Screenshots, PDF renders, archives and a verification record land under `examples/markdown/output/checks/csv`.
 

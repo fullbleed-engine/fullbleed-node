@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 EDITOR = ROOT.parent / "markdown"
 sys.path.insert(0, str(EDITOR))
 from check import package_files  # The same checksum-pinned registry packages as the Markdown tests.
+from serve import local_site
 
 PRIVATE = "secret-column-7481"
 A4 = (595.276, 841.89)
@@ -93,18 +95,14 @@ def project(archive, folder, name, expected, node, size):
         assert pdf.read_bytes() == archive.with_name("updated-" + lang + ".pdf").read_bytes()
 
 
-def verify(args):
+def verify(args, base):
     if not __debug__:
         raise RuntimeError("Enable assertions")
     out, site = args.out, args.site.resolve(strict=True)
     out.mkdir(parents=True)
-    base = args.url or "http://127.0.0.1:39131/fullbleed-node/"
     root = urlsplit(base)
     assert base.endswith("/")
     observed, problems, errors = set(), [], []
-    content = {".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html; charset=utf-8",
-               ".css": "text/css", ".svg": "image/svg+xml", ".jpg": "image/jpeg",
-               ".wasm": "application/wasm", ".ttf": "font/ttf"}
     allowed = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()
                and p.relative_to(site).parts[0] in ("csv", "fullbleed", "zip-store.js", "icon.svg")}
 
@@ -121,10 +119,7 @@ def verify(args):
             request_route.abort()
             return
         observed.add(name)
-        if args.url:
-            request_route.continue_()
-        else:
-            request_route.fulfill(body=(site / name).read_bytes(), content_type=content[Path(name).suffix])
+        request_route.continue_()
 
     def ready(page):
         page.wait_for_selector("#status[data-state=ready], #status[data-state=error]")
@@ -271,4 +266,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=EDITOR / "output/checks/csv")
     parser.add_argument("--node", default="node")
     parser.add_argument("--url", help="Published editor root ending in /, without csv/")
-    verify(parser.parse_args())
+    args = parser.parse_args()
+    with nullcontext(args.url) if args.url else local_site(args.site.resolve()) as address:
+        verify(args, address)
