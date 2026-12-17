@@ -12,7 +12,7 @@ the output over loopback.
 
 ```sh
 python prepare.py
-python -m http.server --bind 127.0.0.1 --directory output/site 8000
+python serve.py
 ```
 
 Open [localhost](http://127.0.0.1:8000/). The assembler fetches two pinned npm

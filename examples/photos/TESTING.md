@@ -24,7 +24,7 @@ To try the result, serve the site root over loopback and open
 <http://127.0.0.1:8020/photos/>.
 
 ```sh
-python -m http.server 8020 --bind 127.0.0.1 --directory examples/markdown/output/site
+python examples/markdown/serve.py --port 8020
 ```
 
 The browser test checks downloads, requests, orientation, out-of-order
