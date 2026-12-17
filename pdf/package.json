@@ -1,0 +1,9 @@
+{
+  "name": "fullbleed-pdf-action",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fullbleed": "0.10.0",
+    "markdown-it": "15.1.0"
+  }
+}

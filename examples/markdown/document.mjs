@@ -6,6 +6,14 @@ export function documentHtml(MarkdownIt, source, pictures) {
   const used = new Set();
   let skipped = 0;
 
+  // In tight lists Markdown hides the paragraph tags. Keep a single text
+  // container so nested emphasis and code share the list item's line, while
+  // nested lists and loose paragraphs retain their own block spacing.
+  for (const [rule, tag] of [['paragraph_open', '<div>'], ['paragraph_close', '</div>\n']]) {
+    md.renderer.rules[rule] = (tokens, i, options, _env, renderer) =>
+      tokens[i].hidden ? tag : renderer.renderToken(tokens, i, options);
+  }
+
   // Render the printed label. Do not fetch link targets or embed remote images.
   md.renderer.rules.link_open = () => '';
   md.renderer.rules.link_close = () => '';

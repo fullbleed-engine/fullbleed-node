@@ -1,0 +1,57 @@
+name: PDF action
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['pdf/**', 'examples/markdown/document.mjs', 'examples/markdown/print.js', '.github/workflows/pdf-action.yml']
+  push:
+    branches: [main]
+    paths: ['pdf/**', 'examples/markdown/document.mjs', 'examples/markdown/print.js', '.github/workflows/pdf-action.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./pdf
+        id: notes
+        with:
+          source: pdf/examples/notes.md
+          output: printed notes/Guide.pdf
+          artifact: notes-${{ runner.os }}
+      - uses: ./pdf
+        id: invoice
+        with:
+          source: examples/invoice.html
+          css: examples/invoice.css
+          output: invoice.pdf
+          artifact: ''
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pypdf==6.19.0
+      - name: Check both PDFs and action outputs
+        env:
+          NOTES: ${{ toJSON(steps.notes.outputs) }}
+          INVOICE: ${{ toJSON(steps.invoice.outputs) }}
+        run: python pdf/verify.py
+      - name: Exercise path and render failures
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="$(mktemp -d "$RUNNER_TEMP/fullbleed.XXXXXXXX")"
+          cp pdf/package{,-lock}.json "$project/"
+          cd "$project"
+          npm ci --ignore-scripts --no-audit --no-bin-links --no-fund
+          python "$GITHUB_WORKSPACE/pdf/verify.py" --errors

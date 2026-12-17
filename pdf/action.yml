@@ -1,0 +1,80 @@
+name: Fullbleed PDF
+description: Render a Markdown or HTML file to a PDF and optionally attach it to the workflow run.
+inputs:
+  source:
+    description: Markdown or HTML file in the workspace.
+    required: true
+  output:
+    description: New PDF path in the workspace.
+    default: document.pdf
+  artifact:
+    description: Name for the downloadable workflow artifact. Use an empty string to skip upload.
+    default: document
+  paper:
+    description: A4 or Letter. An authored @page rule can override this.
+    default: A4
+  theme:
+    description: Markdown print theme (field, studio or ink).
+    default: field
+  css:
+    description: Optional CSS file in the workspace, applied after the default styles.
+  images:
+    description: Local PNG or JPEG paths relative to the source folder, one per line.
+  font:
+    description: Optional TTF or OTF body font in the workspace.
+  max-pages:
+    description: Fail the render if it exceeds this page count (1 to 1000).
+    default: '100'
+outputs:
+  pdf:
+    description: Workspace-relative path of the saved PDF.
+    value: ${{ steps.render.outputs.pdf }}
+  pages:
+    description: Number of rendered pages.
+    value: ${{ steps.render.outputs.pages }}
+  sha256:
+    description: SHA-256 of the saved PDF.
+    value: ${{ steps.render.outputs.sha256 }}
+  skipped-images:
+    description: Count of Markdown images printed as labels.
+    value: ${{ steps.render.outputs.skipped-images }}
+  artifact-url:
+    description: GitHub artifact URL when uploaded.
+    value: ${{ steps.upload.outputs.artifact-url }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - name: Render PDF
+      id: render
+      shell: bash
+      env:
+        PDF_SOURCE: ${{ inputs.source }}
+        PDF_OUTPUT: ${{ inputs.output }}
+        PDF_PAPER: ${{ inputs.paper }}
+        PDF_THEME: ${{ inputs.theme }}
+        PDF_CSS: ${{ inputs.css }}
+        PDF_IMAGES: ${{ inputs.images }}
+        PDF_FONT: ${{ inputs.font }}
+        PDF_MAX_PAGES: ${{ inputs.max-pages }}
+      run: |
+        set -euo pipefail
+        # Use a private npm project for each invocation. The runner cleans
+        # RUNNER_TEMP after the job. No install runs in the caller's project.
+        project="$(mktemp -d "$RUNNER_TEMP/fullbleed.XXXXXXXX")"
+        cp "$GITHUB_ACTION_PATH"/package{,-lock}.json "$project/"
+        cd "$project"
+        npm ci --ignore-scripts --no-bin-links --no-audit --no-fund
+        node "$GITHUB_ACTION_PATH/render.mjs"
+    - name: Attach PDF
+      if: ${{ inputs.artifact != '' }}
+      id: upload
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ steps.render.outputs.pdf }}
+        if-no-files-found: error
+        compression-level: 0
