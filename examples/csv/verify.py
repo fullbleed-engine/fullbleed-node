@@ -16,6 +16,7 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
 import pypdfium2
+from check_hidden_columns import check as check_hidden_columns
 
 ROOT = Path(__file__).resolve().parent
 EDITOR = ROOT.parent / "markdown"
@@ -243,6 +244,7 @@ def verify(args, base):
                 assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
                 mobile.click("#preview")
             assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        check_hidden_columns(page, base + "csv/")
         chrome.close()
 
     assert not problems and not errors, (problems, errors)
