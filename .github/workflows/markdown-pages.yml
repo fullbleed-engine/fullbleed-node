@@ -1,12 +1,12 @@
-name: Markdown PDF editor
+name: Browser PDF editors
 
 on:
   pull_request:
-    paths: ['examples/markdown/**', 'examples/photos/**', '.github/workflows/markdown-pages.yml']
+    paths: ['examples/markdown/**', 'examples/photos/**', 'examples/csv/**', '.github/workflows/markdown-pages.yml']
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish both verified editors from main to GitHub Pages
+        description: Publish the verified editors from main to GitHub Pages
         type: boolean
         default: false
 
@@ -35,6 +35,10 @@ jobs:
         run: python examples/markdown/prepare.py
       - name: Add the photo editor and verify the sample images
         run: python examples/photos/prepare.py
+      - name: Test table parsing and assemble the CSV editor
+        run: |
+          node --test examples/csv/table.test.mjs
+          python examples/csv/prepare.py
       - name: Test the Markdown editor and exported projects
         run: |
           python -m pip install --only-binary=:all: -r tools/browser-requirements.txt
@@ -43,6 +47,8 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: fullbleed==2.5.53
           python examples/photos/verify.py
+      - name: Check spreadsheet downloads and rerun both exported reports with fresh data
+        run: python examples/csv/verify.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

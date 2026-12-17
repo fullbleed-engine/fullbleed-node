@@ -103,6 +103,7 @@ summary{cursor:pointer;font-weight:600}
   #items li{gap:2px}
 }
 @media(max-width:800px){
+  nav a[href="../csv/"]{display:none}
   header{height:55px;gap:12px;padding:0 15px}.brand{font-size:18px;gap:6px}.brand img{width:21px}
   h1{padding-left:12px;font-size:14px}nav{font-size:12px}nav a:last-child{display:none}
   #workspace{display:flex;flex-direction:column;height:auto;min-height:0}

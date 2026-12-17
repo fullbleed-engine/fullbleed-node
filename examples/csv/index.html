@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>CSV to PDF · Print spreadsheets and pasted tables locally | Fullbleed</title>
+  <meta name="description" content="Turn CSV, TSV or cells from Excel and Google Sheets into a PDF. Choose columns, repeat headings and export Python and Node code. Free, no upload or sign-in.">
+  <link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/csv/">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V5h7l3 3h7v3m-17 8 3-8h16l-3 8z"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M9 9v11M3 14h18"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V3h6M3 15v6h6M21 9V3h-6M21 15v6h-6"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="https://docs.fullbleed.dev/" target="_blank" rel="noopener"><img alt="" width="29" height="29" src="../icon.svg">Fullbleed</a>
+    <h1>CSV to PDF</h1>
+    <nav aria-label="Resources">
+      <a href="../" target="_blank" rel="noopener">Markdown to PDF</a>
+      <a href="../photos/" target="_blank" rel="noopener">Photos to PDF</a>
+      <a href="#guide">How it works</a>
+    </nav>
+  </header>
+  <noscript>Enable JavaScript to render a table locally in your browser.</noscript>
+  <main>
+    <div id="workspace" data-view="edit">
+      <div class="toolbar">
+        <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Processed on your device</span>
+        <button id="project" disabled title="Download a ZIP with your printed data, print styles and Python and Node scripts"><svg aria-hidden="true"><use href="#code"/></svg>Export project</button>
+        <button id="download" disabled><svg aria-hidden="true"><use href="#down"/></svg>Download PDF</button>
+      </div>
+      <div class="switch">
+        <button id="edit" aria-pressed="true">Edit table</button>
+        <button id="preview" aria-pressed="false">Preview</button>
+      </div>
+      <div class="split">
+        <section class="editor" aria-label="Data and print settings">
+          <div class="heading"><h2><svg aria-hidden="true"><use href="#grid"/></svg>Table data</h2>
+            <button class="link" id="reset">Load example</button>
+            <button class="link" id="clear">Clear</button>
+          </div>
+          <div class="row">
+            <input id="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+            <button id="open"><svg aria-hidden="true"><use href="#folder"/></svg>Open CSV or TSV</button>
+            <select id="separator" aria-label="Column separator">
+              <option value="auto">Auto separator</option><option value="comma">Comma</option>
+              <option value="tab">Tab</option><option value="semicolon">Semicolon</option>
+            </select>
+          </div>
+          <textarea id="source" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="CSV or pasted spreadsheet cells" aria-describedby="hint" placeholder="Paste cells here, including the header row"></textarea>
+          <div class="sub"><span id="hint">Drop a file or paste cells with headings.</span><span id="size"></span></div>
+          <div class="heading"><h3 id="pick">Columns to print</h3><button class="link" id="all">Select all</button></div>
+          <div id="columns" role="group" aria-labelledby="pick"></div>
+          <p id="bands" hidden></p>
+          <div class="style">
+            <label for="title">Report title</label>
+            <input type="text" id="title" maxlength="80" placeholder="Optional title" autocomplete="off" spellcheck="false">
+            <div class="row">
+              <label>Paper<select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+              <label>Orientation<select id="orientation"><option value="auto">Automatic</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+            </div>
+            <div class="heading">
+              <h3 id="theme">Print style</h3>
+              <label class="compact"><input type="checkbox" id="compact">Compact rows</label>
+            </div>
+            <div id="themes" role="group" aria-labelledby="theme">
+              <button data-theme="grove" aria-pressed="true">Grove</button>
+              <button data-theme="coast" aria-pressed="false">Coast</button>
+              <button data-theme="ink" aria-pressed="false">Ink</button>
+            </div>
+          </div>
+        </section>
+        <section class="viewer" aria-label="PDF preview">
+          <div class="bar">
+            <span id="format">Print preview</span>
+            <button id="prev" disabled aria-label="Previous page"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+            <span id="pages" aria-live="polite"></span>
+            <button id="next" disabled aria-label="Next page"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+            <button id="fit" aria-pressed="false" disabled aria-label="Enlarge preview" title="Toggle zoom"><svg aria-hidden="true"><use href="#zoom"/></svg></button>
+          </div>
+          <div id="canvas" tabindex="0" aria-label="Scrollable page">
+            <img id="sheet" alt="Rendered table preview" hidden>
+            <p id="message">Preparing your first page…</p>
+          </div>
+        </section>
+      </div>
+      <div id="status" role="status" data-state="working">Preparing your first page…</div>
+    </div>
+    <section id="guide" aria-label="How it works">
+      <div>
+        <h2>Start with a spreadsheet</h2>
+        <p>Open a UTF-8 CSV or TSV, or copy a range from Excel or Google Sheets and paste it into the table box. Include headings in the first row. The editor prints the values as text, including leading zeros.</p>
+      </div>
+      <div>
+        <h2>Fit a wide table</h2>
+        <p>Choose which columns to include. Automatic layout switches to landscape above five columns. Beyond seven, the first printed column repeats in each section. Column headings repeat across page breaks.</p>
+      </div>
+      <div>
+        <h2>Run next month’s report</h2>
+        <p><strong>Export project</strong> saves your printed data, HTML, print CSS and two scripts. Extract the ZIP and follow <code>START.md</code>. Reuse the same headings with <code>python render.py next.csv</code> or <code>node render.mjs next.csv</code>.</p>
+      </div>
+      <p>The app, engine and fonts load from this site. Your data stays in this tab until you download it. Both downloads contain the printed values. Save your work before leaving. Use up to 1 MiB, 200 rows, 16 columns and 24 pages. Keep headings to 60 characters and three lines, and cells to 240 characters and 12 lines. Check the PDF before sharing.</p>
+    </section>
+  </main>
+  <footer>
+    <span id="version"></span>
+    <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/csv">Source ↗</a>
+    <a href="https://docs.fullbleed.dev/guides/pandas-to-pdf/">pandas guide</a>
+    <a href="../">Markdown to PDF</a>
+    <a href="../photos/">Photos to PDF</a>
+    <a href="../fullbleed/LICENSE.txt">License</a>
+    <a href="../fullbleed/THIRD_PARTY_NOTICES.txt">Notices</a>
+    <a href="https://docs.fullbleed.dev/support/">Support Fullbleed</a>
+  </footer>
+</body>
+</html>

@@ -95,6 +95,7 @@ footer>span{margin-right:auto}
   .settings select{min-width:90px}
 }
 @media(max-width:790px){
+  nav a[href="./csv/"]{display:none}
   body{padding:0 14px}
   header{padding:14px 0}
   .brand a{gap:7px;font-size:19px}
