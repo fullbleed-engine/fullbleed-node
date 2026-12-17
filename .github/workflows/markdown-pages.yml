@@ -2,11 +2,11 @@ name: Markdown PDF editor
 
 on:
   pull_request:
-    paths: ['examples/markdown/**', '.github/workflows/markdown-pages.yml']
+    paths: ['examples/markdown/**', 'examples/photos/**', '.github/workflows/markdown-pages.yml']
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the verified editor from main to GitHub Pages
+        description: Publish both verified editors from main to GitHub Pages
         type: boolean
         default: false
 
@@ -33,10 +33,16 @@ jobs:
           node-version: '22'
       - name: Assemble static files from verified browser distributions
         run: python examples/markdown/prepare.py
-      - name: Test local rendering and both exported projects
+      - name: Add the photo editor and verify the sample images
+        run: python examples/photos/prepare.py
+      - name: Test the Markdown editor and exported projects
         run: |
           python -m pip install --only-binary=:all: -r tools/browser-requirements.txt
           python examples/markdown/check.py
+      - name: Check photo downloads, local requests and exported Python and Node projects
+        run: |
+          python -m pip install --only-binary=:all: fullbleed==2.5.53
+          python examples/photos/verify.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
