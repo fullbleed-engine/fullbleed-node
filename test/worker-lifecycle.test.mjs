@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { renderPdf, FullbleedError } from 'fullbleed';
 
 const input = { html: '<h1>Worker lifecycle fixture</h1><p>INV-1042</p>' };
@@ -80,6 +83,12 @@ test('unexpected worker exit rejects without retaining a worker', async t => {
   const workers = observeWorkers(t, worker => worker.once('online', () => { void worker.terminate(); }));
   await assert.rejects(renderPdf(longInput), expectCode('WORKER_FAILED'));
   workers.stopped(1);
+});
+
+test('worker shutdown can fail or be cancelled after a valid PDF', async () => {
+  const preload = fileURLToPath(new URL('./fixtures/worker-shutdown.cjs', import.meta.url));
+  await promisify(execFile)(process.execPath, ['--require', preload, '--eval', 'void 0'], { timeout: 60000 })
+    .catch(error => assert.fail(error.stdout || error.message));
 });
 
 test('concurrent calls remain independent and each releases its own worker', async t => {

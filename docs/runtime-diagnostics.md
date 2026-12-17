@@ -18,6 +18,22 @@ fault-injection checks exercise termination, shutdown failure, and recovery.
 They do not reproduce the original SIGSEGV or establish its cause; issue #7
 remains open.
 
+## Worker shutdown after a reply
+
+In 0.9.6 a worker could send a valid PDF and then exit abnormally without the
+caller seeing an error. The parent called `terminate()` on receipt of the reply
+and ignored the exit status. The development version lets a worker finish
+normally and accepts its reply only after exit code zero. A failed shutdown
+rejects with `WORKER_FAILED`. Cancellation and the original timeout still apply
+while a worker shuts down, including when a preload keeps its event loop alive.
+
+Run `node --test test/worker-lifecycle.test.mjs` after building the package.
+The [shutdown fixture](../test/fixtures/worker-shutdown.cjs) produces a PDF
+and preview, forces exit code 17, then checks cancellation after a second
+reply and a successful third render. This exercises a worker exit that the
+parent can observe. A fatal signal that kills the entire process still
+requires a separate process for containment.
+
 ## Concurrent-render experiment, October 4, 2026
 
 The [upstream Node report](https://github.com/nodejs/node/issues/66366) describes
