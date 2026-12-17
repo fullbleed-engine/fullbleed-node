@@ -40,11 +40,14 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
       - run: npm run build
         if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
+      - name: Download the pinned engine and native evidence
+        if: github.event_name != 'workflow_dispatch' || !inputs.rebuild_engine
+        env:
+          FULLBLEED_RELEASE_READ_TOKEN: ${{ github.token }}
+        run: python tools/prepare-engine-baseline.py --native-evidence
       - name: Reuse the checksum-pinned published engine without compiling Rust
         if: github.event_name != 'workflow_dispatch' || !inputs.rebuild_engine
-        run: |
-          python tools/prepare-engine-baseline.py --native-evidence
-          node tools/build-from-package.mjs --baseline-dir target/published-engine-baseline/baseline --tarball target/published-engine-baseline/fullbleed-0.9.5.tgz
+        run: node tools/build-from-package.mjs --baseline-dir target/published-engine-baseline/baseline --tarball target/published-engine-baseline/fullbleed-0.9.5.tgz
       - run: npm test
       - run: npm run check:types
       - run: npm run verify:native
