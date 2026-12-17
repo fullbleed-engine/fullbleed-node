@@ -1,5 +1,20 @@
 # CSV to PDF in the browser
 
+## Try one export test
+
+With Chrome and Python installed, save [check_hidden_columns.py](check_hidden_columns.py) in an empty directory. In a virtual environment run
+
+```sh
+python -m pip install playwright==1.63.0
+python check_hidden_columns.py
+```
+
+The script opens the [published editor](https://fullbleed-engine.github.io/fullbleed-node/csv/) and uses three synthetic CSVs. Changing a hidden cost must leave the PDF bytes and every uncompressed project file unchanged. Adding the original CSV to two in-memory copies of those ZIPs should flag `input.csv`. Changing a visible quantity must change the PDF, `report.html` and `data.json`.
+
+The comparison rejects duplicate file names and ignores ZIP metadata. It cannot detect a fixed value that appears in both exports. The full test below also checks for literal private fields in the files and extracted PDF text.
+
+## Test the local editor
+
 Run from the repository root with Node.js 22 or later, Python 3.12 and Chrome installed. Use a clean virtual environment and an unused directory for the site and evidence.
 
 ```sh
