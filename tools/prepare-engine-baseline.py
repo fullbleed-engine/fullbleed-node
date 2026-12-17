@@ -8,6 +8,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import re
 import tarfile
 import urllib.request
@@ -36,11 +37,20 @@ def save(root, name, data):
             handle.write(data)
 
 
-def fetch(url):
+def fetch(url, *, token=None):
     request = urllib.request.Request(url, headers={'User-Agent': 'Fullbleed-engine-baseline/1.0'})
+    if token:
+        request.add_unredirected_header('Authorization', 'Bearer '+token)
     with urllib.request.urlopen(request, timeout=60) as response:
         assert response.status==200
         return response.read()
+
+
+def release_metadata(version):
+    # Hosted runners can exhaust the unauthenticated API quota. Only the
+    # fixed GitHub API endpoint gets the job's read-only credential.
+    url = f'https://api.github.com/repos/fullbleed-engine/fullbleed-node/releases/tags/v{version}'
+    return json.loads(fetch(url, token=os.environ.get('FULLBLEED_RELEASE_READ_TOKEN')))
 
 
 def download(url, path, expected):
@@ -125,7 +135,7 @@ def main():
     pin = json.loads((ROOT/'tools/engine-baseline.json').read_bytes())
     version = pin['packageVersion']
     assert re.fullmatch(r'\d+\.\d+\.\d+', version)
-    release = json.loads(fetch(f'https://api.github.com/repos/fullbleed-engine/fullbleed-node/releases/tags/v{version}'))
+    release = release_metadata(version)
     assert release['tag_name']=='v'+version and not release['draft'] and not release['prerelease']
     assert release['target_commitish']==pin['sourceCommit']
     assets = {a['name']: a for a in release['assets']}

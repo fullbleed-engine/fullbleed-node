@@ -179,7 +179,7 @@ async function renderJob(job, start) {
   if (remaining <= 0) throw new FullbleedError('TIMEOUT', `PDF rendering exceeded ${job.timeoutMs} ms.`);
   if (job.isolation === 'process') return renderProcess(job, remaining);
   return new Promise((resolve, reject) => {
-    let worker, timer, settled = false;
+    let worker, timer, reply, settled = false;
     const finish = async (error, result) => {
       if (settled) return;
       settled = true;
@@ -216,16 +216,29 @@ async function renderJob(job, start) {
       });
       worker.once('error', cause => finish(new FullbleedError('WORKER_FAILED', cause.message, { cause })));
       worker.once('exit', code => {
-        if (!settled) finish(new FullbleedError('WORKER_FAILED', `Rendering worker exited before producing a result (code ${code}).`));
+        if (settled) return;
+        worker = undefined;
+        if (code !== 0 || !reply) {
+          return finish(new FullbleedError('WORKER_FAILED', `Rendering worker exited without completing successfully (code ${code}).`));
+        }
+        finish(reply.error, reply.result);
       });
-      worker.once('message', result => {
-        if (typeof result?.ok !== 'boolean') return finish(new FullbleedError('WORKER_FAILED', 'The rendering worker returned an invalid response.'));
-        if (!result.ok) return finish(typeof result.code === 'string' && typeof result.message === 'string'
-          ? new FullbleedError(result.code, result.message)
-          : new FullbleedError('WORKER_FAILED', 'The rendering worker returned an invalid error.'));
+      // Let a one-shot worker exit normally after posting its reply. Calling
+      // terminate() here would hide a shutdown failure. Keep the deadline and
+      // abort listener active until exit, including after a valid PDF arrives.
+      worker.on('message', result => {
+        if (settled) return;
+        if (reply || typeof result?.ok !== 'boolean') return finish(new FullbleedError('WORKER_FAILED', 'The rendering worker returned an invalid response.'));
+        if (!result.ok) {
+          if (typeof result.code !== 'string' || typeof result.message !== 'string') {
+            return finish(new FullbleedError('WORKER_FAILED', 'The rendering worker returned an invalid error.'));
+          }
+          reply = { error: new FullbleedError(result.code, result.message) };
+          return;
+        }
         if (!validRenderResult(result, job)) return finish(new FullbleedError('WORKER_FAILED', 'The rendering worker returned an invalid result.'));
-        finish(null, { pdf: Buffer.from(result.pdf), previews: result.previews.map(bytes => Buffer.from(bytes)),
-          pages: result.pages, missingGlyphs: result.missingGlyphs, engineVersion: pkg.fullbleed.engineVersion, ...batchResult(result, job) });
+        reply = { result: { pdf: Buffer.from(result.pdf), previews: result.previews.map(bytes => Buffer.from(bytes)),
+          pages: result.pages, missingGlyphs: result.missingGlyphs, engineVersion: pkg.fullbleed.engineVersion, ...batchResult(result, job) } };
       });
       if (job.signal?.aborted) abort();
     }).catch(cause => finish(cause instanceof FullbleedError ? cause : new FullbleedError('WORKER_FAILED', cause.message, { cause })));

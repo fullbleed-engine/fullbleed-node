@@ -3,9 +3,12 @@ from hashlib import sha256
 from importlib.util import spec_from_file_location, module_from_spec
 from pathlib import Path
 import copy
+import io
 import json
+import os
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 spec = spec_from_file_location('engine_baseline', Path(__file__).resolve().parents[1]/'tools/prepare-engine-baseline.py')
@@ -14,6 +17,30 @@ spec.loader.exec_module(baseline)
 
 
 class EngineBaselineTests(unittest.TestCase):
+    def test_release_credential_is_limited_to_the_initial_api_request(self):
+        def response(request, timeout):
+            body = io.BytesIO(b'{}')
+            body.status = 200
+            return body
+
+        with patch.dict(os.environ, {'FULLBLEED_RELEASE_READ_TOKEN': 'example'}), \
+                patch.object(baseline.urllib.request, 'urlopen', side_effect=response) as urlopen:
+            baseline.release_metadata('0.9.5')
+            request = urlopen.call_args.args[0]
+            self.assertEqual(request.host, 'api.github.com')
+            self.assertEqual(request.get_header('Authorization'), 'Bearer example')
+            redirected = baseline.urllib.request.HTTPRedirectHandler().redirect_request(
+                request, None, 302, 'Found', {}, 'https://example.invalid/asset')
+            self.assertFalse(redirected.has_header('Authorization'))
+            baseline.fetch('https://registry.npmjs.org/fullbleed/0.9.5')
+            self.assertFalse(urlopen.call_args.args[0].has_header('Authorization'))
+            with tempfile.TemporaryDirectory() as folder:
+                baseline.download('https://github.com/example/asset', Path(folder).resolve()/'asset', sha256(b'{}').hexdigest())
+                self.assertFalse(urlopen.call_args.args[0].has_header('Authorization'))
+            del os.environ['FULLBLEED_RELEASE_READ_TOKEN']
+            baseline.release_metadata('0.9.5')
+            self.assertFalse(urlopen.call_args.args[0].has_header('Authorization'))
+
     def test_paths_cannot_escape_or_target_git(self):
         for name in ['', '.', '../escape', '/absolute', 'a/../../escape', 'C:/escape', 'a\\escape', '.git/config']:
             with self.subTest(name=name), self.assertRaises(AssertionError):
