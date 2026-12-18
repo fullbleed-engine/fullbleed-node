@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.11.0",
-  "description": "HTML to PDF for Node.js, browsers and Cloudflare Workers. Use CSS, components or JSX with bundled fonts. Try npx fullbleed demo.",
+  "version": "0.12.0",
+  "description": "HTML and Markdown to PDF for Node.js, browsers and Cloudflare Workers. CSS, JSX, bundled fonts and a local CLI. Try npx fullbleed markdown README.md.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -64,6 +64,16 @@
       "require": {
         "types": "./dist/jsx-runtime.d.cts",
         "default": "./src/jsx-runtime.cjs"
+      }
+    },
+    "./markdown": {
+      "import": {
+        "types": "./src/markdown.d.ts",
+        "default": "./dist/markdown.js"
+      },
+      "require": {
+        "types": "./dist/markdown.d.cts",
+        "default": "./dist/markdown.cjs"
       }
     }
   },
@@ -132,6 +142,9 @@
   "keywords": [
     "pdf",
     "html-to-pdf",
+    "markdown-to-pdf",
+    "markdown",
+    "md-to-pdf",
     "pdf-cli",
     "pdf-generation",
     "fullbleed",
@@ -153,6 +166,7 @@
   "devDependencies": {
     "@types/node": "22.20.5",
     "esbuild": "0.28.2",
+    "markdown-it": "15.1.0",
     "typescript": "7.0.2",
     "wrangler": "4.151.3"
   },

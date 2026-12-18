@@ -35,6 +35,22 @@ class CliReleaseTests(unittest.TestCase):
             row['cli']['isolatedPdf'] = row['cli']['demoPdf']
         release_check.verify_cli_evidence(self.report)
 
+    def test_markdown_requires_three_distinct_hashes_and_a_matching_commonjs_pdf(self):
+        self.report['package_version'] = '0.12.0'
+        for row in self.report['installed_matrix']:
+            cli = row['cli']
+            cli.update(version='0.12.0', isolatedPdf=cli['demoPdf'])
+        with self.assertRaisesRegex(ValueError, 'Markdown'):
+            release_check.verify_cli_evidence(self.report)
+        for hashes in ['abca', 'abc', 'aaaa', 'abxa', 'abcd']:
+            for row in self.report['installed_matrix']:
+                row['cli']['markdown'] = [v * 64 for v in hashes]
+            if hashes == 'abca':
+                release_check.verify_cli_evidence(self.report)
+            else:
+                with self.assertRaisesRegex(ValueError, 'Markdown'):
+                    release_check.verify_cli_evidence(self.report)
+
     def test_cli_requires_the_same_demo_in_each_installation(self):
         for key, value in [('version', '0.9.6'), ('demoPdf', 'd' * 64), ('demoPng', 'x'),
                            ('renderMatches', False), ('projectMatches', False), ('browserAssets', False)]:

@@ -37,9 +37,9 @@ async function fixture(t) {
 
 test('help, version and unknown commands never create output', async t => {
   const { run, list } = await fixture(t);
-  for (const args of [[], ['--help'], ['render', '-h']]) assert.match(run(args).toString(), /npx fullbleed demo/);
+  for (const args of [[], ['--help'], ['render', '-h'], ['markdown', '--help']]) assert.match(run(args).toString(), /npx fullbleed demo/);
   assert(run(['-v']).toString().includes(version));
-  run(['install'], { error: /Choose demo or render/ });
+  run(['install'], { error: /Choose demo, render or markdown/ });
   run(['demo', '--force'], { error: /directory/ });
   assert.deepEqual(await list(), []);
 });
@@ -152,5 +152,53 @@ test('bad flags and invalid or oversized input fail without PDF output', async t
   const args = ['render', '-', '-o', 'report.pdf'];
   run(args, { input: Buffer.from([0xc3, 0x28]), error: /ENCODING|UTF-8/i });
   run(args, { input: Buffer.alloc(4_000_001, 0x41), error: /4000000/ });
+  assert.deepEqual(await list(), []);
+});
+
+test('Markdown command handles spaces, both file extensions, stdin, stdout and custom print styles', async t => {
+  const { run, save, read } = await fixture(t);
+  const { prepareMarkdown } = await import('fullbleed/markdown');
+  const input = '# A short note\n\nTwo **details**.';
+  const css = 'h1 { font-size: 25pt; }';
+  const options = { theme: 'studio', paper: 'Letter', css };
+  const expected = await renderPdf(prepareMarkdown(input, options).document);
+  await save('print.css', css);
+  const flags = ['--paper', 'Letter', '--theme', 'studio', '--css', 'print.css'];
+  for (const ext of ['md', 'MARKDOWN']) {
+    await save('My notes.' + ext, input);
+    run(['markdown', 'My notes.' + ext, ...flags, ...(ext === 'md' ? [] : ['--force'])]);
+    assert.deepEqual(await read('My notes.pdf'), expected.pdf);
+  }
+  const piped = run(['markdown', '-', '-o', '-', '--isolation', 'process', ...flags], { input });
+  assert.deepEqual(piped, expected.pdf);
+});
+
+test('Markdown never opens image references implicitly and preserves prior outputs on errors', async t => {
+  const { run, save, read } = await fixture(t);
+  const input = '# Notes\n\n![Logo](logo.png)';
+  await save('logo.png', 'not an image');
+  await save('old.pdf', 'existing');
+  const args = ['markdown', '-', '-o', 'old.pdf', '--force', '--strict-images'];
+  run(args, { input, error: /Unmapped Markdown images: 1/ });
+  assert.equal((await read('old.pdf')).toString(), 'existing');
+  const fromPipe = run(['markdown', '-', '-o', '-'], { input });
+  assert.equal(fromPipe.subarray(0, 5).toString(), '%PDF-');
+  const png = (await renderPdf({ html: '<p>A</p>', css: '@page{size:1in 1in;margin:0}', previewDpi: 72 })).previews[0];
+  await save('badge.png', png);
+  run([...args, '--asset', 'logo.png=badge.png'], { input });
+  assert.equal((await read('old.pdf')).subarray(0, 5).toString(), '%PDF-');
+  run(['markdown', '-', '-o', '-', '--max-pages', '1'],
+    { input: '# Start\n\nMore\n\n' + 'Next paragraph.\n\n'.repeat(90), error: /PAGE_LIMIT/ });
+});
+
+test('Markdown validates options before opening files and HTML rejects Markdown flags', async t => {
+  const { run, list } = await fixture(t);
+  for (const flags of [['--paper', 'B5'], ['--theme', 'classic'], ['--font', 'one.ttf', '--font', 'two.ttf'],
+    ['--theme', 'field', '--theme', 'ink'], ['--font', 'font.woff']]) {
+    run(['markdown', 'missing.md', ...flags], { error: new RegExp(flags[0]), status: 2 });
+  }
+  run(['render', 'missing.html', '--theme', 'field'], { error: /theme/, status: 2 });
+  run(['markdown', '-'], { input: '# Notes', error: /supply --output/, status: 2 });
+  run(['markdown', '-', '-o', '-'], { input: ' ', error: /nonempty Markdown/ });
   assert.deepEqual(await list(), []);
 });

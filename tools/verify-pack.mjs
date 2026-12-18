@@ -38,6 +38,9 @@ for (const family of ['Liberation', 'NotoSans', 'NotoSansMath', 'NotoSansSymbols
   const required = `dist/preview-font-notices/LICENSE-${family}.txt`;
   assert(names.includes(required), 'Packed preview font notice is missing: ' + required);
 }
+for (const name of ['src/markdown.d.ts', 'dist/markdown.js', 'dist/markdown.cjs', 'dist/markdown.d.cts', 'dist/MARKDOWN_NOTICES.txt']) {
+  assert(names.includes(name), 'Missing Markdown export or notice: ' + name);
+}
 const demoFiles = ['examples/invoice.html', 'examples/invoice.css', 'examples/invoice.mjs'];
 for (const name of ['src/cli.cjs', ...demoFiles]) assert(names.includes(name), 'Missing CLI file: ' + name);
 assert(names.every(n => demoFiles.includes(n) || /^(?:dist\/|src\/|assets\/fonts\/|LICENSE$|README\.md$|package\.json$)/.test(n)), names);

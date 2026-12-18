@@ -36,3 +36,13 @@ renderPdfBatch({ html: '<p>{{account}}</p>', records: [{ account: 1042 }] });
 renderPdfBatch({ html: '<p>{{account}}</p>' });
 // @ts-expect-error Batch data belongs to the batch API.
 renderPdf({ html: '<p>{{account}}</p>', records: [{ account: '1042' }] });
+
+import { prepareMarkdown } from 'fullbleed/markdown';
+import { renderPdf as renderHandout } from 'fullbleed';
+const prepared = prepareMarkdown('# Notes', { theme: 'ink', paper: 'A4', images: { 'a.jpg': new Uint8Array(1) } });
+const skipped: number = prepared.skippedImages;
+void renderHandout(prepared.document);
+// @ts-expect-error Unsupported theme
+prepareMarkdown('a', { theme: 'night' });
+// @ts-expect-error A local filename is not image data
+prepareMarkdown('a', { images: { 'a.jpg': 'file.jpg' } });

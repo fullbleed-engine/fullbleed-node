@@ -16,3 +16,6 @@ async function example() {
   return { pdf, error };
 }
 void example;
+
+import md = require('fullbleed/markdown');
+void api.renderPdf(md.prepareMarkdown('Notes', { theme: 'field', css: 'p { color: red }' }).document);

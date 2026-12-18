@@ -29,6 +29,10 @@ assert.deepEqual(await readFile(new URL('src/batch.d.ts', root)), await readFile
 assert.deepEqual(await readFile(new URL('src/ui.d.ts', root)), await readFile(new URL('dist/ui.d.cts', root)));
 assert.equal((await readFile(new URL('src/jsx-runtime.d.ts', root), 'utf8')).replaceAll('./ui.js', './ui.cjs'),
   await readFile(new URL('dist/jsx-runtime.d.cts', root), 'utf8'));
+assert.deepEqual(await readFile(new URL('src/markdown.d.ts', root)), await readFile(new URL('dist/markdown.d.cts', root)));
+for (const file of ['markdown.js', 'markdown.cjs', 'markdown.d.cts', 'MARKDOWN_NOTICES.txt']) {
+  assert(manifest.files['dist/' + file], 'Missing Markdown build output: ' + file);
+}
 assert(manifest.files['dist/ui.js'], 'Browser component module must be recorded in the build');
 assert(manifest.files['dist/jsx-runtime.js'], 'Browser JSX runtime must be recorded in the build');
 assert(manifest.files['dist/cloudflare.js'], 'Workers adapter must be recorded in the build');

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -48,6 +48,32 @@ export async function checkInstalledCli(install, cache, packed) {
   exec(['start', '--offline'], demo);
   assert.deepEqual(await get('invoice.pdf'), pdf);
   assert.deepEqual(await get('page-1.png'), png);
-  return { version: packed.version, demoPdf: hash(pdf), demoPng: hash(png), isolatedPdf: hash(checked),
+  // Use the same source in the documented commands, ESM snippet and CommonJS.
+  const source = '# Field notebook\n\nSpring series\n\n| Site | Visits |\n| --- | ---: |\n| East pier | 12 |\n';
+  await writeFile(join(install, 'README.md'), source, { flag: 'wx' });
+  example(['markdown', 'README.md']);
+  example(['markdown', 'README.md', '--theme', 'ink', '--paper', 'Letter', '-o', 'handout.pdf']);
+  const marker = readme.split('### Use Markdown in JavaScript')[1];
+  const snippet = marker.split('```js\n')[1].split('\n```')[0];
+  await writeFile(join(install, 'handout.mjs'), snippet, { flag: 'wx' });
+  const api = spawnSync(process.execPath, ['handout.mjs'], { cwd: install, encoding: 'utf8', timeout: 60000 });
+  assert.equal(api.status, 0, api.error?.message || api.stderr);
+  const common = spawnSync(process.execPath, ['--input-type=commonjs', '-e', `
+    const { prepareMarkdown } = require('fullbleed/markdown');
+    const { renderPdf } = require('fullbleed');
+    const fs = require('node:fs');
+    const { document, skippedImages } = prepareMarkdown(fs.readFileSync('README.md', 'utf8'));
+    if (skippedImages) throw new Error('Unexpected skipped image');
+    renderPdf(document).then(({ pdf }) => fs.writeFileSync('common.pdf', pdf));
+  `], { cwd: install, encoding: 'utf8', timeout: 60000 });
+  assert.equal(common.status, 0, common.error?.message || common.stderr);
+  const markdown = await Promise.all(['README.pdf', 'handout.pdf', 'notes.pdf', 'common.pdf'].map(async name => {
+    const bytes = await readFile(join(install, name));
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+    return hash(bytes);
+  }));
+  assert.equal(markdown[0], markdown[3]);
+  assert.equal(new Set(markdown).size, 3, 'Field, ink and studio must produce distinct output.');
+  return { version: packed.version, markdown, demoPdf: hash(pdf), demoPng: hash(png), isolatedPdf: hash(checked),
     renderMatches: true, projectMatches: true, browserAssets: true };
 }

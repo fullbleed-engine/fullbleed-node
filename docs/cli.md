@@ -12,6 +12,57 @@ Open `fullbleed-demo/invoice.pdf` for the finished Northstar invoice or
 data and fonts included in the package. Pick a new directory with
 `npx fullbleed@0.10.0 demo my-invoice` if the first one already exists.
 
+## Convert Markdown
+
+Use Fullbleed 0.12.0 or newer. Run the first command in a directory with
+a UTF-8 `README.md`. The second produces a separate US Letter handout.
+
+```sh
+npx fullbleed@0.12.0 markdown README.md
+npx fullbleed@0.12.0 markdown README.md --paper Letter --theme ink -o handout.pdf
+```
+
+The default filename replaces `.md` or `.markdown` with `.pdf` beside the input.
+For piped text use `markdown - -o notes.pdf`. Use `-o -` for binary stdout.
+Warnings go to stderr. An existing file requires `--force`.
+
+Choose `--theme field` for a serif title and green rules, `--theme studio`
+for condensed headings and blue accents or `--theme ink` for monochrome.
+The default is field on A4. Markdown supports tables, fenced code, headings,
+quotes and lists. Links print as labels and raw HTML appears as text.
+
+### Print a local image
+
+Given this line in `report.md`, supply an explicit mapping to the picture.
+The name on the left matches the reference. The path on the right is
+relative to the command's working directory.
+
+```md
+![Orders by region](charts/orders.png)
+```
+
+```sh
+npx fullbleed@0.12.0 markdown report.md --asset charts/orders.png=exports/chart.png --strict-images
+```
+
+Repeat `--asset` for each PNG or JPEG. Files are never opened just because
+a Markdown document mentions them. Unmapped images print as labels and
+produce a warning. With `--strict-images` they stop the job before writing.
+
+Use `--font Body.ttf` for a single TTF or OTF body font. Add `--css print.css`
+to apply rules after the theme. For example, this starts each second-level
+heading on a new page.
+
+```css
+h2 { break-before: page; }
+```
+
+Markdown and CSS together can use up to 4,000,000 UTF-8 bytes. The expanded
+HTML and stylesheet must also fit that limit. Fonts and images together can
+use 64 MiB. The CLI parses Markdown before starting the render worker or
+process. The render timeout covers PDF generation, and the page cap applies
+after layout. Use trusted inputs.
+
 ## Try a change
 
 Edit the customer name in `invoice.html` or the color of `.total` in `invoice.css`.
