@@ -1,45 +1,43 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
-Generate PDFs from static HTML/CSS or reusable components. The package bundles
-Fullbleed's Rust engine as WebAssembly and four font faces; installation needs
-no Python, Rust compiler, browser, or system fonts. MIT licensed.
+Turn static HTML and CSS, JavaScript components, or JSX into PDFs and PNG
+previews. Fullbleed runs locally with a bundled Rust engine compiled to
+WebAssembly and four font faces. The MIT-licensed package needs no browser,
+Python, Rust compiler, or system fonts.
 
-Use `fullbleed` in Node.js, `fullbleed/browser` in a web application, or
-[`fullbleed/cloudflare`](docs/cloudflare.md) inside a Cloudflare Worker.
-Package **0.9.6** wraps the published **Fullbleed 2.5.51** engine.
-
-Set paper size and margins directly on a component document with
-`pageStyle: { size: 'A4', margin: '20mm' }`. It composes like component styles and
-is included in styled HTML exports. See [page styling](docs/components.md#paper-size-and-margins).
-This JavaScript release reuses the verified engine from 0.9.5.
-
-A winning `font-family` declaration replaces an earlier variable-based
-family. If its variable cannot resolve, the text inherits its parent
-family instead of reviving a declaration that lost the cascade.
-
-Numbering continues through `display: contents` wrappers, including their
-children and pseudo-elements. Selectors and inherited styles retain their
-document-tree ancestry.
-
-Generated CSS counter labels follow document order, including a closing
-`::after` label that counts the preceding items. This applies to ordinary
-PDF rendering and fixed or reflow batches. See the
-[counter authoring guide](https://github.com/fullbleed-engine/fullbleed-official/blob/v2.5.51/docs/generated-content.md)
-for an example and the remaining scope and list-marker limitations.
-
-[Try the browser playground](https://docs.fullbleed.dev/playground/) ·
-[Documentation](https://docs.fullbleed.dev/getting-started/node/) ·
+[Open the invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
+[Try the playground](https://docs.fullbleed.dev/playground/) ·
+[Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
+
+## Try an editable invoice
+
+In a new directory with **Node.js 22 or newer**, run one command.
+
+```sh
+npx fullbleed demo
+```
+
+Open `fullbleed-demo/invoice.pdf` or its preview, `page-1.png`. The new
+directory contains the HTML, CSS and a small Node project pinned to the version
+that generated the invoice. To keep two copies, run `npx fullbleed demo second`.
+
+Edit `invoice.html` or `invoice.css` inside `fullbleed-demo`. From the parent
+directory, render a second PDF with the original still available for comparison.
+
+```sh
+npx fullbleed render fullbleed-demo/invoice.html --css fullbleed-demo/invoice.css -o revised.pdf
+```
 
 ## Install and render
 
-Use Node.js 22 or newer:
+Install the package for a Node.js project.
 
 ```bash
 npm install fullbleed
 ```
 
-Save this as `invoice.mjs`, then run `node invoice.mjs`:
+Save this as `invoice.mjs` and run `node invoice.mjs`.
 
 ```javascript
 import { writeFile } from 'node:fs/promises';
@@ -54,10 +52,14 @@ await writeFile('invoice.pdf', result.pdf);
 await writeFile('invoice.png', result.previews[0]);
 ```
 
-Open `invoice.pdf` or its PNG preview. Inter is the default font. CommonJS also
-works: `const { renderPdf } = require('fullbleed')`. TypeScript declarations are
-included. For a pinned installation, use
-`npm install --save-exact fullbleed@0.9.6`.
+Open `invoice.pdf` or `invoice.png`. Inter is the default font. CommonJS
+supports `const { renderPdf } = require('fullbleed')`. TypeScript declarations
+are included. Use `npm install --save-exact fullbleed` to pin the installed
+version for your project.
+
+Use `fullbleed/browser` in a web application or
+[`fullbleed/cloudflare`](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cloudflare.md)
+in a Cloudflare Worker.
 
 Prefer components? [Compose documents with functions or JSX](#compose-documents-with-components)
 and export HTML with or without styles using `fullbleed/ui`.
@@ -71,11 +73,33 @@ download a PDF. Each starter also includes a ZIP for local development.
 Using Vue? The [Vue and TypeScript starter](examples/vue) includes editable
 templates, automatic previews, downloads, and a reusable `usePdfPreview` composable.
 
+## Render PDFs in automation
+
+To keep a failed renderer from taking down the CLI, put it in a child process.
+This example uses the demo files and writes a PDF only if the child exits
+successfully and the document fits on one page.
+
+```sh
+npx fullbleed render fullbleed-demo/invoice.html --css fullbleed-demo/invoice.css --isolation process --max-pages 1 --timeout-ms 30000 -o checked.pdf
+```
+
+Use `-` for HTML on stdin and `-o -` for PDF bytes on stdout. Diagnostics go
+to stderr. The default is `--isolation worker`, a 30,000 ms render deadline
+and a maximum of 1,000 pages. The deadline starts after the input files are
+read. The engine checks the page count after layout. Process isolation adds
+startup time and provides no sandbox for untrusted code.
+
+A failed render leaves existing output untouched, even with `--force`.
+Exit status 1 indicates a render or file error and 2 indicates incorrect
+command usage. For a CI example, see the
+[Markdown and HTML PDF action](https://github.com/fullbleed-engine/fullbleed-node/tree/main/pdf).
+
 ## A designed invoice
 
 ![Northstar invoice with cream paper, serif typography, green tables, and an orange accent.](https://docs.fullbleed.dev/assets/showcase/invoice-1.png)
 
-The [runnable example](examples/invoice.mjs) uses these same invoice sources and
+The [runnable example](https://github.com/fullbleed-engine/fullbleed-node/blob/main/examples/invoice.mjs)
+uses the same invoice sources as `npx fullbleed demo` and
 the bundled Inter, DM Serif Display, and Bebas Neue families. It escapes the
 customer name before inserting it into HTML. The data is fictional.
 
@@ -91,8 +115,9 @@ sources](examples/report.html) demonstrate pagination, tables, and vector artwor
 ## Compose documents with components
 
 Use named components, typed props, ordinary conditions and arrays, and reusable
-styles instead of HTML strings. Plain JavaScript functions need no React runtime
-or build step:
+styles. Set paper size and margins with `pageStyle: { size: 'A4', margin: '20mm' }`.
+Styled HTML exports include the [page style](docs/components.md#paper-size-and-margins).
+Plain JavaScript functions need no React runtime or build step.
 
 ```javascript
 import { writeFile } from 'node:fs/promises';
@@ -393,6 +418,27 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.11.0 adds [process isolation and limits for the CLI](#render-pdfs-in-automation).
+Version 0.10.0 added the editable demo and local HTML rendering. The Node
+API waits for a successful worker exit before returning a document.
+
+The package uses the published **Fullbleed 2.5.51** engine. Run
+`npx fullbleed --version` to see the installed package and engine versions.
+
+A winning `font-family` declaration replaces an earlier variable-based
+family. If its variable cannot resolve, the text inherits its parent
+family instead of reviving a declaration that lost the cascade.
+
+Numbering continues through `display: contents` wrappers, including their
+children and pseudo-elements. Selectors and inherited styles retain their
+document-tree ancestry.
+
+Generated CSS counter labels follow document order, including a closing
+`::after` label that counts the preceding items. This applies to ordinary
+PDF rendering and fixed or reflow batches. See the
+[counter authoring guide](https://github.com/fullbleed-engine/fullbleed-official/blob/v2.5.51/docs/generated-content.md)
+for an example and the remaining scope and list-marker limitations.
 
 Version 0.8.7 corrects [radial-gradient endpoint colors and opacity](docs/radial-gradients.md)
 and invalid zero-width gradient stitching intervals. The public JavaScript API

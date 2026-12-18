@@ -1,6 +1,6 @@
 {
   "name": "fullbleed",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "HTML to PDF for Node.js, browsers and Cloudflare Workers. Use CSS, components or JSX with bundled fonts. Try npx fullbleed demo.",
   "type": "module",
   "main": "./src/index.cjs",

@@ -17,12 +17,14 @@ async function fixture(t) {
     read: name => readFile(join(dir, name)),
     save: (name, data) => writeFile(join(dir, name), data),
     list: () => readdir(dir),
-    run(args, { input, error } = {}) {
-      const p = spawnSync(process.execPath, [cli, ...args], { cwd: dir, input, timeout: 45000 });
+    run(args, { input, error, preload, status } = {}) {
+      const flags = preload ? ['--require', preload] : [];
+      const p = spawnSync(process.execPath, [...flags, cli, ...args], { cwd: dir, input, timeout: 45000 });
       assert.ifError(p.error);
       assert.equal(p.signal, null);
       if (error) {
         assert.notEqual(p.status, 0);
+        if (status !== undefined) assert.equal(p.status, status, p.stderr.toString());
         assert.match(p.stderr.toString(), error);
         assert.equal(p.stdout.length, 0);
       } else {
@@ -40,6 +42,44 @@ test('help, version and unknown commands never create output', async t => {
   run(['install'], { error: /Choose demo or render/ });
   run(['demo', '--force'], { error: /directory/ });
   assert.deepEqual(await list(), []);
+});
+
+test('render validates automation options before opening the input', async t => {
+  const { run, list } = await fixture(t);
+  for (const [option, value] of [
+    ['--max-pages', '0'], ['--max-pages', '1.2'], ['--max-pages', '4294967296'],
+    ['--timeout-ms', '2s'], ['--timeout-ms', '2147483648'], ['--timeout-ms', '1e2'],
+    ['--isolation', 'thread'],
+  ]) {
+    run(['render', 'missing.html', option, value], { error: new RegExp(option), status: 2 });
+  }
+  run(['render', 'missing.html', '--max-pages=2', '--max-pages', '3'], { error: /Duplicate/, status: 2 });
+  assert.deepEqual(await list(), []);
+});
+
+test('process rendering enforces limits and writes only after a clean exit', async t => {
+  const { run, read, save, path } = await fixture(t);
+  const input = '<h1>First</h1><p style="break-before:page">Second</p>';
+  const pipe = ['render', '-', '-o', '-', '--isolation', 'process'];
+  run([...pipe, '--max-pages', '1'], { input, error: /PAGE_LIMIT/, status: 1 });
+  run([...pipe, '--timeout-ms=1'], { input, error: /TIMEOUT/, status: 1 });
+
+  // The test child renders a real PDF and sends it before exiting with 23.
+  // Check the CLI observes that exit even when it could replace a file.
+  const child = fileURLToPath(new URL('fixtures/process-driver.cjs', import.meta.url));
+  await save('exit.cjs', `
+    const { ChildProcess } = require('node:child_process');
+    const spawn = ChildProcess.prototype.spawn;
+    ChildProcess.prototype.spawn = function (options) {
+      const args = options.args.map(a => a.endsWith('process-worker.cjs') ? ${JSON.stringify(child)} : a);
+      return spawn.call(this, { ...options, args: [...args, 'fail-after-result'] });
+    };`);
+  await save('order.pdf', 'Previous order');
+  run(['render', '-', '--isolation=process', '-o', 'order.pdf', '--force'],
+    { input, preload: path('exit.cjs'), error: /PROCESS_FAILED.*code 23/, status: 1 });
+  assert.equal((await read('order.pdf')).toString(), 'Previous order');
+  const pdf = run([...pipe, '--max-pages=2', '--timeout-ms', '30000'], { input });
+  assert.deepEqual(pdf, run(['render', '-', '-o', '-', '--isolation', 'worker'], { input }));
 });
 
 test('demo includes editable Northstar sources and protects an existing directory', async t => {

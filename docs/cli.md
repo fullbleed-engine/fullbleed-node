@@ -53,8 +53,30 @@ npx fullbleed@0.10.0 render letter.html --css print.css --asset logo.svg=brand.s
 - Use the font's intrinsic family or declare a CSS alias with
   `@font-face { font-family: Brand; src: url("assets/Brand.ttf"); }`.
 - The [Node API](https://docs.fullbleed.dev/getting-started/node/) also offers
-  PNG previews, cancellation, page limits and queues. The CLI uses the default
-  30-second render timeout, 1,000-page limit and strict missing-glyph checks.
+  PNG previews, cancellation and queues. The CLI checks for missing glyphs.
+
+## Put limits on a render
+
+With Fullbleed 0.11.0 or later installed, run this from the parent of
+`fullbleed-demo`. Use a named output to protect the last successful PDF.
+
+```sh
+npx fullbleed render fullbleed-demo/invoice.html --css fullbleed-demo/invoice.css --isolation process --max-pages 1 --timeout-ms 30000 -o checked.pdf
+```
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `--isolation` | `worker` | Choose `process` to render in a child. The CLI waits for the child to exit successfully before writing the result. |
+| `--max-pages` | `1000` | Reject longer documents after layout. The limit does not bound memory use. |
+| `--timeout-ms` | `30000` | Start the render deadline after reading the input. It includes child startup and rendering. |
+
+Use positive whole numbers for both limits. The maximum is 4,294,967,295
+pages or 2,147,483,647 milliseconds. A page limit, timeout or failed child
+exit returns status 1 and prints `PAGE_LIMIT`, `TIMEOUT` or `PROCESS_FAILED`
+on stderr. Invalid flags return status 2. A child process adds startup cost
+and shares the user's permissions. See [process isolation](process-isolation.md).
+
+## Pipe HTML or PDF bytes
 
 A single dash reads HTML from stdin. Specify `-o -` for raw PDF bytes on stdout
 in a binary-safe pipe. For example, in a POSIX shell, feed a template directly

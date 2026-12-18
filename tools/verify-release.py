@@ -696,6 +696,9 @@ def verify_cli_evidence(report):
                 and all(result.get(k) is True for k in ('renderMatches', 'projectMatches', 'browserAssets'))
                 and all(re.fullmatch(r'[0-9a-f]{64}', result.get(k, '')) for k in ('demoPdf', 'demoPng')),
                 'Installed CLI did not reproduce the demo or preserve the browser asset command')
+        if tuple(map(int, report['package_version'].split('.'))) >= (0, 11, 0):
+            require(result.get('isolatedPdf') == result['demoPdf'],
+                    'Isolated CLI PDF is missing or differs from the demo')
         first = first or result
         require(result == first, 'CLI demo PDF or PNG differs across installations')
 
