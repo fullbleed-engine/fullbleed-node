@@ -444,9 +444,12 @@ try {
 
 Error codes include `INVALID_INPUT`, `MISSING_GLYPHS`, `PAGE_LIMIT`, `TIMEOUT`,
 `ABORTED`, `ENGINE_LOAD_FAILED`, `ENGINE_LIMIT`, `RENDER_FAILED`,
-`PREVIEW_FAILED`, `WORKER_FAILED`, and `PROCESS_FAILED`. Process failures may also
-include `exitCode` and `signal`. Failed or cancelled calls do not return a partial
-PDF. Caller-owned asset buffers are copied when a call starts.
+`PREVIEW_FAILED`, `WORKER_FAILED`, and `PROCESS_FAILED`. If a worker's exit event
+triggers `WORKER_FAILED`, `error.exitCode` records its status. Check for
+`undefined` since a worker can exit with code zero without sending a result.
+Process failures may include `exitCode` and `signal`. Failed or cancelled
+calls do not return a partial PDF. Caller-owned asset buffers are copied
+when a call starts.
 
 `createRenderQueue({ concurrency?, maxQueue? })` exposes `renderPdf()` and
 `renderPdfBatch()` with the
