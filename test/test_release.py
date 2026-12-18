@@ -21,6 +21,20 @@ class CliReleaseTests(unittest.TestCase):
     def test_matching_nine_installations(self):
         release_check.verify_cli_evidence(self.report)
 
+    def test_isolated_render_must_reproduce_the_demo_even_if_all_platforms_agree(self):
+        self.report['package_version'] = '0.11.0'
+        for row in self.report['installed_matrix']:
+            row['cli']['version'] = '0.11.0'
+        with self.assertRaisesRegex(ValueError, 'Isolated CLI'):
+            release_check.verify_cli_evidence(self.report)
+        for row in self.report['installed_matrix']:
+            row['cli']['isolatedPdf'] = 'd' * 64
+        with self.assertRaisesRegex(ValueError, 'Isolated CLI'):
+            release_check.verify_cli_evidence(self.report)
+        for row in self.report['installed_matrix']:
+            row['cli']['isolatedPdf'] = row['cli']['demoPdf']
+        release_check.verify_cli_evidence(self.report)
+
     def test_cli_requires_the_same_demo_in_each_installation(self):
         for key, value in [('version', '0.9.6'), ('demoPdf', 'd' * 64), ('demoPng', 'x'),
                            ('renderMatches', False), ('projectMatches', False), ('browserAssets', False)]:

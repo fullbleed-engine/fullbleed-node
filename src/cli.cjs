@@ -23,12 +23,16 @@ Render writes a PDF beside the HTML file by default. Use - for stdin or stdout.
   --css FILE          Use a separate UTF-8 stylesheet
   --font FILE         Add a TTF or OTF font (repeatable)
   --asset NAME=FILE   Make a local file available as assets/NAME (repeatable)
+  --isolation MODE    Use a worker (default) or a separate process
+  --max-pages N       Reject a PDF longer than N pages (default 1000)
+  --timeout-ms N      Render deadline in milliseconds (default 30000)
   -h, --help          Show this help
   -v, --version       Print the npm package and engine versions
 
 Examples
   npx fullbleed render invoice.html --css print.css -o order.pdf
   npx fullbleed render letter.html --asset logo.svg=brand.svg
+  npx fullbleed render order.html --isolation process --max-pages 2 --timeout-ms 15000
 
 Only the files you supply are available to the template. Use static HTML and CSS.
 https://docs.fullbleed.dev/getting-started/node/`;
@@ -63,7 +67,16 @@ From there, run npm install and then npm start to render again.`);
 const options = {
   output: { type: 'string', short: 'o' }, force: { type: 'boolean' }, css: { type: 'string' },
   asset: { type: 'string', multiple: true }, font: { type: 'string', multiple: true },
+  isolation: { type: 'string' }, 'max-pages': { type: 'string' }, 'timeout-ms': { type: 'string' },
 };
+
+function limit(values, name, max) {
+  const raw = values[name];
+  if (raw === undefined) return undefined;
+  const n = Number(raw);
+  if (!/^[0-9]+$/.test(raw) || n < 1 || n > max) usage(`--${name} expects an integer from 1 to ${max}.`);
+  return n;
+}
 
 function parseRender(args) {
   const { values, positionals, tokens } = parseArgs({ args, options, tokens: true, allowPositionals: true });
@@ -82,7 +95,15 @@ function parseRender(args) {
     if (process.stdout.isTTY) usage('Redirect stdout to a file or pipe.');
     if (values.force) usage('--force requires a PDF file.');
   } else if (!/\.pdf$/i.test(output)) usage('The output filename must end in .pdf.');
-  return { ...values, input, output };
+  const { isolation } = values;
+  if (isolation !== undefined && isolation !== 'worker' && isolation !== 'process') {
+    usage('Choose --isolation worker or --isolation process.');
+  }
+  // The Wasm adapter parses page counts as usize on wasm32. Node timers
+  // use a signed 32-bit delay. Reject invalid input before reading stdin.
+  const limits = { isolation, maxPages: limit(values, 'max-pages', 0xffffffff),
+    timeoutMs: limit(values, 'timeout-ms', 0x7fffffff) };
+  return { ...values, input, output, limits };
 }
 
 async function readInputs({ input, css, asset = [], font = [] }) {
@@ -175,7 +196,7 @@ async function main([command, ...args]) {
   if (command !== 'render') usage('Choose demo or render.');
   const request = parseRender(args);
   const { files, job } = await readInputs(request);
-  const { pdf, pages } = await renderPdf(job);
+  const { pdf, pages } = await renderPdf({ ...job, ...request.limits });
   await writePdf(request.output, request.force, files, pdf);
   if (request.output !== '-') console.log(`${request.output} · ${pages} page${pages === 1 ? '' : 's'} · ${pdf.length} bytes`);
 }
