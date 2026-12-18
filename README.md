@@ -1,6 +1,6 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
-Turn static HTML and CSS, JavaScript components, or JSX into PDFs and PNG
+Turn Markdown, HTML and CSS, JavaScript components, or JSX into PDFs and PNG
 previews. Fullbleed runs locally with a bundled Rust engine compiled to
 WebAssembly and four font faces. The MIT-licensed package needs no browser,
 Python, Rust compiler, or system fonts.
@@ -9,6 +9,53 @@ Python, Rust compiler, or system fonts.
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
+
+## Convert Markdown to PDF
+
+With Node.js 22 or newer, run this in a directory containing a UTF-8 README.
+
+```sh
+npx fullbleed markdown README.md
+```
+
+Open `README.pdf` beside the source. Try a second version with a sans-serif
+heading, black ink and US Letter paper. The first PDF stays intact.
+
+```sh
+npx fullbleed markdown README.md --theme ink --paper Letter -o handout.pdf
+```
+
+[Try Markdown in your browser](https://fullbleed-engine.github.io/fullbleed-node/)
+or [see the CLI guide](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cli.md#convert-markdown).
+The `field`, `studio` and `ink` themes include tables, page numbers, lists,
+quotes and wrapped code. Add print rules with `--css print.css`.
+
+Images are opt-in. For `![Sales](charts/sales.png)`, add
+`--asset charts/sales.png=charts/sales.png`. Missing images print as labels
+with a warning. Use `--strict-images` to fail instead. Raw HTML prints as
+text and links print their labels.
+
+### Use Markdown in JavaScript
+
+Install with `npm install fullbleed`. Save this as `handout.mjs` next to
+`README.md` and run `node handout.mjs`. It creates `notes.pdf`.
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { prepareMarkdown } from 'fullbleed/markdown';
+import { renderPdf } from 'fullbleed';
+
+const text = await readFile('README.md', 'utf8');
+const { document, skippedImages } = prepareMarkdown(text, { theme: 'studio' });
+if (skippedImages) console.warn('Images printed as labels', skippedImages);
+const { pdf } = await renderPdf(document);
+await writeFile('notes.pdf', pdf, { flag: 'wx' });
+```
+
+Pass `paper`, `css`, `images` (relative names mapped to PNG or JPEG bytes)
+or `font` (a `{ name, data }` body font) in the same options object. You can
+also pass `document` to the browser renderer. The parser loads only when
+you import `fullbleed/markdown` or invoke the Markdown command.
 
 ## Try an editable invoice
 
@@ -418,6 +465,8 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.12.0 adds [Markdown to PDF](#convert-markdown-to-pdf) to the CLI and JavaScript API.
 
 Version 0.11.0 adds [process isolation and limits for the CLI](#render-pdfs-in-automation).
 Version 0.10.0 added the editable demo and local HTML rendering. The Node

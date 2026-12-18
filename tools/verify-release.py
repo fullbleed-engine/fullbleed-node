@@ -699,6 +699,12 @@ def verify_cli_evidence(report):
         if tuple(map(int, report['package_version'].split('.'))) >= (0, 11, 0):
             require(result.get('isolatedPdf') == result['demoPdf'],
                     'Isolated CLI PDF is missing or differs from the demo')
+        if tuple(map(int, report['package_version'].split('.'))) >= (0, 12, 0):
+            markdown = result.get('markdown')
+            require(isinstance(markdown, list) and len(markdown) == 4
+                    and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) for v in markdown)
+                    and markdown[0] == markdown[3] and len(set(markdown)) == 3,
+                    'Markdown CLI, CommonJS or theme evidence is missing or inconsistent')
         first = first or result
         require(result == first, 'CLI demo PDF or PNG differs across installations')
 
@@ -865,6 +871,22 @@ def verify_tarball(data, info, report):
             for name in CLI_TEMPLATES.union({'src/cli.cjs'}):
                 require(archive.extractfile('package/' + name).read() == (Path(__file__).resolve().parents[1] / name).read_bytes(),
                         'CLI project does not match the release source')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 12, 0):
+            subpath = package['exports']['./markdown']
+            require(subpath == {
+                'import': {'types': './src/markdown.d.ts', 'default': './dist/markdown.js'},
+                'require': {'types': './dist/markdown.d.cts', 'default': './dist/markdown.cjs'},
+            }, 'Unexpected Markdown entry points')
+            build = json.load(archive.extractfile('package/dist/build.json'))
+            for file in ['markdown.js', 'markdown.cjs', 'markdown.d.cts', 'MARKDOWN_NOTICES.txt']:
+                path = 'dist/' + file
+                require(path in names and path in build['files'], 'Missing Markdown file')
+                content = archive.extractfile('package/' + path).read()
+                require(hashlib.sha256(content).hexdigest() == build['files'][path]['sha256'],
+                        'Packaged Markdown file differs from the build')
+            types = (Path(__file__).resolve().parents[1] / 'src/markdown.d.ts').read_bytes()
+            require(archive.extractfile('package/src/markdown.d.ts').read() == types ==
+                    archive.extractfile('package/dist/markdown.d.cts').read(), 'Markdown types differ')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')

@@ -25,3 +25,6 @@ void firstPage;
 renderer.renderPdfBatch({ html: '<p>{{account}}</p>', records: [{ account: '1042' }], isolation: 'process' });
 // @ts-expect-error Records contain strings, not HTML/component objects.
 renderer.renderPdfBatch({ html: '<p>{{account}}</p>', records: [{ account: { html: '1042' } }] });
+
+import { prepareMarkdown } from 'fullbleed/markdown';
+void renderer.renderPdf(prepareMarkdown('Notes', { paper: 'Letter', theme: 'studio' }).document);
