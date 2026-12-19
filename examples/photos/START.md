@@ -23,7 +23,7 @@ npm install --ignore-scripts
 npm run render
 ```
 
-Open `sheet-node.pdf`. Node uses the same Fullbleed 0.9.6 package and
+Open `sheet-node.pdf`. Node uses the same Fullbleed 0.12.1 package and
 engine 2.5.51 as the browser. The Python engine is newer. Output can
 differ between versions. Check your final file before printing.
 

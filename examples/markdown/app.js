@@ -2,6 +2,7 @@
 import { createRenderer, version, engineVersion } from './fullbleed/client.js';
 import { storeZip } from './zip-store.js';
 import project from './project.js';
+import { example, fromHash, githubFile, loadMarkdown, printLinks } from './github.mjs';
 import { sample, overrides, stylesheet } from './print.js';
 
 const $ = id => document.getElementById(id);
@@ -12,7 +13,7 @@ const pictures = [];
 let font, output, controller, timer, renderer;
 let revision = 0, page = 0, filename = 'estuary.md', dirty = false;
 let activeFile = 0;
-const renderCSS = () => stylesheet(theme.value, paper.value, font?.name, custom.value);
+const renderCSS = () => stylesheet(theme.value, paper.value, font?.name, custom.value, Boolean(imported?.section));
 const fileBase = () => filename.replace(/\.(md|markdown|txt)$/i, '').replace(/[\\/:*?"<>|]/g, '-').slice(0, 100) || 'document';
 
 function status(text, kind = '', action = '') {
@@ -79,7 +80,7 @@ function showPage(index) {
   $('stage').scrollTop = 0;
 }
 
-function parse(source, signal) {
+function parse(source, signal, outline = false) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./parse.js', import.meta.url), { type: 'module' });
     const abort = () => done(null, 'Cancelled.');
@@ -94,7 +95,7 @@ function parse(source, signal) {
     signal.addEventListener('abort', abort, { once: true });
     worker.onmessage = ({ data }) => done(data, data.error);
     worker.onerror = () => done(null, 'Cannot load the Markdown converter. Check the connection and retry.');
-    worker.postMessage({ source, pictures: pictures.map(({ name, path }) => ({ name, path })) });
+    worker.postMessage({ source, outline, pictures: pictures.map(({ name, path }) => ({ name, path })) });
   });
 }
 
@@ -129,10 +130,10 @@ async function render(current) {
   } catch (error) {
     if (current !== revision) return;
     const hints = {
-      MISSING_GLYPHS: 'Some characters are missing. Attach a body font with the needed glyphs or change the text.',
+      MISSING_GLYPHS: 'Some characters are missing. Attach a body font with the needed glyphs, edit the text or select a shorter section.',
       ENGINE_LOAD_FAILED: 'The engine could not load. Check your connection and retry.',
       TIMEOUT: 'Rendering timed out. Try a smaller image or a shorter document.',
-      PAGE_LIMIT: 'This file exceeds the 20-page limit. Try a smaller section.',
+      PAGE_LIMIT: imported?.sections.length ? 'This file exceeds 20 pages. Pick a section above to print it.' : 'This file exceeds the 20-page limit. Try a smaller section.',
       WORKER_FAILED: 'The PDF worker stopped. Try a smaller file or check the selected font.',
     };
     const message = hints[error.code] || error.message || 'Could not render this document.';
@@ -157,7 +158,7 @@ function schedule(delay = 550, changed = true) {
   timer = setTimeout(() => render(current), delay);
 }
 
-function replaceSource(text, name, modified) {
+function replaceSource(text, name, modified, shared) {
   if (dirty && !confirm('Replace your edits, images, and font? Save a copy first if you need them.')) return;
   activeFile++;
   md.value = text;
@@ -165,15 +166,17 @@ function replaceSource(text, name, modified) {
   filename = name;
   pictures.length = 0;
   setFont(null);
-  theme.value = 'field';
-  paper.value = 'A4';
+  theme.value = shared?.theme ?? 'field';
+  paper.value = shared?.paper ?? 'A4';
+  showRepository(shared);
   page = 0;
   dirty = modified;
   selectPanel(false);
-  screen(true);
+  screen(!shared);
   md.scrollTop = 0;
   md.setSelectionRange(0, 0);
   schedule(0, false);
+  return true;
 }
 
 function setFont(next) {
@@ -246,7 +249,7 @@ function exportProject() {
   notice('Open START.md inside the ZIP for Node.js commands. Check included content and fonts before sharing.', 'ok');
 }
 
-for (const [id, target] of [['open-file','file'],['mobile-open','file'],['add-font','font-file'],['add-image','image-file']]) {
+for (const [id, target] of [['open-file','file'],['add-font','font-file'],['add-image','image-file']]) {
   $(id).onclick = () => $(target).click();
   $(target).onchange = () => openFile($(target));
 }
@@ -277,9 +280,170 @@ $('action').onclick = () => {
 $('download').onclick = () => { if (output) save(output.pdf, 'application/pdf', fileBase() + '.pdf'); };
 $('export').onclick = exportProject;
 md.oninput = custom.oninput = () => schedule();
-theme.onchange = paper.onchange = () => schedule(0);
+theme.onchange = paper.onchange = () => { shareStatus(); schedule(0); };
 window.addEventListener('beforeunload', event => {
   if (dirty) { event.preventDefault(); event.returnValue = true; }
 });
+const dialog = $('github-dialog'), source = $('github-source'), result = $('github-result');
+const shareHint = $('share-status').textContent;
+let imported, request, preset;
+
+function shareStatus(message = shareHint) {
+  $('share-status').textContent = message;
+  $('manual-copy').hidden = true;
+  $('manual-copy').value = '';
+}
+
+const section = $('section');
+function showRepository(shared) {
+  const file = shared?.file;
+  if (shared?.sections !== imported?.sections) {
+    const options = [new Option('Whole file', '')];
+    for (const item of shared?.sections ?? []) {
+      options.push(new Option('· '.repeat(item.depth - 1) + item.title, item.id));
+    }
+    section.replaceChildren(...options);
+  }
+  section.value = shared?.section ?? '';
+  $('section-choice').hidden = !shared?.sections.length;
+  imported = shared;
+  shareStatus();
+  $('repository').hidden = !file;
+  const anchor = $('repo-file');
+  anchor.textContent = file?.label ?? '';
+  if (file) anchor.href = anchor.title = file.url;
+  else { anchor.removeAttribute('href'); anchor.removeAttribute('title'); }
+}
+
+function selectImport(document) {
+  const { lines, sections, section, file } = document;
+  const range = sections.find(item => item.id === section);
+  if (section && !range) throw new Error('This section is no longer available. Check the file link or choose Open file again for the whole document.');
+  const selected = range ? lines.slice(range.start, range.end) : lines;
+  return replaceSource(selected.join('\n'), file.name, false, document);
+}
+
+section.onchange = () => {
+  const next = { ...imported, theme: theme.value, paper: paper.value, section: section.value };
+  if (!selectImport(next)) section.value = imported.section ?? '';
+};
+
+async function copyPrintLink(kind) {
+  if (!imported) return;
+  const value = printLinks(location.href, imported.file, theme.value, paper.value, imported.section)[kind];
+  const file = imported;
+  try {
+    await navigator.clipboard.writeText(value);
+    if (file === imported) shareStatus(kind === 'link'
+      ? 'Copied a link to the original file and print settings. Local edits stay here.'
+      : 'Badge copied. Paste it into a README to open the original file with these print settings.');
+  } catch {
+    if (file !== imported) return;
+    shareStatus('Copy the selected text to share the original file and print settings.');
+    const field = $('manual-copy');
+    field.value = value;
+    field.hidden = false;
+    field.select();
+  }
+}
+$('copy-link').onclick = () => copyPrintLink('link');
+$('copy-badge').onclick = () => copyPrintLink('badge');
+
+function githubMessage(message, error = false) {
+  result.textContent = message;
+  result.toggleAttribute('data-error', error);
+}
+
+function describeSource() {
+  if (!source.value.trim()) return githubMessage('');
+  try {
+    const file = githubFile(source.value);
+    const heading = preset?.section ? ' · Section ' + preset.section : '';
+    githubMessage(file.label + heading);
+  }
+  catch (error) { githubMessage(error.message, true); }
+}
+
+function fetching(job) {
+  request = job;
+  $('github-fetch').disabled = $('github-example').disabled = source.readOnly = Boolean(job);
+  $('github-fetch').textContent = job ? 'Opening…' : 'Open file';
+}
+
+function cancelRequest() {
+  request?.abort();
+  fetching(null);
+}
+
+function openDialog(shared) {
+  cancelRequest();
+  preset = shared;
+  source.value = shared?.file.url ?? '';
+  describeSource();
+  if (!dialog.open) dialog.showModal();
+  if (shared) {
+    $('github-fetch').focus();
+    source.scrollLeft = 0;
+  } else source.focus();
+}
+$('open-github').onclick = () => openDialog();
+$('github-cancel').onclick = () => dialog.close();
+dialog.addEventListener('close', cancelRequest);
+source.oninput = () => { preset = undefined; describeSource(); };
+$('github-example').onclick = () => {
+  source.value = githubFile(example).url;
+  source.oninput();
+  $('github-fetch').focus();
+};
+
+$('github-form').onsubmit = async event => {
+  event.preventDefault();
+  if (request) return;
+  let file;
+  try { file = githubFile(source.value); }
+  catch (error) { return githubMessage(error.message, true); }
+  const job = new AbortController();
+  const opening = revision;
+  const id = ++activeFile;
+  fetching(job);
+  githubMessage('Requesting ' + file.label + '…');
+  const limit = setTimeout(() => job.abort(), 15_000);
+  try {
+    const text = (await loadMarkdown(file, job.signal)).replace(/\r\n?/g, '\n');
+    if (request !== job || !dialog.open) return;
+    if (job.signal.aborted) throw new Error('Timeout');
+    clearTimeout(limit);
+    const sections = await parse(text, job.signal, true);
+    if (request !== job || !dialog.open || job.signal.aborted) return;
+    if (opening !== revision || id !== activeFile) {
+      return githubMessage('The document changed. Try again when you are ready.', true);
+    }
+    const settings = preset?.file.handle === file.handle ? preset : { file };
+    preset = undefined;
+    if (selectImport({ ...settings, sections, lines: text.split('\n') })) {
+      dialog.close();
+      $('workspace').scrollIntoView({ block: 'nearest' });
+    } else describeSource();
+  } catch (error) {
+    if (request !== job || !dialog.open) return;
+    githubMessage(job.signal.aborted ? 'GitHub took too long. Try again or open a local copy.'
+      : error instanceof TypeError ? 'Could not reach GitHub. Check your connection or open a local copy.'
+      : error.message, true);
+  } finally {
+    clearTimeout(limit);
+    if (request === job) fetching(null);
+  }
+};
+
+function followPrintLink() {
+  if (!location.hash.startsWith('#github=')) return;
+  const hash = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  try { openDialog(fromHash(hash)); }
+  catch { openDialog(); githubMessage('Check this print link or enter a public GitHub URL.', true); }
+}
+window.addEventListener('hashchange', followPrintLink);
+
 $('version').textContent = version + ' · Engine ' + engineVersion;
 replaceSource(sample, filename, false);
+followPrintLink();

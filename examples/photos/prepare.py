@@ -39,7 +39,7 @@ def assemble(site):
     project["package.json"] = json.dumps({
         "name": "photo-sheet", "private": True, "type": "module",
         "engines": {"node": ">=22"}, "scripts": {"render": "node render.mjs"},
-        "dependencies": {"fullbleed": "0.9.6"},
+        "dependencies": {"fullbleed": "0.12.1"},
     }, indent=2) + "\n"
     entries["project.js"] = (
         "export const project = " + json.dumps(project) + ";\n" +

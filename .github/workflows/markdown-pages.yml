@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - name: Check public Markdown links and file handling
+        run: node --test examples/markdown/github.test.mjs
       - name: Assemble static files from verified browser distributions
         run: python examples/markdown/prepare.py
       - name: Add the photo editor and verify the sample images
