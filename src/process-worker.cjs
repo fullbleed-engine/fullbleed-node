@@ -12,6 +12,10 @@ process.once('message', async message => {
     reply = { type: 'result', ok: true, result };
   } catch (error) {
     reply = { type: 'result', ok: false, code: error.code ?? 'RENDER_FAILED', message: error.message };
+    // Only the parent can observe this process's own exit and signal.
+    if (error.code === 'WORKER_FAILED' && Number.isSafeInteger(error.exitCode)) {
+      reply.workerExitCode = error.exitCode;
+    }
   }
   if (!process.connected) return;
   process.send(reply, error => {

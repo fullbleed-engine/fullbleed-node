@@ -5,6 +5,13 @@ const { renderPdf, renderPdfBatch } = require('fullbleed');
 process.once('message', async message => {
   const mode = process.argv[2];
   if (mode === 'no-result') return process.disconnect();
+  if (mode === 'bad-status' || mode === 'wrong-error' || mode === 'failed-child') {
+    const code = mode === 'wrong-error' ? 'RENDER_FAILED' : 'WORKER_FAILED';
+    const workerExitCode = mode === 'bad-status' ? '17' : 17;
+    return process.send({ type: 'result', ok: false, code, message: 'Synthetic failure', workerExitCode }, () => {
+      if (mode === 'failed-child') process.exit(23);
+    });
+  }
   if (mode === 'invalid-result') {
     return process.send({ type: 'result', ok: true, result: { pdf: Buffer.from('invalid') } });
   }

@@ -37,6 +37,12 @@ on success. Receiving a PDF followed by a failed child exit is still a
 also use that code. When available, `exitCode` and `signal` describe the exit;
 their values are platform dependent and may be `null`.
 
+A child can exit successfully after reporting that its rendering thread failed.
+For `WORKER_FAILED`, `error.exitCode` is the thread's observed exit status when
+available. A zero means the thread stopped without sending a reply. Threads
+have no `signal` field. If the child itself exits abnormally, `PROCESS_FAILED`
+takes precedence and the status describes the child.
+
 `TIMEOUT` and `ABORTED` terminate the child and wait for it to exit before
 rejecting. The deadline includes startup and initial engine loading; cleanup
 can take additional time. Losing the parent's IPC connection cancels rendering

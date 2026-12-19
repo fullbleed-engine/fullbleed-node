@@ -78,6 +78,11 @@ function renderProcess(job, remaining) {
           stop(new FullbleedError('PROCESS_FAILED', 'The rendering process returned an invalid response.'));
           return;
         }
+        if (Object.hasOwn(message, 'workerExitCode') && (message.ok || message.code !== 'WORKER_FAILED'
+            || !Number.isSafeInteger(message.workerExitCode))) {
+          stop(new FullbleedError('PROCESS_FAILED', 'The rendering process returned an invalid worker exit status.'));
+          return;
+        }
         const result = message.result;
         if (message.ok
           ? !(result?.pdf instanceof Uint8Array) || Buffer.from(result.pdf.subarray(0, 5)).toString() !== '%PDF-'
@@ -111,7 +116,9 @@ function renderProcess(job, remaining) {
           }
           reject(failure);
         } else if (!reply.ok) {
-          reject(new FullbleedError(reply.code, reply.message));
+          const error = new FullbleedError(reply.code, reply.message);
+          if (Object.hasOwn(reply, 'workerExitCode')) error.exitCode = reply.workerExitCode;
+          reject(error);
         } else {
           const result = reply.result;
           resolve({ pdf: Buffer.from(result.pdf), previews: result.previews.map(bytes => Buffer.from(bytes)),

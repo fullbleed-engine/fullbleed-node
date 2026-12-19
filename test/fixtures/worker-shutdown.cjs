@@ -7,7 +7,9 @@ if (!isMainThread) {
   if (workerData.html.includes('no-reply')) process.exit(0);
   if (workerData.html.includes('bad-exit')) process.once('beforeExit', () => process.exit(17));
   if (workerData.html.includes('hold-open')) setInterval(() => {}, 1000);
-} else {
+} else if (!process.send) {
+  // The forked render child has its own entry point. Only the standalone
+  // preload harness should register node:test cases.
   const assert = require('node:assert/strict');
   const { renderPdf, FullbleedError } = require('fullbleed');
   const { test } = require('node:test');

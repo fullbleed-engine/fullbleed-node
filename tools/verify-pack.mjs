@@ -181,7 +181,8 @@ for (const name of ['LibreCaslonText[wght].ttf', 'OFL.txt'])
   await copyFile(join(root, 'test/fonts/family', name), join(install, 'fonts/family', name));
 await copyFile(join(root, 'test/fonts/NotoSansMath-Regular.ttf'), join(install, 'fonts/NotoSansMath-Regular.ttf'));
 await mkdir(join(install, 'fixtures'), { recursive: true });
-await copyFile(join(root, 'test/fixtures/process-driver.cjs'), join(install, 'fixtures/process-driver.cjs'));
+for (const name of ['process-driver.cjs', 'worker-shutdown.cjs'])
+  await copyFile(join(root, 'test/fixtures', name), join(install, 'fixtures', name));
 for (const name of ['batch-fixtures.mjs', 'batch-input.test.mjs', 'render-batch.test.mjs', 'process-isolation.test.mjs'])
   await copyFile(join(root, 'test', name), join(install, name));
 const batchOutput = join(root, 'output/batch-verification');
