@@ -22,14 +22,21 @@ remains open.
 
 In 0.9.6 a worker could send a valid PDF and then exit abnormally without the
 caller seeing an error. The parent called `terminate()` on receipt of the reply
-and ignored the exit status. The development version lets a worker finish
+and ignored the exit status. Since 0.10.0, the parent lets the worker finish
 normally and accepts its reply only after exit code zero. A failed shutdown
-rejects with `WORKER_FAILED`. If the worker exit event triggers the rejection,
-`error.exitCode` records the observed status. A worker that exits cleanly
-without sending a reply reports `0`. Worker threads report no signal name.
-[Process isolation](process-isolation.md) preserves the thread status when
-the child exits cleanly. The process isolation tests also cover a child
-that reports worker status 17 and then exits with its own status 23.
+rejects with `WORKER_FAILED`.
+
+Starting in 0.12.1, `error.exitCode` records the observed status of a failed
+worker exit. A worker that exits cleanly without sending a reply reports `0`.
+If a worker throws during startup or shutdown, the caller waits for exit
+and rejects the job even if PDF bytes arrived first. Direct worker calls keep
+the thrown value on `error.cause`, which can be `null`.
+
+Worker threads report no signal name. [Process isolation](process-isolation.md)
+forwards the code, message and worker exit status when the child exits cleanly.
+The cause stays in the child. If the child itself fails, `PROCESS_FAILED`
+reports its own status and signal.
+
 Cancellation and the original timeout still apply while a worker shuts down,
 including when a preload keeps its event loop alive.
 

@@ -1,6 +1,6 @@
 {
   "name": "fullbleed",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "HTML and Markdown to PDF for Node.js, browsers and Cloudflare Workers. CSS, JSX, bundled fonts and a local CLI. Try npx fullbleed markdown README.md.",
   "type": "module",
   "main": "./src/index.cjs",

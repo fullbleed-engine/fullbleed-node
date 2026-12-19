@@ -91,7 +91,8 @@ test('a clean child preserves its rendering worker exit status', async t => {
   const processes = observe(t, () => {}, options => ({
     ...options, args: [options.args[0], '--require', preload, ...options.args.slice(1)],
   }));
-  for (const [label, expected] of [['bad-exit', 17], ['no-reply', 0]]) {
+  const cases = [['bad-exit', 17], ['no-reply', 0], ['late-throw', 1], ['early-throw', 1]];
+  for (const [label, expected] of cases) {
     await assert.rejects(renderPdf({ ...input, html: '<p>' + label + '</p>' }), error => {
       assert(expectCode('WORKER_FAILED')(error));
       assert.equal(error.exitCode, expected);
@@ -100,9 +101,9 @@ test('a clean child preserves its rendering worker exit status', async t => {
     });
     assert.equal(processes.children.at(-1).exitCode, 0);
   }
-  processes.stopped(2);
+  processes.stopped(cases.length);
   assert.equal((await renderPdf(input)).pages, 1);
-  processes.stopped(3);
+  processes.stopped(cases.length + 1);
 });
 
 test('invalid responses and missing responses reject without leaking children', async t => {

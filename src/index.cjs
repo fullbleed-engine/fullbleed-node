@@ -186,7 +186,7 @@ async function renderJob(job, start) {
   if (remaining <= 0) throw new FullbleedError('TIMEOUT', `PDF rendering exceeded ${job.timeoutMs} ms.`);
   if (job.isolation === 'process') return renderProcess(job, remaining);
   return new Promise((resolve, reject) => {
-    let worker, timer, reply, settled = false;
+    let worker, timer, reply, workerFailure, settled = false;
     const finish = async (error, result) => {
       if (settled) return;
       settled = true;
@@ -221,12 +221,19 @@ async function renderJob(job, start) {
           ...(job.batch ? { batch: job.batch } : {}),
         },
       });
-      worker.once('error', cause => finish(new FullbleedError('WORKER_FAILED', cause.message, { cause })));
+      // Node forwards the thrown value, which may even be null. An uncaught
+      // exception stops the worker and is followed by its terminal exit event.
+      worker.on('error', cause => {
+        if (settled || workerFailure) return;
+        const message = typeof cause?.message === 'string' && cause.message
+          ? cause.message : 'The rendering worker threw an exception.';
+        workerFailure = new FullbleedError('WORKER_FAILED', message, { cause });
+      });
       worker.once('exit', code => {
         if (settled) return;
         worker = undefined;
-        if (code !== 0 || !reply) {
-          const error = new FullbleedError('WORKER_FAILED', `Rendering worker exited without completing successfully (code ${code}).`);
+        if (workerFailure || code !== 0 || !reply) {
+          const error = workerFailure ?? new FullbleedError('WORKER_FAILED', `Rendering worker exited without completing successfully (code ${code}).`);
           error.exitCode = code;
           return finish(error);
         }
@@ -236,7 +243,7 @@ async function renderJob(job, start) {
       // terminate() here would hide a shutdown failure. Keep the deadline and
       // abort listener active until exit, including after a valid PDF arrives.
       worker.on('message', result => {
-        if (settled) return;
+        if (settled || workerFailure) return;
         if (reply || typeof result?.ok !== 'boolean') return finish(new FullbleedError('WORKER_FAILED', 'The rendering worker returned an invalid response.'));
         if (!result.ok) {
           if (typeof result.code !== 'string' || typeof result.message !== 'string') {
