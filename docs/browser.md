@@ -1,9 +1,26 @@
 # Generate PDFs in a browser
 
-The `fullbleed/browser` entry in Fullbleed 0.9.1 renders static HTML/CSS in a
-dedicated Web Worker. It uses the same pinned 2.5.46 engine and bundled fonts as
-the Node entry. The result is a `Uint8Array`, suitable for a PDF `Blob`, plus
-optional PNG previews. No PDF server or account is required.
+For a plain HTML page, [try the PDF button](https://fullbleed-engine.github.io/fullbleed-node/button/).
+[Download the ZIP](https://fullbleed-engine.github.io/fullbleed-node/button/fullbleed-button.zip)
+and copy `fullbleed.js` beside your page. It contains the engine and fonts.
+[Button API and hosting requirements](../examples/button)
+
+```html
+<article id="order"><h1>Order 1042</h1><p>Field journal · $18.00</p></article>
+<button type="button" data-fullbleed="order">Download PDF</button>
+<script defer src="./fullbleed.js"></script>
+```
+
+Use `data-fullbleed-style` to name a print stylesheet. Screen rules and form
+values stay outside the document. Omit sensitive content explicitly with
+`data-fullbleed-skip` or supply a dedicated `<template>`.
+
+## Using the npm package
+
+The `fullbleed/browser` entry renders static HTML/CSS in a dedicated
+Web Worker. It uses the same pinned engine and bundled fonts as the Node
+entry in the same package. The result is a `Uint8Array`, suitable for a PDF
+`Blob`, plus optional PNG previews. No PDF server or account is required.
 
 Use [`defaultStyles: false`](default-styles.md) to pass your template's CSS
 unchanged, including inherited fonts and cascade layers. The default remains

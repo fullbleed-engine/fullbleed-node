@@ -10,6 +10,11 @@ Python, Rust compiler, or system fonts.
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
 
+**Adding a PDF download to a plain HTML page?** [Try the editable receipt](https://fullbleed-engine.github.io/fullbleed-node/button/)
+or [get the example ZIP](https://fullbleed-engine.github.io/fullbleed-node/button/fullbleed-button.zip).
+One self-hosted script bundles the engine and fonts. Point a button at your
+article or template and [give it a print stylesheet](examples/button).
+
 ## Convert Markdown to PDF
 
 [![Print PDF with Fullbleed](https://fullbleed-engine.github.io/fullbleed-node/print-pdf.svg)](https://fullbleed-engine.github.io/fullbleed-node/#github=fullbleed-engine/fullbleed-node/blob/main/pdf/examples/notes.md&theme=studio&paper=Letter)

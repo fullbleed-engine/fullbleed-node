@@ -2,7 +2,16 @@ name: Browser PDF editors
 
 on:
   pull_request:
-    paths: ['examples/markdown/**', 'examples/photos/**', 'examples/csv/**', '.github/workflows/markdown-pages.yml']
+    paths:
+      - 'examples/markdown/**'
+      - 'examples/photos/**'
+      - 'examples/csv/**'
+      - 'examples/button/**'
+      - 'src/**'
+      - 'package*.json'
+      - 'tools/engine-baseline.json'
+      - 'tools/browser-requirements.txt'
+      - '.github/workflows/markdown-pages.yml'
   workflow_dispatch:
     inputs:
       publish:
@@ -20,7 +29,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,6 +50,10 @@ jobs:
         run: |
           node --test examples/csv/table.test.mjs
           python examples/csv/prepare.py
+      - name: Bundle the single-file PDF button
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python examples/button/prepare.py
       - name: Test the Markdown editor and exported projects
         run: |
           python -m pip install --only-binary=:all: -r tools/browser-requirements.txt
@@ -51,6 +64,12 @@ jobs:
           python examples/photos/verify.py
       - name: Check spreadsheet downloads and rerun both exported reports with fresh data
         run: python examples/csv/verify.py
+      - name: Test hosted and offline downloads in three browsers
+        run: |
+          python -m playwright install --with-deps firefox webkit
+          python examples/button/check_button.py --browser chrome
+          python examples/button/check_button.py --browser firefox
+          python examples/button/check_button.py --browser webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:

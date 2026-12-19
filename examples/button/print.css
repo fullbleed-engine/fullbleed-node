@@ -1,0 +1,21 @@
+@page { size: A5; margin: 0; }
+* { box-sizing: border-box; }
+html, body, h2, p { margin: 0; padding: 0; }
+body { font: 11pt/1.4 Inter; color: #183a33; }
+.slip { width: 148mm; height: 209.9mm; padding: 12mm; background: #faf4e4; border-top: 3mm solid #d4542c; }
+.mast, .shop, .total { display: flex; align-items: center; }
+.mast, .total { justify-content: space-between; }
+.mast { padding-bottom: 10pt; border-bottom: .8pt solid #183a33; }
+.mast, th, .total span { font-size: 8pt; text-transform: uppercase; font-weight: 600; letter-spacing: 1pt; }
+.shop { margin-top: 18pt; gap: 10pt; }
+.shop svg { width: 47pt; height: 47pt; }
+.shop h2 { font: 53pt/1.15 'DM Serif Display'; }
+.small { color: #536c62; font-size: 9pt; margin-top: 6pt; }
+table { width: 100%; margin-top: 27pt; font-size: 11pt; border-collapse: collapse; }
+th, td { text-align: right; padding: 12pt 0; border-bottom: .55pt solid #b5b9aa; }
+th { color: #536c62; border-color: #183a33; padding: 7pt 0; }
+td:first-child, th:first-child { text-align: left; width: 52%; }
+td:last-child, th:last-child { width: 30%; }
+.total { margin-top: 22pt; background: #183a33; color: #faf4e4; padding: 13pt 14pt; }
+.total strong { font: 29pt/1.1 'DM Serif Display'; }
+.note { font: italic 22pt/1.15 'DM Serif Display'; color: #b34220; margin-top: 31pt; }
