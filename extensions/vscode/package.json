@@ -1,0 +1,151 @@
+{
+  "name": "fullbleed-markdown-pdf",
+  "displayName": "Fullbleed — Markdown to PDF",
+  "description": "Preview Markdown as printed pages and save a PDF from the current editor. Local rendering, three themes, A4 or Letter and custom print CSS.",
+  "publisher": "fullbleed-engine",
+  "version": "0.1.0",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "markdown",
+    "pdf",
+    "export",
+    "preview",
+    "print",
+    "markdown to pdf",
+    "offline"
+  ],
+  "homepage": "https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fullbleed-engine/fullbleed-node.git",
+    "directory": "extensions/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/fullbleed-engine/fullbleed-node/issues"
+  },
+  "galleryBanner": {
+    "color": "#173b35",
+    "theme": "dark"
+  },
+  "main": "./src/extension.cjs",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode the preview ignores custom print CSS.",
+      "restrictedConfigurations": ["fullbleed.printCss"]
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "fullbleed.previewMarkdown",
+        "title": "Preview Markdown as PDF",
+        "category": "Fullbleed",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "fullbleed.exportMarkdown",
+        "title": "Export Markdown to PDF…",
+        "category": "Fullbleed"
+      },
+      {
+        "command": "fullbleed.sampleMarkdown",
+        "title": "Try the Markdown PDF Sample",
+        "category": "Fullbleed"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "fullbleed.previewMarkdown",
+          "when": "editorLangId == markdown",
+          "group": "navigation@60"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "fullbleed.previewMarkdown",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "fullbleed.exportMarkdown",
+          "when": "editorLangId == markdown"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "fullbleed.previewMarkdown",
+          "when": "editorLangId == markdown",
+          "group": "9_fullbleed@1"
+        },
+        {
+          "command": "fullbleed.exportMarkdown",
+          "when": "editorLangId == markdown",
+          "group": "9_fullbleed@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Fullbleed",
+      "properties": {
+        "fullbleed.theme": {
+          "type": "string",
+          "enum": [
+            "field",
+            "studio",
+            "ink"
+          ],
+          "enumDescriptions": [
+            "Serif headings with forest green and vermilion.",
+            "Tall display headings and blue accents.",
+            "Black and white for printing."
+          ],
+          "default": "field",
+          "description": "Initial print theme for a new Markdown preview or export."
+        },
+        "fullbleed.paper": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "Letter"
+          ],
+          "default": "A4",
+          "description": "Initial paper size."
+        },
+        "fullbleed.printCss": {
+          "type": "string",
+          "default": "",
+          "description": "Additional print CSS appended after the chosen theme. For example, h2 { color: #23568a }. Limit 32 KiB.",
+          "scope": "window"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "prepackage": "node -e \"require('node:fs').mkdirSync('output',{recursive:true})\"",
+    "package": "vsce package --out output/fullbleed-markdown-pdf.vsix",
+    "test:host": "node test/run-host.cjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.12.0"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "@vscode/test-electron": "4.0.0"
+  }
+}

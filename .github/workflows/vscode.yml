@@ -1,0 +1,53 @@
+name: VS Code Markdown PDF
+
+on:
+  pull_request:
+    paths: ['extensions/vscode/**', 'tools/browser-requirements.txt', '.github/workflows/vscode.yml']
+  push:
+    branches: [main]
+    paths: ['extensions/vscode/**', 'tools/browser-requirements.txt', '.github/workflows/vscode.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    name: Install VSIX and check the printed pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: extensions/vscode
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: extensions/vscode/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run package
+      - name: Test a clean install in desktop VS Code
+        run: xvfb-run -a npm run test:host
+      - name: Check the panel, VSIX contents, PDF text and page sizes
+        run: |
+          python -m pip install --only-binary=:all: -r ../../tools/browser-requirements.txt
+          python test/check-ui.py
+          python test/verify.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fullbleed-vscode
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            extensions/vscode/output/*.vsix
+            extensions/vscode/output/*.json
+            extensions/vscode/output/*.pdf
+            extensions/vscode/output/*.png

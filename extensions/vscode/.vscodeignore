@@ -1,0 +1,10 @@
+test/**
+output/**
+target/**
+.vscode-test/**
+.vscodeignore
+.gitignore
+package-lock.json
+**/.DS_Store
+**/node_modules/.bin/**
+**/node_modules/.package-lock.json

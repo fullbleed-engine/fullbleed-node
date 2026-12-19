@@ -1,0 +1,7 @@
+{
+  "name": "fullbleed-install-test",
+  "version": "0.0.0",
+  "publisher": "fullbleed-engine",
+  "private": true,
+  "engines": { "vscode": "^1.101.0" }
+}
