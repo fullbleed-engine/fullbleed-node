@@ -25,7 +25,8 @@ heading, black ink and US Letter paper. The first PDF stays intact.
 npx fullbleed markdown README.md --theme ink --paper Letter -o handout.pdf
 ```
 
-[Try Markdown in your browser](https://fullbleed-engine.github.io/fullbleed-node/)
+[Preview Markdown beside your editor in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode),
+[try it in your browser](https://fullbleed-engine.github.io/fullbleed-node/)
 or [see the CLI guide](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cli.md#convert-markdown).
 The `field`, `studio` and `ink` themes include tables, page numbers, lists,
 quotes and wrapped code. Add print rules with `--css print.css`.
