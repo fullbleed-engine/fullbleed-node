@@ -4,6 +4,8 @@
 const { isMainThread, workerData } = require('node:worker_threads');
 
 if (!isMainThread) {
+  if (workerData.html.includes('early-throw')) throw new Error('Worker startup failed');
+  if (workerData.html.includes('late-throw')) process.once('beforeExit', () => { throw null; });
   if (workerData.html.includes('no-reply')) process.exit(0);
   if (workerData.html.includes('bad-exit')) process.once('beforeExit', () => process.exit(17));
   if (workerData.html.includes('hold-open')) setInterval(() => {}, 1000);
@@ -43,9 +45,20 @@ if (!isMainThread) {
       return code('ABORTED')(error);
     });
     assert.equal(exits.length, 3);
+    await assert.rejects(renderPdf({ html: '<p>late-throw</p>' }), error => {
+      assert.equal(error.cause, null);
+      assert(error.message.length > 0);
+      return exitFailure(1)(error);
+    });
+    await assert.rejects(renderPdf({ html: '<p>early-throw</p>' }), error => {
+      assert.equal(error.message, 'Worker startup failed');
+      assert(error.cause instanceof Error);
+      return exitFailure(1)(error);
+    });
+    assert.deepEqual(exits.slice(3), [1, 1]);
     const result = await renderPdf({ html: '<p>recovery</p>' });
     assert.equal(result.pages, 1);
-    assert.deepEqual(replies, [1, 0, 0]);
-    assert.equal(exits[3], 0);
+    assert.deepEqual(replies, [1, 0, 0, 0]);
+    assert.equal(exits[5], 0);
   });
 }

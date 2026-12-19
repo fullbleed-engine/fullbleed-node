@@ -470,6 +470,12 @@ arbitrary browser pages.
 
 ## Release notes and verification
 
+Version 0.12.1 reports the worker’s exit status on `WORKER_FAILED`, including
+when the worker throws after sending a PDF. Check `error.exitCode` even when
+it is zero. A worker can exit cleanly without returning a document.
+[Process isolation](docs/process-isolation.md) also passes this status back
+when the render child exits cleanly.
+
 Version 0.12.0 adds [Markdown to PDF](#convert-markdown-to-pdf) to the CLI and JavaScript API.
 
 Version 0.11.0 adds [process isolation and limits for the CLI](#render-pdfs-in-automation).
