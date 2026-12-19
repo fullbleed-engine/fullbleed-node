@@ -1,0 +1,12 @@
+name: Print README
+on: [workflow_dispatch, pull_request]
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: fullbleed-engine/pdf-action@fb9f255d3832976bbeef1b5c62e3cc4f364f4659 # v1.0.0
