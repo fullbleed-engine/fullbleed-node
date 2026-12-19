@@ -219,7 +219,9 @@ async function renderJob(job, start) {
         if (settled) return;
         worker = undefined;
         if (code !== 0 || !reply) {
-          return finish(new FullbleedError('WORKER_FAILED', `Rendering worker exited without completing successfully (code ${code}).`));
+          const error = new FullbleedError('WORKER_FAILED', `Rendering worker exited without completing successfully (code ${code}).`);
+          error.exitCode = code;
+          return finish(error);
         }
         finish(reply.error, reply.result);
       });

@@ -24,13 +24,17 @@ In 0.9.6 a worker could send a valid PDF and then exit abnormally without the
 caller seeing an error. The parent called `terminate()` on receipt of the reply
 and ignored the exit status. The development version lets a worker finish
 normally and accepts its reply only after exit code zero. A failed shutdown
-rejects with `WORKER_FAILED`. Cancellation and the original timeout still apply
-while a worker shuts down, including when a preload keeps its event loop alive.
+rejects with `WORKER_FAILED`. If the worker exit event triggers the rejection,
+`error.exitCode` records the observed status. A worker that exits cleanly
+without sending a reply reports `0`. Worker threads report no signal name.
+Cancellation and the original timeout still apply while a worker shuts down,
+including when a preload keeps its event loop alive.
 
 Run `node --test test/worker-lifecycle.test.mjs` after building the package.
 The [shutdown fixture](../test/fixtures/worker-shutdown.cjs) produces a PDF
-and preview, forces exit code 17, then checks cancellation after a second
-reply and a successful third render. This exercises a worker exit that the
+and preview, forces exit code 17, and checks a second worker that exits
+with zero before it sends a reply. It then checks cancellation after a reply
+and a successful recovery render. This exercises a worker exit that the
 parent can observe. A fatal signal that kills the entire process still
 requires a separate process for containment.
 

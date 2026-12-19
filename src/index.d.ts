@@ -35,8 +35,9 @@ export interface RenderResult {
 
 export class FullbleedError extends Error {
   readonly code: string;
-  /** Present on PROCESS_FAILED errors after the child closes. */
+  /** Exit status for a failed worker exit or a closed render process. Zero is possible if no reply arrived. */
   readonly exitCode?: number | null;
+  /** Only provided for child processes. */
   readonly signal?: NodeJS.Signals | null;
   constructor(code: string, message: string, options?: ErrorOptions);
 }
