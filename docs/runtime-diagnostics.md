@@ -27,6 +27,9 @@ normally and accepts its reply only after exit code zero. A failed shutdown
 rejects with `WORKER_FAILED`. If the worker exit event triggers the rejection,
 `error.exitCode` records the observed status. A worker that exits cleanly
 without sending a reply reports `0`. Worker threads report no signal name.
+[Process isolation](process-isolation.md) preserves the thread status when
+the child exits cleanly. The process isolation tests also cover a child
+that reports worker status 17 and then exits with its own status 23.
 Cancellation and the original timeout still apply while a worker shuts down,
 including when a preload keeps its event loop alive.
 

@@ -85,13 +85,39 @@ test('receiving a PDF does not hide a crash before child shutdown', async t => {
   processes.stopped(1);
 });
 
+test('a clean child preserves its rendering worker exit status', async t => {
+  // Inject the existing worker fixture into the real child for this test only.
+  const preload = fileURLToPath(new URL('fixtures/worker-shutdown.cjs', import.meta.url));
+  const processes = observe(t, () => {}, options => ({
+    ...options, args: [options.args[0], '--require', preload, ...options.args.slice(1)],
+  }));
+  for (const [label, expected] of [['bad-exit', 17], ['no-reply', 0]]) {
+    await assert.rejects(renderPdf({ ...input, html: '<p>' + label + '</p>' }), error => {
+      assert(expectCode('WORKER_FAILED')(error));
+      assert.equal(error.exitCode, expected);
+      assert.equal(error.signal, undefined);
+      return true;
+    });
+    assert.equal(processes.children.at(-1).exitCode, 0);
+  }
+  processes.stopped(2);
+  assert.equal((await renderPdf(input)).pages, 1);
+  processes.stopped(3);
+});
+
 test('invalid responses and missing responses reject without leaking children', async t => {
   let mode = 'invalid-result';
   const processes = observe(t, () => {}, options => fixture(mode)(options));
-  for (mode of ['invalid-result', 'duplicate-result', 'no-result']) {
+  for (mode of ['invalid-result', 'duplicate-result', 'no-result', 'bad-status', 'wrong-error']) {
     await assert.rejects(renderPdf(input), expectCode('PROCESS_FAILED'));
   }
-  processes.stopped(3);
+  processes.stopped(5);
+});
+
+test('a failed process exit takes precedence over a reported worker exit', async t => {
+  const processes = observe(t, () => {}, fixture('failed-child'));
+  await assert.rejects(renderPdf(input), error => expectCode('PROCESS_FAILED')(error) && error.exitCode === 23);
+  processes.stopped(1);
 });
 
 test('batch results do not hide a child crash or an invalid record report', async t => {
