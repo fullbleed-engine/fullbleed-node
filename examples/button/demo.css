@@ -1,0 +1,95 @@
+/* SPDX-License-Identifier: MIT */
+* { box-sizing: border-box }
+:root { color: #173932; background: #fcfbf7; font: 16px/1.5 system-ui, sans-serif }
+body, h1, h2, p { margin: 0 }
+body { width: min(1130px, 90%); margin: auto }
+a { color: #175a4b; font-weight: 600; text-underline-offset: 4px }
+a:hover { color: #ad421f }
+:focus-visible { outline: 3px solid #c04a24; outline-offset: 4px }
+header, nav, .brand, button, .btn, .mast, .shop, .total, .snippet, .eyebrow { display: flex; align-items: center }
+header, .mast, .total, .snippet { justify-content: space-between }
+header { padding: 20px 0; border-bottom: 1px solid #d4dcd4 }
+header a { color: inherit; text-decoration: none }
+.brand { gap: 10px; font-size: 22px; font-weight: 750; letter-spacing: -.9px }
+nav { gap: 26px; font-size: 14px }
+button, select, .btn { font: inherit; border: 1px solid #abbfb7; border-radius: 7px; padding: 11px 16px; background: transparent; color: inherit; cursor: pointer }
+.btn { padding: 9px 16px; font-weight: 650 }
+.btn:hover, select:hover { border-color: #175a4b; background: #eaf1ed; color: inherit }
+.intro, #install { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; padding: 52px 0 }
+.copy { padding: 0 0 12px }
+.eyebrow, .caption, .mast, .total span, th, .snippet span { font: 600 12px/1.4 ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: 1px }
+.eyebrow { gap: 10px; color: #536c62 }
+.eyebrow span { background: #d4542c; width: 8px; height: 8px; border-radius: 50% }
+h1, #install h2, .shop h2, .total strong, .note { font-family: Georgia, 'Times New Roman', serif; line-height: 1.03; letter-spacing: -.045em }
+h1 { font-size: clamp(38px, 4.55vw, 61px); margin: 18px 0 21px }
+h1 span { color: #c74925 }
+.copy > p { font-size: 18px; max-width: 440px; color: #486059 }
+.demo { margin-top: 32px; max-width: 370px }
+label { font-size: 14px; font-weight: 650 }
+select, #make { width: 100%; margin-top: 8px; min-height: 49px; background: white; font-size: 16px }
+#make { margin-top: 12px; background: #15493f; color: white; gap: 10px; justify-content: center; border-color: transparent; font-weight: 660 }
+#make:hover { background: #0c362d }
+#make[aria-busy=true], button:disabled { opacity: .7; cursor: progress }
+.tip, [data-fullbleed-status] { display: block; font-size: 14px; margin-top: 10px; color: #506961; max-width: 354px; overflow-wrap: anywhere }
+[data-fullbleed-status] { color: #153e35; font-weight: 600 }
+.stage { padding: 38px 7% 20px; border-radius: 14px; background: linear-gradient(90deg,#365d4810 1px, transparent 1px) center / 24px 24px, linear-gradient(#365d4810 1px, transparent 1px) center / 24px 24px, #dbe7de }
+.slip { width: min(100%, 360px); margin: auto; padding: 7%; border-top: 7px solid #d4542c; background: #faf4e4; box-shadow: 0 18px 24px -15px #274a395e, 0 2px 5px #28473825; color: #183a33 }
+.caption { text-align: center; margin: 22px 0 0; color: #526958; font-size: 11px }
+.mast, th, .total span { font-size: 10px; letter-spacing: .5px }
+.mast { padding-bottom: 9px; border-bottom: 1px solid #183a33 }
+.shop { gap: 10px; margin-top: 20px }
+.shop h2 { font-size: 52px }
+.small { font-size: 12px; margin-top: 5px; color: #54665c }
+table { margin-top: 20px; width: 100%; font-size: 14px; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { text-align: right; padding: 10px 0; border-bottom: 1px solid #c7cdbd }
+th { border-color: #183a33 }
+th:first-child, td:first-child { text-align: left; width: 50% }
+th:last-child, td:last-child { width: 31% }
+.total { margin: 20px 0 25px; background: #183a33; padding: 13px; color: #faf4e4 }
+.total strong { font-size: 26px }
+.note { font-size: 23px; font-style: italic; color: #af3f1e }
+#install { border-top: 1px solid #d4dcd4 }
+#install h2 { font-size: 40px }
+#install p { margin-top: 17px; max-width: 460px }
+.example { min-width: 0; background: #13352f; color: #f8f2de; padding: 18px 22px; border-radius: 10px }
+.snippet { border-bottom: 1px solid #49625d; padding-bottom: 13px }
+#copy { font-size: 14px; padding: 6px 10px }
+#copy:hover { background: #32514b }
+#copy:focus-visible { outline-color: white }
+#copy-status { color: #e8ddac; font-size: 14px }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; margin-bottom: 0 }
+footer { color: #536c62; border-top: 1px solid #d4dcd4; padding: 25px 0 35px; font-size: 14px }
+.offline .hosted { display: none }
+@media (max-width: 875px) {
+  .intro, #install { gap: 4% }
+  .slip { padding: 6% }
+  .stage { padding: 24px 5% 17px }
+  table { font-size: 13px }
+  nav { gap: 18px }
+}
+@media (max-width: 760px) {
+  body { width: min(92%, 490px) }
+  .intro, #install { grid-template-columns: minmax(0,1fr); gap: 26px; padding: 30px 0 }
+  .demo { margin-top: 21px; max-width: none }
+  nav { font-size: 13px; gap: 14px }
+  nav a:nth-child(2) { display: none }
+  header { padding: 15px 0 }
+  .brand { font-size: 18px; gap: 6px }
+  .brand svg { width: 24px }
+  .btn { padding: 7px 8px }
+  .copy { padding: 0 }
+  .copy > p { font-size: 16px }
+  h1 { font-size: clamp(36px,10.7vw,53px); margin: 14px 0 }
+  #install h2 { font-size: 32px }
+  .tip { max-width: none }
+}
+@media (max-width: 365px) {
+  .mast { font-size: 9px }
+  .shop h2 { font-size: 46px }
+  .small { font-size: 11px }
+  .total strong { font-size: 22px }
+  table { font-size: 12px }
+  .note { font-size: 20px }
+  .example { padding: 14px }
+  nav a:first-child { display: none }
+}
