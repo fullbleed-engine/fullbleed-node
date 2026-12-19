@@ -16,7 +16,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 PACKAGES = {
-    "fullbleed": ("0.9.6", "44e36ba113d22ba09b087c2b30e9159ff146fdb4935cd38d21d54fe99ef559a2"),
+    "fullbleed": ("0.12.1", "4c875d1faa081858cb1b5b40bf0609262fe81f3ffa8fc91ef36338091d50f5ba"),
     "markdown-it": ("15.1.0", "78843d5de9cb8f96d57c544fe737ec9b0bde8dd9389c7c1966bdd61fd7cfadc3"),
 }
 
@@ -44,7 +44,7 @@ def assemble(out: Path) -> None:
     entries = {}
     with fetch("fullbleed") as archive:
         manifest = json.loads(member(archive, "dist/browser/asset-manifest.json"))
-        if (manifest["packageVersion"], manifest["engineVersion"]) != ("0.9.6", "2.5.51"):
+        if (manifest["packageVersion"], manifest["engineVersion"]) != (PACKAGES["fullbleed"][0], "2.5.51"):
             raise ValueError("Different Fullbleed version")
         for filename, record in manifest["files"].items():
             payload = member(archive, record["source"])
@@ -56,7 +56,8 @@ def assemble(out: Path) -> None:
         entries["parser-license.txt"] = member(archive, "LICENSE")
 
     for name in ("index.html", "style.css", "icon.svg", "app.js", "print.js",
-                 "parse.js", "document.mjs", "zip-store.js"):
+                 "parse.js", "document.mjs", "zip-store.js", "github.mjs",
+                 "outline.mjs", "print-pdf.svg"):
         entries[name] = (ROOT / name).read_bytes()
     # Make the same converter available in the downloadable Node.js project.
     sources = {name: (ROOT / name).read_text(encoding="utf-8")

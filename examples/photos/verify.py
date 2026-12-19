@@ -20,7 +20,7 @@ import pypdfium2
 ROOT = Path(__file__).resolve().parent
 EDITOR = ROOT.parent / "markdown"
 sys.path.insert(0, str(EDITOR))
-from check import package_files  # The same checksum-pinned registry packages as the Markdown tests.
+from check import PACKAGES, package_files  # The same checksum-pinned registry packages as the Markdown tests.
 
 PRIVATE = "private-trip-2751"
 A4 = (595.276, 841.89)
@@ -80,7 +80,7 @@ def project(archive, folder, name, expected, node, sample):
     with ZipFile(archive) as z:
         assert len(z.namelist()) == len(allowed) and set(z.namelist()) == allowed
         assert not z.testzip()
-        assert json.loads(z.read("package.json"))["dependencies"] == {"fullbleed": "0.9.6"}
+        assert json.loads(z.read("package.json"))["dependencies"] == {"fullbleed": PACKAGES["fullbleed"][0]}
         for filename in allowed:
             data = z.read(filename)
             assert PRIVATE.encode() not in data
@@ -135,7 +135,7 @@ def verify(args):
         if name == "photos/":
             name = "photos/index.html"
         if (req.method != "GET" or parts.netloc != root.netloc or parts.scheme != root.scheme
-                or not parts.path.startswith(root.path) or parts.query not in ("", "v=0.9.6")
+                or not parts.path.startswith(root.path) or parts.query not in ("", "v=" + PACKAGES["fullbleed"][0])
                 or req.post_data is not None or name not in allowed):
             problems.append((req.method, parts.path[:75]))
             request_route.abort()

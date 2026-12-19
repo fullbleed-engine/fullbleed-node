@@ -42,8 +42,9 @@ const themes = {
   ink: { ink: '#141414', accent: '#222222', tint: '#f3f3f3', title: 'Inter', rule: '1pt' },
 };
 
-export function stylesheet(theme, size, font, custom) {
+export function stylesheet(theme, size, font, custom, excerpt = false) {
   const { ink, accent, tint, title, rule } = themes[theme];
+  const titleSelector = excerpt ? 'body > h2:first-child, body > h3:first-child, body > h4:first-child, body > h5:first-child, body > h6:first-child' : '';
   const face = font ? `@font-face { font-family: LocalBody; src: url("assets/${font}"); }\n` : '';
   return `${face}@page {
   size: ${size};
@@ -53,7 +54,7 @@ export function stylesheet(theme, size, font, custom) {
 body { margin: 0; color: ${ink}; font-family: ${font ? 'LocalBody' : 'Inter'}; font-size: 11.5pt; line-height: 1.52; overflow-wrap: anywhere; }
 p { margin: 0 0 12pt; }
 h1, h2, h3, h4, h5, h6 { break-after: avoid; line-height: 1.12; }
-h1 { font-family: ${title}; font-size: ${theme === 'studio' ? 43 : 39}pt; font-weight: 400; border-top: ${rule} solid ${accent}; padding-top: 16pt; margin: 0 0 10pt; }
+h1${titleSelector ? ', ' + titleSelector : ''} { font-family: ${title}; font-size: ${theme === 'studio' ? 43 : 39}pt; font-weight: 400; border-top: ${rule} solid ${accent}; padding-top: 16pt; margin: 0 0 10pt; }
 h2 { font-family: ${title}; font-size: 21pt; font-weight: 400; margin: 18pt 0 9pt; }
 h3 { font-size: 14pt; margin: 15pt 0 6pt; }
 strong { color: ${accent}; }
@@ -67,7 +68,7 @@ blockquote { background: ${tint}; border-left: 3pt solid ${accent}; margin: 16pt
 blockquote p { margin: 0; }
 hr { border: 0; border-top: 1pt solid #bac7c1; margin: 18pt 0 10pt; }
 code { font-size: 9.5pt; background: ${tint}; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; background: ${tint}; padding: 10pt; margin: 9pt 0; }
+pre { ${excerpt ? 'break-inside: avoid; ' : ''}white-space: pre-wrap; overflow-wrap: anywhere; background: ${tint}; padding: 10pt; margin: 9pt 0; }
 img { max-width: 100%; max-height: 430pt; height: auto; }
 ${custom}
 `;

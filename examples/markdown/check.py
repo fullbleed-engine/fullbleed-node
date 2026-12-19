@@ -98,7 +98,7 @@ def check(args):
         name = unquote(parts.path.removeprefix(prefix.path)) or "index.html"
         path = (site / name).resolve()
         if (request.method != "GET" or parts.netloc != prefix.netloc or parts.scheme != prefix.scheme
-                or not parts.path.startswith(prefix.path) or parts.query not in ("", "v=0.9.6")
+                or not parts.path.startswith(prefix.path) or parts.query not in ("", "v=" + PACKAGES["fullbleed"][0])
                 or not path.is_relative_to(site) or not path.is_file()):
             unexpected.append((request.method, parts.path[:80]))
             handler.abort()
@@ -245,16 +245,121 @@ def check(args):
         for width in (320, 768, 800, 1024):
             mobile.set_viewport_size({"width": width, "height": 800})
             assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        # Exercise public-file links without giving the CI job network access
+        # to GitHub. All other routes retain the original same-site allowlist.
+        public = browser.new_context(viewport={"width": 1270, "height": 930}, accept_downloads=True,
+                                     permissions=["clipboard-write", "clipboard-read"])
+        public.route("**/*", route)
+        allowed = "https://raw.githubusercontent.com/example/demo/HEAD/README.md"
+        imports = []
+        source = """# Handbook
+
+Outside the selected section.
+
+## Field **notes**
+
+Boat launch at 07:00.
+
+```sh
+# A comment
+```
+
+### Cargo
+
+> ## Quoted heading
+
+![External](https://example.invalid/photo.jpg)
+
+Final marker.
+
+<a id="legacy-link"></a>
+
+## Return
+
+After the selected section.
+""".replace("\n", "\r\n")
+
+        def github(handler):
+            request = handler.request
+            assert request.url == allowed and request.method == "GET"
+            assert not {"cookie", "authorization", "referer"}.intersection(request.all_headers())
+            imports.append(request.url)
+            handler.fulfill(content_type="text/plain", body=source.encode(),
+                            headers={"Access-Control-Allow-Origin": "*"})
+
+        public.route("https://raw.githubusercontent.com/**", github)
+        shared = public.new_page()
+        shared.on("pageerror", lambda error: errors.append(str(error)[:220]))
+        shared.goto(url + "#github=example/demo&theme=ink&paper=Letter&section=field-notes")
+        shared.wait_for_selector("#github-dialog[open]")
+        ready(shared)
+        assert not imports
+        shared.screenshot(path=out / "github-prompt.png")
+        shared.click("#github-fetch")
+        shared.wait_for_selector("#repository:visible")
+        ready(shared)
+        assert imports == [allowed]
+        assert shared.input_value("#theme") == "ink" and shared.input_value("#paper") == "Letter"
+        assert shared.input_value("#section") == "field-notes"
+        assert shared.locator("#section option").count() == 5
+        assert "1 image label" in shared.inner_text("#status")
+        assert shared.input_value("#markdown").startswith("## Field")
+        assert shared.input_value("#markdown").rstrip().endswith("Final marker.")
+        excerpt = download(shared, "download", "section.pdf")
+        body = text(excerpt, letter, 1)
+        assert "Boat launch" in body and "Final marker" in body
+        assert "Outside" not in body and "After the selected" not in body
+        section_project = download(shared, "export", "section.zip")
+        with ZipFile(section_project) as z:
+            assert z.read("document.md").decode() == shared.input_value("#markdown")
+        shared.screenshot(path=out / "github-section.png")
+        shared.select_option("#section", "")
+        ready(shared)
+        assert "Outside" in shared.input_value("#markdown")
+        shared.select_option("#section", "cargo")
+        ready(shared)
+        assert "Boat launch" not in shared.input_value("#markdown")
+        shared.fill("#markdown", "# Private local edit")
+        shared.select_option("#theme", "studio")
+        ready(shared)
+        shared.click("#copy-link")
+        shared.wait_for_selector('#share-status:has-text("Copied")')
+        link = shared.evaluate("navigator.clipboard.readText()")
+        assert link == url + "#github=example/demo/blob/HEAD/README.md&theme=studio&paper=Letter&section=cargo"
+        shared.click("#copy-badge")
+        shared.wait_for_selector('#share-status:has-text("Badge copied")')
+        badge = shared.evaluate("navigator.clipboard.readText()")
+        assert badge == f"[![Print PDF with Fullbleed]({url}print-pdf.svg)]({link})"
+        # Declining replacement must keep the selection and current PDF.
+        shared.once("dialog", lambda confirm: confirm.dismiss())
+        shared.select_option("#section", "return")
+        assert shared.input_value("#section") == "cargo"
+        assert shared.input_value("#markdown") == "# Private local edit"
+        assert "Private local edit" in text(download(shared, "download", "edited.pdf"), letter, 1)
+        shared.set_viewport_size({"width": 320, "height": 820})
+        ready(shared)
+        shared.screenshot(path=out / "github-mobile.png")
+        shared.click("#open-github")
+        shared.fill("#github-source", "https://example.invalid/secret.md")
+        shared.click("#github-fetch")
+        shared.wait_for_selector("#github-result[data-error]")
+        shared.press("#github-source", "Escape")
+        assert shared.input_value("#markdown") == "# Private local edit"
+        assert imports == [allowed]
+        public.close()
+        print("Verified opt-in GitHub import, section links, badge, downloads and edit recovery", flush=True)
         browser.close()
     assert not errors and not unexpected, (errors, unexpected)
-    for pdf, archive, expected in [(sample_pdf, standard, common), (custom_pdf, custom, common | {"images/1.png", "body.ttf"})]:
+    for pdf, archive, expected in [(sample_pdf, standard, common), (excerpt, section_project, common),
+                                   (custom_pdf, custom, common | {"images/1.png", "body.ttf"})]:
         with tempfile.TemporaryDirectory(prefix="fullbleed-md-") as folder:
             check_project(args.node, archive, pdf, expected, Path(folder))
     record = {"url": args.url or "local", "pages": pages, "observedGets": sorted(requests),
               "unexpectedRequests": unexpected, "browserErrors": errors, "nodeMatchesBothPdfs": True,
+              "github": {"mockedRequests": imports, "exportMatches": True, "link": link, "badge": badge},
               "evidence": {f.name: sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.is_file()}}
     (out / "verification.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print("Verified desktop, mobile, all requests and both exported Node projects", flush=True)
+    print("Verified desktop, mobile, all requests and three exported Node projects", flush=True)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,12 @@ Python, Rust compiler, or system fonts.
 
 ## Convert Markdown to PDF
 
+[![Print PDF with Fullbleed](https://fullbleed-engine.github.io/fullbleed-node/print-pdf.svg)](https://fullbleed-engine.github.io/fullbleed-node/#github=fullbleed-engine/fullbleed-node/blob/main/pdf/examples/notes.md&theme=studio&paper=Letter)
+[Print the sample field guide](https://fullbleed-engine.github.io/fullbleed-node/#github=fullbleed-engine/fullbleed-node/blob/main/pdf/examples/notes.md&theme=studio&paper=Letter)
+or choose **From GitHub** to open your own public README. Pick a section and
+use [**Copy README badge**](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#add-a-print-pdf-badge-to-a-public-github-project)
+to give readers a printable copy.
+
 With Node.js 22 or newer, run this in a directory containing a UTF-8 README.
 
 ```sh

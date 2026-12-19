@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="97" height="24" viewBox="0 0 97 24" role="img" aria-label="Print PDF with Fullbleed">
+  <title>Print PDF with Fullbleed</title>
+  <rect width="97" height="24" rx="5" fill="#163b34"/>
+  <path fill="#fdfbee" d="M8 5h9v4h4v10H8z"/><path fill="#fa814e" d="M18 5v3h3z"/>
+  <path fill="none" stroke="#163b34" stroke-width="1.2" d="M11 9h4m-4 3h7m-7 3h7"/>
+  <text x="28" y="16.2" font-family="Verdana,Arial,sans-serif" font-size="12" font-weight="bold" fill="#fff">Print PDF</text>
+</svg>
