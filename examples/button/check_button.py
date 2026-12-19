@@ -151,6 +151,7 @@ def verify(args, url, temp):
     build = args.site / "button"
     base = url.rstrip("/") + "/button/"
     manifest = json.loads((build / "checksums.json").read_bytes())
+    assert list(manifest["sha256"]) == sorted(manifest["sha256"]), "Use the same filename order on every OS"
     for name, expected in manifest["sha256"].items():
         assert digest(build / name) == expected, name
     requests, errors, downloads = [], [], []
