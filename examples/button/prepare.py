@@ -88,8 +88,10 @@ def build(site: Path) -> None:
                 item.external_attr = 0o100644 << 16
                 archive.writestr(item, data, compress_type=ZIP_DEFLATED, compresslevel=9)
         report = json.loads((work / "assets.json").read_bytes())
-        report.update(integrity=integrity, sha256={p.name: sha256(p.read_bytes()).hexdigest()
-                                                  for p in sorted(out.iterdir())})
+        # WindowsPath sorts without regard to case. Sort the literal filenames
+        # so NOTICES.txt and START.md have the same position on every host.
+        paths = sorted(out.iterdir(), key=lambda path: path.name)
+        report.update(integrity=integrity, sha256={p.name: sha256(p.read_bytes()).hexdigest() for p in paths})
         (out / "checksums.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
         print("Script", len(script), "bytes", report["sha256"]["fullbleed.js"])
 
