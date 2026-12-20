@@ -16,7 +16,8 @@ Use `PdfDownloadButton` with a ref in the browser, or call
 `renderReactPdf(<Ticket {...data} />, { css })` in Node.js.
 [React setup, class names and print CSS](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/react.md)
 
-**Using Tailwind CSS?** [Make a certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
+**Using Tailwind CSS?** [Paste your own HTML](https://fullbleed-engine.github.io/fullbleed-node/tailwind/)
+to print it in your browser. Or [make a certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
 and download its HTML. In a folder without a `certificate.pdf`, run
 
 ```sh

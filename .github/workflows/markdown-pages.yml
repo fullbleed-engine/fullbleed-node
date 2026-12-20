@@ -8,6 +8,7 @@ on:
       - 'examples/csv/**'
       - 'examples/button/**'
       - 'examples/react-print/**'
+      - 'examples/tailwind/**'
       - 'tools/react_ticket.py'
       - 'tools/check-react.py'
       - 'src/**'
@@ -75,6 +76,10 @@ jobs:
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+      - name: Print Tailwind HTML in three browsers and compare the CLI downloads
+        run: |
+          python examples/tailwind/build.py
+          python examples/tailwind/verify.py
       - name: Assemble the React ticket with its published npm package
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
         run: python tools/check-react.py --browser chrome --publish

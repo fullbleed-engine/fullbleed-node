@@ -10,8 +10,8 @@ PACKAGES = {
 }
 
 
-def fetch(name: str) -> tarfile.TarFile:
-    version, digest = PACKAGES[name]
+def fetch(name: str, *, pin: tuple[str, str] | None = None) -> tarfile.TarFile:
+    version, digest = pin or PACKAGES[name]
     url = f"https://registry.npmjs.org/{name}/-/{name}-{version}.tgz"
     with urlopen(url, timeout=45) as remote:
         data = remote.read(15_000_000)
