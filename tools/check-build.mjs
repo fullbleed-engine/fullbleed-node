@@ -9,6 +9,8 @@ const root = new URL('../', import.meta.url);
 const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
 const manifest = JSON.parse(await readFile(new URL('dist/build.json', root), 'utf8'));
 assert.equal(manifest.packageVersion, pkg.version);
+const starter = JSON.parse(await readFile(new URL('examples/cloudflare/package.json', root), 'utf8'));
+assert.equal(starter.dependencies.fullbleed, pkg.version, 'Update the Workers starter before packing.');
 assert.equal(manifest.engineVersion, pkg.fullbleed.engineVersion);
 assert.deepEqual(manifest.engineFeatures, ['svg_raster']);
 await verifyEngineProvenance(fileURLToPath(root), manifest, pkg);
