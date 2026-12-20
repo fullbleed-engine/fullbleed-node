@@ -7,6 +7,7 @@ from hashlib import sha256, sha512
 import io
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -61,7 +62,7 @@ def package_files(location):
     assert (location / "node_modules" / wasi / "dist/index.js").is_file()
 
 
-def check_project(node, archive, pdf, expected, directory):
+def check_project(node, archive, pdf, expected, directory, changed=None):
     with ZipFile(archive) as z:
         assert z.testzip() is None and set(z.namelist()) == expected
         for script in ("render.mjs", "document.mjs"):
@@ -72,10 +73,25 @@ def check_project(node, archive, pdf, expected, directory):
             with target.open("xb") as destination:
                 destination.write(z.read(name))
         config = json.loads(z.read("package.json"))
-        assert config["dependencies"] == {name: pins[0] for name, pins in PACKAGES.items()}
-    package_files(directory)
+        if changed:
+            for name in ("package.json", "package-lock.json", "diagrams.mjs"):
+                assert z.read(name) == (ROOT / "diagrams" / name).read_text(encoding="utf-8").encode()
+            assert json.loads(z.read("assets.json"))["diagrams"] is True
+            assert z.read("document.md") == (ROOT / "diagrams/sample.md").read_text(encoding="utf-8").encode()
+        else:
+            assert config["dependencies"] == {name: pins[0] for name, pins in PACKAGES.items()}
+    if changed:
+        subprocess.run([shutil.which("npm"), "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                       check=True, cwd=directory, timeout=120)
+    else:
+        package_files(directory)
     subprocess.run([node, "render.mjs"], check=True, cwd=directory, timeout=90)
     assert (directory / "document.pdf").read_bytes() == pdf.read_bytes(), "Node and browser PDF bytes differ"
+    if changed:
+        source = directory / "document.md"
+        source.write_bytes(source.read_bytes().replace(b"C[Pack]", b"C[Ship]"))
+        subprocess.run([node, "render.mjs"], check=True, cwd=directory, timeout=90)
+        assert (directory / "document.pdf").read_bytes() == changed.read_bytes() != pdf.read_bytes()
 
 
 def check(args):
@@ -133,18 +149,19 @@ def check(args):
         pages[path.name] = len(reader.pages)
         return " ".join(" ".join(p.extract_text() for p in reader.pages).split())
 
-    def new_tab(browser, width, height):
+    def new_tab(browser, width, height, suffix=""):
         ctx = browser.new_context(viewport={"width": width, "height": height}, accept_downloads=True)
         ctx.route("**/*", route)
         page = ctx.new_page()
         page.set_default_timeout(45000)
         page.on("pageerror", lambda error: errors.append(str(error)[:220]))
         page.on("console", lambda msg: errors.append(msg.text[:220]) if msg.type == "error" else None)
-        response = page.goto(url, wait_until="domcontentloaded", timeout=65000)
+        response = page.goto(url + suffix, wait_until="domcontentloaded", timeout=65000)
         assert response.status == 200
         ready(page)
         return page
 
+    diagrams = (site / "diagrams.js").is_file()
     letter, a4 = (612, 792), (595, 842)
     common = {"START.md", "LICENSE", "package.json", "render.mjs", "document.mjs", "document.md",
               "print.css", "assets.json"}
@@ -153,6 +170,7 @@ def check(args):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome", headless=True)
         page = new_tab(browser, 1370, 945)
+        assert page.is_visible("#diagrams") == diagrams and "diagrams.js" not in requests
         page.screenshot(path=out / "desktop.png")
         download(page, "download", sample_pdf.name)
         sample_text = text(sample_pdf, a4, 1)
@@ -346,6 +364,56 @@ After the selected section.
         shared.press("#github-source", "Escape")
         assert shared.input_value("#markdown") == "# Private local edit"
         assert imports == [allowed]
+        if diagrams:
+            assert "diagrams.js" not in requests
+            demo = new_tab(browser, 1370, 945, "#mermaid")
+            assert demo.is_checked("#diagrams") and "diagrams.js" in requests
+            demo.screenshot(path=out / "diagrams.png")
+            dispatch = download(demo, "download", "dispatch.pdf")
+            contents = text(dispatch, a4, 1)
+            assert "One order, two paths" in contents and "flowchart" not in contents
+            images = PdfReader(dispatch).pages[0].images
+            assert len(images) == 2
+            for i, image in enumerate(images):
+                rgb = image.image.convert("RGB")
+                assert rgb.width > 250 and rgb.height > 150
+                assert all(low < 70 and high > 210 for low, high in rgb.getextrema())
+                image.image.save(out / f"diagram-{i}.png")
+            diagram_project = download(demo, "export", "dispatch.zip")
+            demo.fill("#markdown", demo.input_value("#markdown").replace("C[Pack]", "C[Ship]"))
+            ready(demo)
+            changed = download(demo, "download", "changed.pdf")
+            demo.fill("#markdown", "# Timeline\n\n```mermaid\ngantt\n```")
+            demo.wait_for_selector("#status[data-kind=error]")
+            assert "Mermaid at line 3" in demo.text_content("#status")
+            assert demo.is_disabled("#download") and demo.is_disabled("#export")
+            demo.uncheck("#diagrams")
+            ready(demo)
+            assert "gantt" in text(download(demo, "download", "code.pdf"), a4, 1)
+            phone = new_tab(browser, 320, 820)
+            phone.click("#diagram-sample")
+            ready(phone)
+            assert phone.get_attribute("#preview-view", "aria-pressed") == "true"
+            phone.wait_for_selector("#page:visible")
+            assert phone.evaluate("scrollY === 0")
+            assert download(phone, "download", "diagram-phone.pdf").read_bytes() == dispatch.read_bytes()
+            phone.screenshot(path=out / "diagram-phone.png")
+
+            source = (ROOT / "diagrams/sample.md").read_text(encoding="utf-8")
+            via = public.new_page()
+            via.goto(url + "#github=example/demo&theme=field&paper=A4&diagrams=mermaid")
+            via.wait_for_selector("#github-dialog[open]")
+            assert "Mermaid enabled" in via.text_content("#github-result") and imports == [allowed]
+            via.click("#github-fetch")
+            via.wait_for_selector("#repository:visible")
+            ready(via)
+            assert via.is_checked("#diagrams") and imports == [allowed, allowed]
+            assert download(via, "download", "diagram-github.pdf").read_bytes() == dispatch.read_bytes()
+            via.select_option("#section", "booking-a-pickup")
+            ready(via)
+            via.click("#copy-badge")
+            via.wait_for_selector('#share-status:has-text("Badge copied")')
+            assert "&diagrams=mermaid&section=booking-a-pickup)" in via.evaluate("navigator.clipboard.readText()")
         public.close()
         print("Verified opt-in GitHub import, section links, badge, downloads and edit recovery", flush=True)
         browser.close()
@@ -354,12 +422,17 @@ After the selected section.
                                    (custom_pdf, custom, common | {"images/1.png", "body.ttf"})]:
         with tempfile.TemporaryDirectory(prefix="fullbleed-md-") as folder:
             check_project(args.node, archive, pdf, expected, Path(folder))
-    record = {"url": args.url or "local", "pages": pages, "observedGets": sorted(requests),
+    if diagrams:
+        with tempfile.TemporaryDirectory(prefix="fullbleed-diagrams-") as folder:
+            check_project(args.node, diagram_project, dispatch, common | {"package-lock.json", "diagrams.mjs"},
+                          Path(folder), changed)
+        print("Verified diagram export and edited PDF in Chrome and Node", flush=True)
+    record = {"diagramProjectAndEdit": diagrams, "url": args.url or "local", "pages": pages, "observedGets": sorted(requests),
               "unexpectedRequests": unexpected, "browserErrors": errors, "nodeMatchesBothPdfs": True,
               "github": {"mockedRequests": imports, "exportMatches": True, "link": link, "badge": badge},
               "evidence": {f.name: sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.is_file()}}
     (out / "verification.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print("Verified desktop, mobile, all requests and three exported Node projects", flush=True)
+    print("Verified desktop, mobile, all requests and standard project exports", flush=True)
 
 
 if __name__ == "__main__":

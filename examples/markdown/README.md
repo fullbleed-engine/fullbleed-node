@@ -5,12 +5,41 @@ project. [Try a printable field guide from GitHub](https://fullbleed-engine.gith
 same host. Documents and attachments are processed in workers on your device.
 This example uses Fullbleed 0.12.1 (engine 2.5.51) and markdown-it 15.1.0.
 
+## Print Mermaid diagrams
+
+[Open the dispatch guide](https://fullbleed-engine.github.io/fullbleed-node/#mermaid)
+and change `Pack` to `Ship`. To use your own Markdown, open it and check
+**Mermaid diagrams** below the editor. Label each code block `mermaid`.
+
+```mermaid
+flowchart LR
+    A[New order] --> B{In stock?}
+    B -->|Yes| C[Pack]
+    B -->|No| D[Hold]
+```
+
+**Download PDF** saves the rendered pages. **Export project** includes the
+diagram converter and a lockfile when the setting is on. In the extracted
+folder, run `npm ci --ignore-scripts` with Node.js 22 or later, edit
+`document.md`, then run `npm run render` to build `document.pdf` locally.
+To print the code, turn off the setting or set `"diagrams": false` in `assets.json`.
+
+The worker loads [beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid)
+on demand. It supports a subset of flowchart, sequence, state, class and
+entity relationship syntax. Use short labels and check the result against the
+source. Complex syntax may be skipped or drawn differently. Describe the
+diagram in the surrounding text for readers who cannot see it. Omit styling,
+configuration and click actions. Limit each file to six diagrams and each
+diagram to 80 lines and 8,192 characters. Split wide or tall diagrams.
+The standard Fullbleed Markdown command still prints fenced code as text.
+
 ## Add a Print PDF badge to a public GitHub project
 
 1. Visit [the editor](https://fullbleed-engine.github.io/fullbleed-node/) and choose **From GitHub**.
 2. Enter `owner/repo` for its top-level `README.md` or paste a public GitHub link
    to a `.md` or `.markdown` file. Select **Open file**.
-3. Pick a design, paper size and an optional section. A section includes its
+3. Pick a design, paper size and an optional section. Enable **Mermaid diagrams**
+   to include that setting in the link. A section includes its
    subheadings. The first 500 headings outside code, quotes and lists are
    available. A long manual can have a separate print link for each chapter.
 4. Use **Copy print link** to share a link or **Copy README badge** to put
@@ -35,6 +64,18 @@ the output over loopback.
 
 ```sh
 python prepare.py
+python serve.py
+```
+
+To include Mermaid as on the public site, use these commands in a fresh
+checkout instead. Node.js 22 or newer provides npm. The first command
+installs esbuild from the repository root.
+
+```sh
+npm ci --prefix ../.. --ignore-scripts
+npm ci --prefix diagrams --ignore-scripts
+node --test diagrams/diagrams.test.mjs
+python prepare.py --diagrams
 python serve.py
 ```
 
@@ -76,7 +117,10 @@ With Chrome, Node.js 22 or newer, and the Python packages from
 `--out` for a new evidence folder, or `--url` to test a published copy at its
 HTTPS directory URL. Tests use synthetic documents. They check browser requests,
 PDF text and dimensions, local assets, mobile layout, and PDF bytes after
-running three exported projects using checksum-pinned packages. The public
+running three exported projects using checksum-pinned packages. With diagrams
+enabled, the checks also compare an exported diagram project with its browser
+PDF before and after changing a label. They verify the optional bundle stays
+unloaded for plain Markdown. The public
 file is simulated in this test, including a nested heading and a remote image.
 
 The [Pages workflow](../../.github/workflows/markdown-pages.yml) publishes only

@@ -1,13 +1,14 @@
 """Assemble the static Markdown example using two checksum-pinned browser distributions.
 
-Only Python 3.11+ and the standard library are required. No build scripts from
-npm run. The output must be an empty, dedicated directory.
+The default build uses Python 3.11+ and its standard library. With --diagrams,
+install the pinned build dependencies first (see README.md).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import subprocess
 from pathlib import Path, PurePosixPath
 
 from pinned import PACKAGES, fetch, member
@@ -16,7 +17,7 @@ from pinned import PACKAGES, fetch, member
 ROOT = Path(__file__).resolve().parent
 
 
-def assemble(out: Path) -> None:
+def assemble(out: Path, *, diagrams: bool = False) -> None:
     if out.exists() and any(out.iterdir()):
         raise ValueError("Choose an empty output directory")
     entries = {}
@@ -46,7 +47,28 @@ def assemble(out: Path) -> None:
         "dependencies": {name: meta[0] for name, meta in PACKAGES.items()},
     }, indent=2) + "\n"
     sources["LICENSE"] = entries["fullbleed/LICENSE.txt"].decode()
-    entries["project.js"] = ("export default " + json.dumps(sources) + ";\n").encode()
+    sample = None
+    extra = None
+    if diagrams:
+        plugin = ROOT / "diagrams"
+        sample = (plugin / "sample.md").read_text(encoding="utf-8")
+        extra = {name: (plugin / name).read_text(encoding="utf-8")
+                 for name in ("diagrams.mjs", "package.json", "package-lock.json")}
+        packages = json.loads(extra["package-lock.json"])["packages"]
+        for name, (version, _) in PACKAGES.items():
+            if packages["node_modules/" + name]["version"] != version:
+                raise ValueError("Diagram project must use the same " + name + " version")
+        extra["START.md"] = (sources["START.md"].replace("npm install --ignore-scripts", "npm ci --ignore-scripts")
+                             + "\n" + (plugin / "START.md").read_text(encoding="utf-8"))
+        entries["diagrams.js"] = subprocess.check_output(["node", "bundle.mjs"], cwd=plugin)
+        entries["diagram-notices.txt"] = b"\n\n".join([
+            (plugin / "NOTICE.txt").read_bytes(), (plugin / "SAXES-LICENSE.txt").read_bytes(),
+            *((plugin / "node_modules" / path).read_bytes() for path in (
+                "beautiful-mermaid/LICENSE", "entities/LICENSE", "xmlchars/LICENSE", "elkjs/LICENSE.md"))
+        ])
+    entries["project.js"] = ("export default " + json.dumps(sources) + ";\n"
+                             "export const diagramSample = " + json.dumps(sample) + ";\n"
+                             "export const diagrams = " + json.dumps(extra) + ";\n").encode()
 
     for name, data in entries.items():
         path = PurePosixPath(name)
@@ -62,4 +84,6 @@ def assemble(out: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "output/site")
-    assemble(parser.parse_args().out.resolve())
+    parser.add_argument("--diagrams", action="store_true", help="Include the optional Mermaid converter")
+    args = parser.parse_args()
+    assemble(args.out.resolve(), diagrams=args.diagrams)

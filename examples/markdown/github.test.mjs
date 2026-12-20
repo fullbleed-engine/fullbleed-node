@@ -27,6 +27,14 @@ test('drop private editor state and round-trip URL punctuation through the Markd
   assert.equal(fromHash('#guide'), null);
 });
 
+test('retain the optional diagram setting in a section link and badge', () => {
+  const { link, badge } = printLinks(base, README, 'field', 'A4', 'dispatch', true);
+  assert.ok(badge.endsWith('](' + link + ')'));
+  assert.deepEqual(fromHash(new URL(link).hash),
+    { file: README, theme: 'field', paper: 'A4', diagrams: true, section: 'dispatch' });
+  assert.equal(fromHash('#github=sample/demo&diagrams=unknown').diagrams, undefined);
+});
+
 test('share a nested section by its heading and preserve duplicate headings', () => {
   const heading = (line, level, title) => [
     { type: 'heading_open', level: 0, tag: 'h' + level, map: [line, line + 1] },

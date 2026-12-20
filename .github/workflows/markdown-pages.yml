@@ -43,10 +43,14 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - name: Check public Markdown links and file handling
-        run: node --test examples/markdown/github.test.mjs
+      - name: Install the pinned editor build tools
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/markdown/diagrams --ignore-scripts --no-audit --no-fund
+      - name: Check public Markdown links, file handling and Mermaid diagrams
+        run: node --test examples/markdown/github.test.mjs examples/markdown/diagrams/diagrams.test.mjs
       - name: Assemble static files from verified browser distributions
-        run: python examples/markdown/prepare.py
+        run: python examples/markdown/prepare.py --diagrams
       - name: Add the photo editor and verify the sample images
         run: python examples/photos/prepare.py
       - name: Test table parsing and assemble the CSV editor
@@ -54,9 +58,7 @@ jobs:
           node --test examples/csv/table.test.mjs
           python examples/csv/prepare.py
       - name: Bundle the single-file PDF button
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          python examples/button/prepare.py
+        run: python examples/button/prepare.py
       - name: Test the Markdown editor and exported projects
         run: |
           python -m pip install --only-binary=:all: -r tools/browser-requirements.txt

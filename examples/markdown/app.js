@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { createRenderer, version, engineVersion } from './fullbleed/client.js';
 import { storeZip } from './zip-store.js';
-import project from './project.js';
+import project, { diagrams as diagramProject, diagramSample } from './project.js';
 import { example, fromHash, githubFile, loadMarkdown, printLinks } from './github.mjs';
 import { sample, overrides, stylesheet } from './print.js';
 
 const $ = id => document.getElementById(id);
 const md = $('markdown'), custom = $('custom'), theme = $('theme'), paper = $('paper');
+const diagrams = $('diagrams');
+for (const item of document.querySelectorAll('[data-diagrams]')) item.hidden = !diagramProject;
 const encoder = new TextEncoder();
 const KiB = 1024, MiB = 1024 * KiB;
 const pictures = [];
@@ -84,7 +86,8 @@ function parse(source, signal, outline = false) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./parse.js', import.meta.url), { type: 'module' });
     const abort = () => done(null, 'Cancelled.');
-    const timeout = setTimeout(() => done(null, 'Parsing took too long. Try a shorter document.'), 5000);
+    const draw = !outline && diagrams.checked;
+    const timeout = setTimeout(() => done(null, 'Parsing took too long. Try a shorter document.'), draw ? 20_000 : 5000);
     function done(value, error) {
       clearTimeout(timeout);
       worker.terminate();
@@ -95,7 +98,7 @@ function parse(source, signal, outline = false) {
     signal.addEventListener('abort', abort, { once: true });
     worker.onmessage = ({ data }) => done(data, data.error);
     worker.onerror = () => done(null, 'Cannot load the Markdown converter. Check the connection and retry.');
-    worker.postMessage({ source, outline, pictures: pictures.map(({ name, path }) => ({ name, path })) });
+    worker.postMessage({ source, outline, diagrams: draw, pictures: pictures.map(({ name, path }) => ({ name, path })) });
   });
 }
 
@@ -158,7 +161,7 @@ function schedule(delay = 550, changed = true) {
   timer = setTimeout(() => render(current), delay);
 }
 
-function replaceSource(text, name, modified, shared) {
+function replaceSource(text, name, modified, shared, draw = shared?.diagrams) {
   if (dirty && !confirm('Replace your edits, images, and font? Save a copy first if you need them.')) return;
   activeFile++;
   md.value = text;
@@ -168,6 +171,7 @@ function replaceSource(text, name, modified, shared) {
   setFont(null);
   theme.value = shared?.theme ?? 'field';
   paper.value = shared?.paper ?? 'A4';
+  diagrams.checked = Boolean(diagramProject && draw);
   showRepository(shared);
   page = 0;
   dirty = modified;
@@ -240,7 +244,9 @@ function exportProject() {
   if (!output) return;
   const assets = pictures.filter(p => output.used.includes(p.path));
   const metadata = { pictures: assets.map(({ name, path }) => ({ name, path })), font: font?.name ?? null };
-  const text = { ...project, 'document.md': md.value, 'print.css': renderCSS(),
+  if (diagrams.checked) metadata.diagrams = true;
+  const text = { ...project, ...(diagrams.checked ? diagramProject : {}),
+    'document.md': md.value, 'print.css': renderCSS(),
     'assets.json': JSON.stringify(metadata, null, 2) + '\n' };
   const entries = Object.entries(text).map(([name, value]) => ({ name, bytes: encoder.encode(value) }));
   for (const p of assets) entries.push({ name: p.path, bytes: p.bytes });
@@ -262,6 +268,19 @@ $('save').onclick = () => md.hidden ? save(renderCSS(), 'text/css', fileBase() +
   : save(md.value, 'text/markdown', fileBase() + '.md');
 $('clear').onclick = () => { replaceSource('', 'untitled.md', false); md.focus(); };
 $('sample').onclick = () => { replaceSource(sample, 'estuary.md', false); $('workspace').scrollIntoView(); };
+function loadDiagram() {
+  if (diagramProject && replaceSource(diagramSample, 'dispatch.md', false, undefined, true)) {
+    screen(false);
+    window.scrollTo(0, 0);
+  }
+}
+$('diagram-sample').onclick = loadDiagram;
+$('diagram-link').onclick = event => {
+  if (location.hash === '#mermaid') {
+    event.preventDefault();
+    loadDiagram();
+  }
+};
 $('prev').onclick = () => showPage(page - 1);
 $('next').onclick = () => showPage(page + 1);
 $('zoom').onclick = () => {
@@ -280,7 +299,7 @@ $('action').onclick = () => {
 $('download').onclick = () => { if (output) save(output.pdf, 'application/pdf', fileBase() + '.pdf'); };
 $('export').onclick = exportProject;
 md.oninput = custom.oninput = () => schedule();
-theme.onchange = paper.onchange = () => { shareStatus(); schedule(0); };
+theme.onchange = paper.onchange = diagrams.onchange = () => { shareStatus(); schedule(0); };
 window.addEventListener('beforeunload', event => {
   if (dirty) { event.preventDefault(); event.returnValue = true; }
 });
@@ -324,13 +343,13 @@ function selectImport(document) {
 }
 
 section.onchange = () => {
-  const next = { ...imported, theme: theme.value, paper: paper.value, section: section.value };
+  const next = { ...imported, theme: theme.value, paper: paper.value, diagrams: diagrams.checked, section: section.value };
   if (!selectImport(next)) section.value = imported.section ?? '';
 };
 
 async function copyPrintLink(kind) {
   if (!imported) return;
-  const value = printLinks(location.href, imported.file, theme.value, paper.value, imported.section)[kind];
+  const value = printLinks(location.href, imported.file, theme.value, paper.value, imported.section, diagrams.checked)[kind];
   const file = imported;
   try {
     await navigator.clipboard.writeText(value);
@@ -359,7 +378,7 @@ function describeSource() {
   try {
     const file = githubFile(source.value);
     const heading = preset?.section ? ' · Section ' + preset.section : '';
-    githubMessage(file.label + heading);
+    githubMessage(file.label + heading + (diagramProject && preset?.diagrams ? ' · Mermaid enabled' : ''));
   }
   catch (error) { githubMessage(error.message, true); }
 }
@@ -436,6 +455,7 @@ $('github-form').onsubmit = async event => {
 };
 
 function followPrintLink() {
+  if (location.hash === '#mermaid') return loadDiagram();
   if (!location.hash.startsWith('#github=')) return;
   const hash = location.hash;
   history.replaceState(null, '', location.pathname + location.search);
@@ -445,5 +465,5 @@ function followPrintLink() {
 window.addEventListener('hashchange', followPrintLink);
 
 $('version').textContent = version + ' · Engine ' + engineVersion;
-replaceSource(sample, filename, false);
+if (!diagramProject || location.hash !== '#mermaid') replaceSource(sample, filename, false);
 followPrintLink();

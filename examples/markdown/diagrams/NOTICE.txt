@@ -1,0 +1,21 @@
+Fullbleed Markdown editor · optional diagram converter
+The bundle includes the following libraries. License texts follow.
+
+saxes 6.0.0 · ISC
+https://github.com/lddubeau/saxes/tree/211fa0ebec9b628affc09219199639887174bfc3
+
+beautiful-mermaid 1.1.3 · MIT
+https://registry.npmjs.org/beautiful-mermaid/-/beautiful-mermaid-1.1.3.tgz
+
+entities 7.0.1 · BSD-2-Clause
+https://registry.npmjs.org/entities/-/entities-7.0.1.tgz
+
+xmlchars 2.2.0 · MIT
+https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz
+
+elkjs 0.11.1 · Eclipse Public License 2.0
+Bundled from elkjs/lib/elk.bundled.js. The elkjs source and distribution are available at
+https://github.com/kieler/elkjs/tree/572e73323791d05f09b0815ff639af2b67f202ab
+https://registry.npmjs.org/elkjs/-/elkjs-0.11.1.tgz
+Eclipse Layout Kernel source
+https://github.com/eclipse-elk/elk

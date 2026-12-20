@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://raw.githubusercontent.com; style-src 'self'; img-src 'self' blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Markdown to PDF with custom CSS and fonts · Fullbleed</title>
-  <meta name="description" content="Open a public GitHub README, a local file or pasted Markdown, pick a print design, and download a PDF in your browser. Add a local font, edit CSS, or take the project into Node.js. No document upload.">
+  <meta name="description" content="Open a public GitHub README, a local file or pasted Markdown, pick a print design, and download a PDF in your browser. Add a local font, edit CSS or take the project into Node.js. No document upload.">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
@@ -83,6 +83,10 @@
               <button id="remove-font" class="plain" hidden>Remove font</button>
               <button class="plain" id="clear">New</button>
             </div>
+            <div id="diagram-tools" data-diagrams hidden>
+              <label><input type="checkbox" id="diagrams">Mermaid diagrams</label>
+              <button class="plain" id="diagram-sample">Try example</button>
+            </div>
             <div class="meta"><span id="filename"></span><span id="words"></span></div>
           </div>
         </section>
@@ -137,6 +141,14 @@
         <div><h3>Automate the next one</h3><p><strong>Export project</strong> saves your Markdown, print CSS, referenced images, selected font and a Node.js script. Extract the ZIP, then run <code>npm install --ignore-scripts</code> and <code>npm run render</code> with Node.js 22 or later.</p>
           <a href="https://docs.fullbleed.dev/getting-started/node/">Node.js guide ↗</a> · <a href="https://docs.fullbleed.dev/guides/markdown-pdf/">Python guide ↗</a></div>
       </div>
+      <div data-diagrams hidden>
+        <h3>Print Mermaid diagrams from Markdown</h3>
+        <p>Turn on <strong>Mermaid diagrams</strong> for code blocks marked <code>mermaid</code>.
+          <a id="diagram-link" href="#mermaid">Try a flowchart and a sequence diagram</a> or paste your own.
+          The editor also handles simple state, class and entity relationship diagrams.
+          Keep labels short and check the arrows. Use up to six diagrams, each within 80 lines and 8,192 characters.
+          Leave out custom styles and actions. Turn the setting off to print code.</p>
+      </div>
       <h3>Give readers a printable copy</h3>
       <p class="badge-tip"><img src="print-pdf.svg" alt="Print PDF with Fullbleed" width="97" height="24">Open a public file with <strong>From GitHub</strong>. Pick the whole file or a section, set the design and paper size, then choose <strong>Copy README badge</strong> and paste it into your Markdown. To keep a specific version, start with a GitHub file URL pinned to a commit.</p>
       <p class="limits">Files stay in this tab. Save your work before leaving. This site serves the app, engine and fonts. GitHub imports request only the chosen public file from raw.githubusercontent.com. Up to 200 KiB of Markdown, 32 KiB of CSS, 20 pages, 12 images and 20 MiB of local assets. Check the PDF before sharing it.</p>
@@ -147,6 +159,7 @@
     <a href="fullbleed/LICENSE.txt">License</a>
     <a href="fullbleed/THIRD_PARTY_NOTICES.txt">Notices</a>
     <a href="parser-license.txt">Markdown parser</a>
+    <a data-diagrams hidden href="diagram-notices.txt">Diagram licenses</a>
     <a href="./button/" target="_blank" rel="noopener">Add a PDF button</a>
     <a href="./photos/" target="_blank" rel="noopener">Make a photo contact sheet</a>
     <a href="./csv/" target="_blank" rel="noopener">Print a spreadsheet</a>
