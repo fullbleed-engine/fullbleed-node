@@ -30,6 +30,12 @@ or choose **From GitHub** to open your own public README. Pick a section and
 use [**Copy README badge**](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#add-a-print-pdf-badge-to-a-public-github-project)
 to give readers a printable copy.
 
+[Print a Mermaid flowchart and sequence diagram](https://fullbleed-engine.github.io/fullbleed-node/#mermaid).
+Edit the code blocks and choose **Download PDF**, or **Export project** to
+rebuild the diagrams from Markdown in Node.js. This option belongs to the
+[web editor and its exported project](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#print-mermaid-diagrams).
+The standard Markdown CLI prints fenced code as text.
+
 For pull requests, [download the GitHub Actions workflow](https://github.com/fullbleed-engine/pdf-action/releases/download/v1.0.0/print.yml)
 and save it as `.github/workflows/print.yml`. It attaches a PDF of your README.
 [Choose another document or check a reviewed PDF](https://github.com/fullbleed-engine/pdf-action/tree/v1.0.0).

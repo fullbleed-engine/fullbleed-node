@@ -44,6 +44,9 @@ textarea::selection{background:#f7decc}
 #css-panel p{margin:0;padding:13px 23px;background:#f8f2e8;font-size:13px}
 .lower{border-top:1px solid var(--line);padding:6px 20px 9px;background:#fff}
 .lower .tools{justify-content:flex-start;gap:20px;flex-wrap:wrap}
+#diagram-tools{gap:4px 10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:3px;padding-top:3px}
+#diagram-tools label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:560;cursor:pointer}
+#diagrams{width:16px;height:16px;margin:0;accent-color:#126055}
 .tools b{font:18px/1 Display,Georgia,serif}
 #clear{margin-left:auto}
 .meta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px;gap:15px}
