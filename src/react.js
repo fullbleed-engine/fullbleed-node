@@ -60,7 +60,20 @@ export function usePdf(targetRef, options = {}) {
       const input = current.current();
       if (save) tools.filename(input.fileName);
       const renderer = createRenderer({ assetBaseUrl: input.assetBaseUrl });
-      const result = await renderer.renderPdf({ ...input.options, html: input.html, signal: job.signal });
+      const { tailwind = false, ...options } = input.options;
+      if (typeof tailwind !== 'boolean') throw new FullbleedError('INVALID_INPUT', 'tailwind must be a boolean.');
+      let document = { ...options, html: input.html, signal: job.signal };
+      if (tailwind) {
+        const { prepareTailwind } = await import('fullbleed/tailwind');
+        if (active.current !== job) return null;
+        try {
+          document = await prepareTailwind(document);
+        } catch (cause) {
+          throw new FullbleedError('INVALID_INPUT', 'Could not prepare Tailwind CSS. ' + cause.message, { cause });
+        }
+        if (active.current !== job) return null;
+      }
+      const result = await renderer.renderPdf(document);
       if (active.current !== job) return null;
       if (!input.element.isConnected || !unchanged(input, current.current())) {
         throw new FullbleedError('DOCUMENT_CHANGED', 'The document changed. Try again to print the latest version.');
@@ -86,10 +99,10 @@ export function usePdf(targetRef, options = {}) {
 }
 
 export function PdfDownloadButton({
-  targetRef, assetBaseUrl, fileName, css, options, children = 'Download PDF',
+  targetRef, assetBaseUrl, fileName, css, tailwind, options, children = 'Download PDF',
   pending = 'Preparing PDF…', onClick, disabled, ...props
 }) {
-  const { download, loading, error } = usePdf(targetRef, { ...options, assetBaseUrl, fileName, css });
+  const { download, loading, error } = usePdf(targetRef, { ...options, assetBaseUrl, fileName, css, tailwind });
   function print(event) {
     onClick?.(event);
     if (!event.defaultPrevented && !loading) void download();

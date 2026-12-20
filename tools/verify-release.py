@@ -893,6 +893,20 @@ def verify_tarball(data, info, report):
             script = archive.extractfile('package/' + path).read()
             require(build['files'][path] == {'bytes': len(script), 'sha256': hashlib.sha256(script).hexdigest()},
                     'Packaged browser button differs from the build')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 15, 0):
+            require(package['exports'].get('./tailwind') == {
+                'import': {'types': './src/tailwind.d.ts', 'default': './dist/tailwind.js'},
+                'require': {'types': './dist/tailwind.d.cts', 'default': './dist/tailwind.cjs'},
+            }, 'Unexpected Tailwind entry points')
+            for file in ['tailwind.js', 'tailwind.cjs', 'tailwind.d.cts', 'TAILWIND_NOTICES.txt']:
+                path = 'dist/' + file
+                require(path in names and path in build['files'], 'Missing Tailwind file')
+                content = archive.extractfile('package/' + path).read()
+                require(build['files'][path] == {'bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest()},
+                        'Packaged Tailwind file differs from the build')
+            types = (Path(__file__).resolve().parents[1] / 'src/tailwind.d.ts').read_bytes()
+            require(archive.extractfile('package/src/tailwind.d.ts').read() == types ==
+                    archive.extractfile('package/dist/tailwind.d.cts').read(), 'Tailwind types differ')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')

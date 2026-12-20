@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: MIT */
+@font-face { font-family: Inter; src: url('../fullbleed/fonts/Inter-Variable.ttf') }
+@font-face { font-family: "DM Serif Display"; src: url('../fullbleed/fonts/DMSerifDisplay-Regular.ttf') }
+* { box-sizing: border-box }
+body { margin: 0; background: #f6f6f1; color: #182823; font: 16px/1.5 Inter, sans-serif }
+a, .source button { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px }
+header, main { width: min(1160px, 90%); margin-inline: auto }
+header, nav, figcaption { display: flex; align-items: center; justify-content: space-between; gap: 22px }
+header { border-bottom: 1px solid #c5cdc8; padding-block: 22px; font-weight: 600; font-size: 14px }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 19px; letter-spacing: -.7px; text-decoration: none }
+.brand span { font-size: 25px; line-height: 1; color: #ce4523 }
+h1, h2 { font: 400 30px/1.07 'DM Serif Display', serif; margin: 8px 0; letter-spacing: -.025em }
+h1 { font-size: clamp(38px, 5vw, 63px) }
+p { margin: 0; color: #45564f }
+.title { padding: 36px 0 27px }
+.eyebrow { font-size: 12px; font-weight: 650; color: #9e3a22; text-transform: uppercase; letter-spacing: 1.5px }
+.editor { display: grid; grid-template-columns: minmax(260px, 29%) 1fr; align-items: start; gap: 6% }
+.controls { display: grid; gap: 19px; padding-top: 4px }
+label, legend { font-weight: 600; font-size: 14px }
+input, select, button { font: inherit; color: inherit }
+input:not([type]), select, .controls button { display: block; margin-top: 7px; padding: 13px 15px; width: 100%; border: 1px solid #bac4bf; border-radius: 6px; font: 16px/1.25 Inter, sans-serif; background: white }
+fieldset { display: flex; border: 0; padding: 0; margin: 0; gap: 14px }
+legend { margin-bottom: 10px; padding: 0 }
+.swatch { display: flex; gap: 6px; align-items: center; cursor: pointer; font-weight: 500 }
+.swatch span { width: 15px; height: 15px; border-radius: 3px }
+.swatch input { margin: 0; width: 16px; height: 16px }
+.controls button { background: #113f35; color: white; cursor: pointer; font-weight: 600; padding: 16px; border: none }
+.controls button:hover { background: #1c5748 }
+.hint { font-size: 13px }
+button:disabled { cursor: default; opacity: .55 }
+:focus-visible { outline: 3px solid #b34826; outline-offset: 4px }
+figure { margin: 0; min-width: 0 }
+.paper { aspect-ratio: 960/648; background: #faf6ed; display: grid; place-items: center; text-align: center; box-shadow: 0 1px 4px #14312720, 0 12px 30px #14312710 }
+.paper img { display: block; width: 100%; height: auto }
+figcaption { font-size: 13px; margin-top: 17px; color: #56675f }
+.source { border-top: 1px solid #c5cdc8; margin: 32px 0 46px; padding-top: 22px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 5%; align-items: center }
+.source p { font-size: 15px }
+.source button { padding: 0; border: none; background: none; text-decoration: underline; font-weight: 600; cursor: pointer }
+pre { background: #16362e; color: #edffde; padding: 21px; border-radius: 6px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 }
+@media (max-width: 850px) {
+  header, main { max-width: 640px }
+  .editor, .source { grid-template-columns: minmax(0, 1fr); gap: 22px }
+  figure { grid-row: 1 }
+  .title { padding-block: 22px }
+  .controls { gap: 13px }
+  header { font-size: 13px; padding-block: 16px; gap: 9px; flex-wrap: wrap }
+  nav { gap: 14px }
+  .brand { font-size: 16px; gap: 4px }
+  figcaption { margin-top: 11px }
+  .title p { font-size: 15px }
+}

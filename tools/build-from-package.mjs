@@ -9,6 +9,7 @@ import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildBrowser } from './build-browser.mjs';
+import { buildTailwind } from './build-tailwind.mjs';
 import { buildMarkdown } from './build-markdown.mjs';
 import { buildCloudflare } from './build-cloudflare.mjs';
 import { engineProvenance } from './engine-reuse.mjs';
@@ -97,6 +98,7 @@ export async function buildFromPackage(root, baselineDirectory, tarball) {
   Object.assign(manifest.files, await buildBrowser(root, manifest));
   Object.assign(manifest.files, await buildCloudflare(root, manifest));
   Object.assign(manifest.files, await buildMarkdown(root));
+  Object.assign(manifest.files, await buildTailwind(root));
   await writeFile(join(dist, 'build.json'), JSON.stringify(manifest, null, 2) + '\n');
   return { ok: true, packageVersion: pkg.version, engineVersion: pin.engineVersion,
     wasmSha256: pin.wasmSha256, reusedFromPackage: pin.packageVersion, nativeBuildsRun: false };

@@ -12,7 +12,7 @@ const { sourceLimit, assetLimit } = require('./render-input.cjs');
 const help = `Fullbleed ${version} · HTML and Markdown to PDF · Node.js 22+
 
   npx fullbleed demo [NEW_DIRECTORY]
-  npx fullbleed render INPUT.html [--css FILE] [-o OUTPUT.pdf]
+  npx fullbleed render INPUT.html [--tailwind] [--css FILE] [-o OUTPUT.pdf]
   npx fullbleed render - -o OUTPUT.pdf
   npx fullbleed markdown INPUT.md [--theme field|studio|ink] [--paper A4|Letter]
 
@@ -22,6 +22,7 @@ Render and markdown write beside the input by default. Use - for stdin or stdout
   -o, --output FILE   Write a .pdf file or pipe the PDF with -o -
   --force             Replace an existing PDF file
   --css FILE          Use a separate UTF-8 stylesheet
+  --tailwind          Compile Tailwind classes in the HTML before rendering
   --font FILE         Add a TTF or OTF font (repeatable for HTML)
   --asset NAME=FILE   Map NAME in Markdown or assets/NAME in HTML (repeatable)
   --theme STYLE       Markdown theme (field, studio, ink). Default field
@@ -37,6 +38,7 @@ Examples
   npx fullbleed markdown README.md
   npx fullbleed markdown notes.md --paper Letter --theme studio --asset plot.png=chart.png
   npx fullbleed render invoice.html --css print.css -o order.pdf
+  npx fullbleed render ticket.html --tailwind
   npx fullbleed render letter.html --asset logo.svg=brand.svg
   npx fullbleed render order.html --isolation process --max-pages 2 --timeout-ms 15000
 
@@ -90,7 +92,7 @@ function limit(values, name, max) {
 }
 
 function parseRender(args, markdown) {
-  const flags = markdown ? markdownOptions : options;
+  const flags = markdown ? markdownOptions : { ...options, tailwind: { type: 'boolean' } };
   const { values, positionals, tokens } = parseArgs({ args, options: flags, tokens: true, allowPositionals: true });
   const seen = new Set();
   for (const token of tokens) {
@@ -157,7 +159,12 @@ async function readInputs(request) {
     if (Object.hasOwn(assets, name)) usage('Duplicate asset name ' + name + '.');
     assets[name] = await load(pair.slice(eq + 1));
   }
-  if (!markdown) return { files, job: { html: source, css: styles, assets, fonts } };
+  if (!markdown) {
+    const job = { html: source, css: styles, assets, fonts };
+    if (!request.tailwind) return { files, job };
+    const { prepareTailwind } = require('../dist/tailwind.cjs');
+    return { files, job: await prepareTailwind(job) };
+  }
 
   const { prepareMarkdown } = require('../dist/markdown.cjs');
   const { document, skippedImages } = prepareMarkdown(source, {

@@ -10,10 +10,11 @@
   "scripts": {
     "build": "fullbleed-browser-assets public/fullbleed && node build.mjs",
     "start": "npm run build && esbuild --serve=127.0.0.1:5080 --servedir=public",
+    "certificate": "node build.mjs && node make-certificate.mjs",
     "pdf": "node build.mjs && node server.mjs"
   },
   "dependencies": {
-    "fullbleed": "0.14.0",
+    "fullbleed": "0.15.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

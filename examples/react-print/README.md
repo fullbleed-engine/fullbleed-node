@@ -7,6 +7,20 @@ layouts use `Ticket.jsx` and `ticket.css`. The workshop and names are fictional.
 [Download the project](https://fullbleed-engine.github.io/fullbleed-node/react/fullbleed-react.zip) ·
 [Read the React API guide](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/react.md)
 
+## Print a certificate with Tailwind CSS
+
+[Edit the certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
+or visit `/tailwind/` after starting the project below. Change the name and
+palette, then download the PDF or the HTML template. To rebuild from the HTML
+in a new directory, run `npx fullbleed@0.15.0 render certificate.html --tailwind`.
+
+`Certificate.jsx` uses utility classes, an SVG seal and a print variant.
+`tailwind.jsx` requests a preview with `usePdf`. `make-certificate.jsx`
+calls `renderReactPdf` with `tailwind: true`. After installing dependencies,
+run `npm run certificate` to create `certificate.pdf` on the server. Open
+`Certificate.jsx` to set your own wording. Check long names against the
+fixed page before issuing documents.
+
 ## Run locally
 
 Use Node.js 22 or newer. From this directory run

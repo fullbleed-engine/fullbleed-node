@@ -42,6 +42,7 @@ function App() {
   return <>
     <header>
       <a className="brand" href="https://docs.fullbleed.dev/"><span aria-hidden="true">◩</span> Fullbleed</a>
+      <a href="./tailwind/">Tailwind certificate</a>
       <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/react-print">View JSX ↗</a>
     </header>
     <main>

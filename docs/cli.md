@@ -12,6 +12,18 @@ Open `fullbleed-demo/invoice.pdf` for the finished Northstar invoice or
 data and fonts included in the package. Pick a new directory with
 `npx fullbleed@0.10.0 demo my-invoice` if the first one already exists.
 
+## Use Tailwind CSS
+
+[Make a certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
+and save the HTML template. From the download directory, choose a new PDF name.
+
+```sh
+npx fullbleed@0.15.0 render certificate.html --tailwind -o studio.pdf
+```
+
+The bundled compiler uses the rendered HTML and the built-in theme.
+[Print a label or use a React component](tailwind.md).
+
 ## Convert Markdown
 
 Use Fullbleed 0.12.0 or newer. Run the first command in a directory with

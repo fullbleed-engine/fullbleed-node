@@ -44,6 +44,9 @@ for (const family of ['Liberation', 'NotoSans', 'NotoSansMath', 'NotoSansSymbols
 for (const name of ['src/markdown.d.ts', 'dist/markdown.js', 'dist/markdown.cjs', 'dist/markdown.d.cts', 'dist/MARKDOWN_NOTICES.txt']) {
   assert(names.includes(name), 'Missing Markdown export or notice: ' + name);
 }
+for (const name of ['src/tailwind.d.ts', 'dist/tailwind.js', 'dist/tailwind.cjs', 'dist/tailwind.d.cts', 'dist/TAILWIND_NOTICES.txt']) {
+  assert(names.includes(name), 'Missing Tailwind export or notice: ' + name);
+}
 const demoFiles = ['examples/invoice.html', 'examples/invoice.css', 'examples/invoice.mjs'];
 for (const name of ['src/cli.cjs', ...demoFiles]) assert(names.includes(name), 'Missing CLI file: ' + name);
 assert(names.every(n => demoFiles.includes(n) || /^(?:dist\/|src\/|assets\/fonts\/|LICENSE$|README\.md$|package\.json$)/.test(n)), names);
@@ -107,6 +110,30 @@ const env = { ...process.env, PATH: dirname(process.execPath) };
 const run = spawnSync(process.execPath, ['smoke.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 60000 });
 assert.equal(run.status, 0, run.stderr);
 const smoke = JSON.parse(run.stdout);
+
+// Exercise both module formats and the real CLI from the offline install.
+const tailwindScript = `
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { renderPdf } from 'fullbleed';
+import { prepareTailwind } from 'fullbleed/tailwind';
+const input = { html: '<style>@page{size:220pt 120pt;margin:0}</style><p class="text-[18px] p-2 bg-[#c3d665]">Fern</p><p class="print:hidden">Screen</p>' };
+const prepared = await prepareTailwind(input);
+assert.deepEqual(await createRequire(import.meta.url)('fullbleed/tailwind').prepareTailwind(input), prepared);
+const result = await renderPdf(prepared);
+assert.equal(result.pages, 1);
+assert(!result.pdf.equals((await renderPdf(input)).pdf));
+console.log(JSON.stringify({ html: input.html, pdf: result.pdf.toString('base64') }));
+`;
+const styled = spawnSync(process.execPath, ['--input-type=module', '--eval', tailwindScript],
+  { cwd: install, env, encoding: 'utf8', timeout: 60000 });
+assert.equal(styled.status, 0, styled.stderr);
+const template = JSON.parse(styled.stdout);
+const printed = spawnSync(process.execPath, ['node_modules/fullbleed/src/cli.cjs', 'render', '-', '--tailwind', '-o', '-'],
+  { cwd: install, env, input: template.html, timeout: 60000 });
+assert.equal(printed.status, 0, printed.stderr?.toString());
+assert.deepEqual(printed.stdout, Buffer.from(template.pdf, 'base64'));
+const tailwindSha256 = createHash('sha256').update(printed.stdout).digest('hex');
 const processScript = `
 import assert from 'node:assert/strict';
 import { renderPdf, FullbleedError } from 'fullbleed';
@@ -249,6 +276,6 @@ assert.equal(inline.stdout.trim().replaceAll('\r', ''), '1\n1');
 const report = { ok: true, node: process.version, platform: process.platform, package: packed.filename,
   tarballSha256: createHash('sha256').update(await readFile(tarball)).digest('hex'), files: names,
   freshCacheInstall: true, offlineInstallFromGeneratedLock: true, runtimePath: 'Node executable directory only', installDirectory: install.slice(output.length + 1),
-  inlineModule: true, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
+  inlineModule: true, tailwindSha256, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
 await writeFile(join(output, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));
