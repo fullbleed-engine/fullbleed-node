@@ -2,14 +2,20 @@
 import { checkBrowser, workerRenderer, engineVersion, FullbleedError } from '../../src/browser-session.js';
 
 const workerSource = __BUTTON_WORKER__;
+// Capture the classic script URL while it is executing. The npm build reads
+// fixed paths relative to its own package, even on a page with a <base>.
+// The downloadable single-file build embeds its assets in the worker.
+const packageRoot = __BUTTON_HOSTED__ && /^https?:/.test(document.currentScript?.src)
+  ? new URL('../', document.currentScript.src).href : undefined;
 const invalid = message => { throw new FullbleedError('INVALID_INPUT', message); };
 
 async function renderPdf(options) {
   checkBrowser();
+  if (__BUTTON_HOSTED__ && !packageRoot) invalid('Use a classic script tag over HTTPS or localhost, or use the offline button.');
   const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
   try {
     // A classic worker also runs in local file previews with an opaque origin.
-    return await workerRenderer(url, 'classic').renderPdf(options);
+    return await workerRenderer(url, 'classic', packageRoot).renderPdf(options);
   } finally {
     URL.revokeObjectURL(url);
   }

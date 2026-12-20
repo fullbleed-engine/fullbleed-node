@@ -36,6 +36,7 @@ for (const file of ['markdown.js', 'markdown.cjs', 'markdown.d.cts', 'MARKDOWN_N
 assert(manifest.files['dist/ui.js'], 'Browser component module must be recorded in the build');
 assert(manifest.files['dist/jsx-runtime.js'], 'Browser JSX runtime must be recorded in the build');
 assert(manifest.files['dist/cloudflare.js'], 'Workers adapter must be recorded in the build');
+assert(manifest.files['dist/button.js'], 'Build the hosted PDF button before packing.');
 const browser = JSON.parse(await readFile(new URL('dist/browser/asset-manifest.json', root), 'utf8'));
 assert.equal(browser.packageVersion, pkg.version);
 assert.equal(browser.engineVersion, pkg.fullbleed.engineVersion);

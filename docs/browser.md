@@ -15,6 +15,33 @@ Use `data-fullbleed-style` to name a print stylesheet. Screen rules and form
 values stay outside the document. Omit sensitive content explicitly with
 `data-fullbleed-skip` or supply a dedicated `<template>`.
 
+## Hosting the button
+
+For a smaller initial download, point the same button at the npm package's
+classic script. Serve the package's `dist/` and `assets/` directories under
+`/fullbleed/` over HTTPS or localhost and replace the script tag above.
+
+```html
+<script defer src="/fullbleed/dist/button.js"></script>
+```
+
+The script finds `dist/engine.wasm` and `assets/fonts/*.ttf` relative to
+its own URL. A click starts a worker and fetches those five files. Every
+render checks their byte lengths and SHA-256 hashes. Allow normal browser
+caching for repeat downloads. Keep the package layout and license files.
+
+A separate host must allow CORS for the script, engine and fonts. Use a
+pinned package version, a SHA-384 `integrity` value, `crossorigin="anonymous"`
+and `referrerpolicy="no-referrer"` for a third-party script. Use direct
+URLs without redirects. The host sees file requests. Document markup, CSS
+and PDF bytes stay in the browser. As with any script running on your page,
+load it only from a source you trust.
+
+If you use a content security policy, allow the script host in `script-src`,
+WebAssembly compilation (`'wasm-unsafe-eval'`), `blob:` in `worker-src` and
+the asset host in `connect-src`. Choose the [single-file ZIP](../examples/button)
+to work offline. Include only one of the two scripts on a page.
+
 ## Using the npm package
 
 The `fullbleed/browser` entry renders static HTML/CSS in a dedicated

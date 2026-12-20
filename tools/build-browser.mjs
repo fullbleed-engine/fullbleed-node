@@ -6,6 +6,31 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+// The classic script embeds the worker code so a page on a different
+// origin can use it without hosting a worker or granting it page access.
+async function buildButton(root, define) {
+  async function bundle(file, values) {
+    const result = await build({
+      absWorkingDir: root, entryPoints: ['examples/button/' + file], bundle: true, write: false,
+      format: 'iife', platform: 'browser', target: 'es2022', minify: true, charset: 'ascii',
+      legalComments: 'inline', metafile: true, define: values,
+    });
+    if (Object.values(result.metafile.outputs).some(item => item.imports.length)) throw new Error('Button must be standalone.');
+    return result.outputFiles[0].text;
+  }
+  const worker = await bundle('package-worker.js', define);
+  const script = await bundle('button.js', {
+    ...define, __BUTTON_WORKER__: JSON.stringify(worker), __BUTTON_HOSTED__: 'true',
+    __BUTTON_VERSION__: define.__FULLBLEED_PACKAGE_VERSION__,
+  });
+  const licenses = [
+    'Fullbleed', await readFile(join(root, 'LICENSE'), 'utf8'),
+    '@bjorn3/browser_wasi_shim', await readFile(join(root, 'node_modules/@bjorn3/browser_wasi_shim/LICENSE-MIT'), 'utf8'),
+    'See dist/THIRD_PARTY_NOTICES.txt and assets/fonts for the engine and font licenses.',
+  ].join('\n').replaceAll('*/', '* /');
+  await writeFile(join(root, 'dist/button.js'), '/*!\n' + licenses + '\n*/\n' + script);
+}
+
 export async function buildBrowser(root, manifest) {
   const output = join(root, 'dist/browser');
   await mkdir(output, { recursive: true });
@@ -29,6 +54,7 @@ export async function buildBrowser(root, manifest) {
       target: 'es2022', legalComments: 'inline', minify: false, metafile: true, define });
     if (Object.values(result.metafile.outputs).some(item => item.imports.length)) throw new Error('Browser assets must not import external runtime modules.');
   }
+  await buildButton(root, define);
   const sources = {
     'client.js': 'dist/browser/client.js', 'worker.js': 'dist/browser/worker.js',
     'engine.wasm': 'dist/engine.wasm', 'THIRD_PARTY_NOTICES.txt': 'dist/THIRD_PARTY_NOTICES.txt', 'LICENSE.txt': 'LICENSE',
@@ -43,7 +69,7 @@ export async function buildBrowser(root, manifest) {
     engineVersion: manifest.engineVersion, engineFeatures: manifest.engineFeatures, files };
   await writeFile(join(output, 'asset-manifest.json'), JSON.stringify(publicManifest, null, 2) + '\n');
   const outputs = {};
-  for (const path of ['dist/ui.js', 'dist/jsx-runtime.js']) {
+  for (const path of ['dist/ui.js', 'dist/jsx-runtime.js', 'dist/button.js']) {
     const bytes = await readFile(join(root, path));
     outputs[path] = { bytes: bytes.length, sha256: hash(bytes) };
   }
