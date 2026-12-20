@@ -7,6 +7,9 @@ on:
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/button/**'
+      - 'examples/react-print/**'
+      - 'tools/react_ticket.py'
+      - 'tools/check-react.py'
       - 'src/**'
       - 'package*.json'
       - 'tools/engine-baseline.json'
@@ -70,6 +73,9 @@ jobs:
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+      - name: Assemble the React ticket with its published npm package
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+        run: python tools/check-react.py --browser chrome --publish
       - uses: actions/upload-artifact@v4
         if: always()
         with:

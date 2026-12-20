@@ -32,6 +32,7 @@ await mkdir(dist, { recursive: true });
 await writeFile(join(dist, 'index.d.cts'), (await readFile(join(root, 'src/index.d.ts'), 'utf8')).replaceAll('./batch.js', './batch.cjs'));
 await copyFile(join(root, 'src/batch.d.ts'), join(dist, 'batch.d.cts'));
 await copyFile(join(root, 'src/ui.d.ts'), join(dist, 'ui.d.cts'));
+await copyFile(join(root, 'src/react-server.d.ts'), join(dist, 'react-server.d.cts'));
 await writeFile(join(dist, 'jsx-runtime.d.cts'), (await readFile(join(root, 'src/jsx-runtime.d.ts'), 'utf8')).replaceAll('./ui.js', './ui.cjs'));
 await copyFile(join(engine, 'target/wasm32-wasip1/release/fullbleed-node-adapter.wasm'), join(dist, 'engine.wasm'));
 const notices = [];

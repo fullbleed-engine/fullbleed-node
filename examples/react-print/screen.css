@@ -1,0 +1,47 @@
+@font-face { font-family: Inter; src: url('./fullbleed/fonts/Inter-Variable.ttf') }
+@font-face { font-family: "DM Serif Display"; src: url('./fullbleed/fonts/DMSerifDisplay-Regular.ttf') }
+@font-face { font-family: "Bebas Neue"; src: url('./fullbleed/fonts/BebasNeue-Regular.ttf') }
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.55 Inter, system-ui, sans-serif; background: #f7f5ed; color: #1d2144 }
+a { color: #243984; font-weight: 600; text-underline-offset: 4px }
+header, main { width: min(1120px, 91vw); margin: 0 auto }
+header, footer, figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+header { padding: 22px 0; border-bottom: 1px solid #c5c5c4; font-size: 14px }
+.brand { font-weight: 800; text-decoration: none; font-size: 19px; letter-spacing: -.7px; color: #1d2144 }
+.brand span { color: #c73a2a; font-size: 23px; vertical-align: middle }
+.intro { padding: clamp(26px, 4.5vw, 64px) 0 30px }
+p { margin: 0; color: #484967 }
+.kicker { font-size: 11px; letter-spacing: .14em; color: #a42f21; font-weight: 750 }
+h1 { font: clamp(42px, 5.3vw, 70px)/1 "DM Serif Display", serif; letter-spacing: -.04em; margin: 10px 0 12px }
+.studio {
+  display: grid; grid-template-columns: minmax(285px, .81fr) minmax(0, 1.75fr);
+  align-items: center; gap: clamp(30px, 5vw, 80px); margin-bottom: 42px;
+}
+label { display: block; font-size: 14px; font-weight: 600; min-width: 0 }
+input, select, button {
+  background: white; border: 1px solid #a3a4af; border-radius: 7px;
+  color: #1d2144; padding: 12px; font: 16px/1.4 Inter, sans-serif; margin: 6px 0 17px;
+  width: 100%; min-height: 48px;
+}
+.fields { display: grid; gap: 16px; grid-template-columns: 1.6fr 1fr }
+button { cursor: pointer; font-size: 15px; font-weight: 650; border-color: #1d2144; background: transparent; margin: 9px 0 0 }
+button:hover { background: #ece7da }
+button:disabled { opacity: .55; cursor: default }
+:focus-visible { outline: 3px solid #d34731; outline-offset: 3px }
+.primary { color: white; background: #1d2144 }
+.primary:hover { background: #343c77 }
+[role="alert"] { color: #9a281c; display: block; margin-top: 8px; font-size: 14px }
+figure { margin: 0; background: #ebe7da; padding: clamp(20px, 3vw, 38px); border-radius: 12px }
+.frame { width: 100%; aspect-ratio: 12 / 7; position: relative; overflow: hidden; box-shadow: 0 10px 19px #1d214428 }
+.scaled { transform-origin: 0 0; width: 576px; height: 336px }
+.frame img { position: absolute; width: 100%; inset: 0; display: block }
+figcaption { margin-top: 22px; font-size: 13px; color: #4c4a55 }
+footer { border-top: 1px solid #c5c5c4; padding: 22px 0 42px; font-size: 15px }
+@media (max-width: 760px) {
+  .studio { display: flex; flex-direction: column-reverse; gap: 22px; align-items: stretch }
+  .intro { padding-bottom: 20px }
+  figure { padding: 14px }
+  figcaption { margin-top: 16px }
+  header { padding: 14px 0 }
+  .intro p:not(.kicker) { font-size: 15px }
+}

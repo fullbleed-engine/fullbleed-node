@@ -435,6 +435,7 @@ jobs:
         timeout-minutes: 5
       - run: python tools/check-browser.py --browser ${{ matrix.browser }} --label ci
       - run: python tools/check-button.py --browser ${{ matrix.browser }}
+      - run: python tools/check-react.py --browser ${{ matrix.browser }}
       - run: python tools/check-html-export.py --browser ${{ matrix.browser }} --label ci
       - run: python tools/check-page-styles-browser.py --browser ${{ matrix.browser }}
       - run: python tools/verify-engine-regressions.py output/browser-${{ matrix.browser }}-ci --browser
@@ -456,6 +457,7 @@ jobs:
             output/browser-${{ matrix.browser }}-ci/
             output/html-export-${{ matrix.browser }}-ci/
             output/button-${{ matrix.browser }}/
+            output/react-ticket-${{ matrix.browser }}/
             output/page-styles/
             output/page-styles-browser-${{ matrix.browser }}/
           retention-days: 14

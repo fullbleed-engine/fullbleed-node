@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.13.0",
-  "description": "HTML and Markdown to PDF for Node.js, browsers and Cloudflare Workers. CSS, JSX, bundled fonts and a local CLI. Try npx fullbleed markdown README.md.",
+  "version": "0.14.0",
+  "description": "Generate PDFs from React, HTML and Markdown in Node.js, browsers and Cloudflare Workers. Print CSS, bundled fonts, JSX, PNG previews and a local CLI.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -74,6 +74,20 @@
       "require": {
         "types": "./dist/markdown.d.cts",
         "default": "./dist/markdown.cjs"
+      }
+    },
+    "./react": {
+      "types": "./src/react.d.ts",
+      "default": "./src/react.js"
+    },
+    "./react/server": {
+      "import": {
+        "types": "./src/react-server.d.ts",
+        "default": "./src/react-server.js"
+      },
+      "require": {
+        "types": "./dist/react-server.d.cts",
+        "default": "./src/react-server.cjs"
       }
     }
   },
@@ -154,7 +168,10 @@
     "webassembly",
     "jsx",
     "components",
-    "cloudflare-workers"
+    "cloudflare-workers",
+    "react",
+    "react-pdf",
+    "react-to-pdf"
   ],
   "publishConfig": {
     "access": "public"
@@ -165,13 +182,29 @@
   },
   "devDependencies": {
     "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
     "markdown-it": "15.1.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "typescript": "7.0.2",
     "wrangler": "4.151.3"
   },
   "bin": {
     "fullbleed": "src/cli.cjs",
     "fullbleed-browser-assets": "src/copy-browser-assets.cjs"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   }
 }

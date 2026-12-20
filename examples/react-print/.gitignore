@@ -1,0 +1,4 @@
+node_modules/
+public/
+server.mjs
+ticket.pdf

@@ -1,0 +1,23 @@
+{
+  "name": "fullbleed-react-ticket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets public/fullbleed && node build.mjs",
+    "start": "npm run build && esbuild --serve=127.0.0.1:5080 --servedir=public",
+    "pdf": "node build.mjs && node server.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.14.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

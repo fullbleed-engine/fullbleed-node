@@ -29,6 +29,9 @@ for (const name of ['src/ui.js', 'src/ui.cjs', 'src/ui.d.ts', 'dist/ui.js', 'dis
   'src/jsx-runtime.js', 'src/jsx-runtime.cjs', 'src/jsx-runtime.d.ts', 'dist/jsx-runtime.js', 'dist/jsx-runtime.d.cts'])
   assert(names.includes(name), 'Missing component authoring export: ' + name);
 assert(names.includes('src/render-queue.cjs'), 'The Node render queue must ship in the tarball.');
+for (const name of ['src/react.js', 'src/react.d.ts', 'src/element.js', 'src/react-server.cjs',
+  'src/react-server.js', 'src/react-server.d.ts', 'dist/react-server.d.cts'])
+  assert(names.includes(name), 'Missing React entry point: ' + name);
 for (const name of ['src/batch-report.cjs', 'src/batch.d.ts', 'dist/batch.d.cts'])
   assert(names.includes(name), 'The batch API must ship in the tarball: ' + name);
 for (const name of ['dist/cloudflare.js', 'src/cloudflare.d.ts'])
@@ -55,7 +58,14 @@ for (const name of ['package.json', 'package-lock.json']) await copyFile(join(fi
 npm(['ci', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund'], install);
 const tree = JSON.parse(npm(['ls', '--all', '--json'], install));
 assert.deepEqual(Object.keys(tree.dependencies), ['fullbleed']);
-assert.deepEqual(Object.keys(tree.dependencies.fullbleed.dependencies), ['@bjorn3/browser_wasi_shim']);
+// npm ls may report optional peers as empty entries. The clean consumer
+// lockfile must still have only the package and its one runtime dependency.
+const consumerLock = JSON.parse(await readFile(join(install, 'package-lock.json'), 'utf8'));
+assert.deepEqual(Object.keys(consumerLock.packages).sort(),
+  ['', 'node_modules/@bjorn3/browser_wasi_shim', 'node_modules/fullbleed']);
+const { react, 'react-dom': reactDom, ...requiredDependencies } = tree.dependencies.fullbleed.dependencies;
+for (const peer of [react, reactDom]) if (peer !== undefined) assert.deepEqual(peer, {});
+assert.deepEqual(Object.keys(requiredDependencies), ['@bjorn3/browser_wasi_shim']);
 assert(!tree.dependencies.fullbleed.dependencies['@bjorn3/browser_wasi_shim'].dependencies);
 for (const name of names) assert.deepEqual(await readFile(join(install, 'node_modules/fullbleed', name)), await readFile(join(root, name)), name + ': installed bytes differ from verified source/build');
 const cliSmoke = await checkInstalledCli(install, cache, packed);

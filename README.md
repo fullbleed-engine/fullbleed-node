@@ -10,6 +10,12 @@ Python, Rust compiler, or system fonts.
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
 
+**Printing a React component?** [Edit a ticket](https://fullbleed-engine.github.io/fullbleed-node/react/)
+or [download the project](https://fullbleed-engine.github.io/fullbleed-node/react/fullbleed-react.zip).
+Use `PdfDownloadButton` with a ref in the browser, or call
+`renderReactPdf(<Ticket {...data} />, { css })` in Node.js.
+[React setup, class names and print CSS](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/react.md)
+
 **Adding a PDF download to a plain HTML page?** [Try the editable receipt](https://fullbleed-engine.github.io/fullbleed-node/button/)
 or [get the example ZIP](https://fullbleed-engine.github.io/fullbleed-node/button/fullbleed-button.zip).
 Use the offline script from the ZIP, or load the smaller `dist/button.js`
