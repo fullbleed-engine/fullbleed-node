@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Tailwind CSS to PDF · Free HTML playground · Fullbleed</title>
+  <meta name="description" content="Paste static HTML with Tailwind CSS classes and download a PDF. Edit an event pass or packing slip, preview each page and repeat the print in Node.js. Your markup stays in the browser.">
+  <link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/tailwind/">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Resources">
+      <a class="brand" href="https://docs.fullbleed.dev/"><img src="../icon.svg" alt="" width="32" height="32">Fullbleed</a>
+      <a href="https://docs.fullbleed.dev/guides/tailwind-pdf/" target="_blank" rel="noopener">Guide ↗</a>
+      <a href="../react/tailwind/" target="_blank" rel="noopener">React example ↗</a>
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/tailwind" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Tailwind CSS to PDF</h1>
+        <p>Edit a sample or paste your HTML. Everything prints in your browser.</p>
+      </div>
+      <button id="pdf" class="primary" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Download PDF
+      </button>
+    </div>
+    <div class="workspace">
+      <section class="editor" aria-label="HTML editor">
+        <div class="bar">
+          <label for="source">HTML</label>
+          <select id="sample" aria-label="Document">
+            <option value="pass">Event pass</option>
+            <option value="slip">Packing slip</option>
+            <option value="own">Your HTML</option>
+          </select>
+          <button id="open" class="plain">Open file</button>
+          <input type="file" id="file" accept=".htm,.html,.txt" hidden>
+        </div>
+        <textarea id="source" wrap="soft" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
+          aria-describedby="limits" placeholder="Paste a static HTML document or fragment here"></textarea>
+        <div class="bar bottom">
+          <span id="size"></span>
+          <button id="undo" class="plain" hidden>Undo import</button>
+          <button id="save" class="plain" disabled>Save source ↓</button>
+        </div>
+        <p id="fileError" role="alert" hidden></p>
+      </section>
+      <section class="preview" aria-label="Print preview">
+        <div class="bar">
+          <strong>Print preview</strong>
+          <span role="status" id="status">Loading…</span>
+        </div>
+        <div class="canvas">
+          <p id="message">Preparing the first page…</p>
+          <img id="page" alt="" hidden>
+        </div>
+        <div class="bar bottom">
+          <span id="dimensions"></span>
+          <button id="prev" aria-label="Previous page" disabled>←</button>
+          <span id="number" aria-live="polite">Page —</span>
+          <button id="next" aria-label="Next page" disabled>→</button>
+        </div>
+      </section>
+    </div>
+    <p id="limits">Use trusted static HTML up to 128 KiB and 10 pages. Save your work before leaving. <a href="#support">What prints?</a></p>
+    <noscript>This editor needs JavaScript and WebAssembly.</noscript>
+    <section class="local" aria-labelledby="repeat">
+      <div>
+        <h2 id="repeat">Print it again with Node.js</h2>
+        <p>Choose <b>Save source</b>. Run this beside <code>document.txt</code> with Node.js 22 or later. Pick a new output name if <code>document.pdf</code> exists.</p>
+      </div>
+      <div class="command">
+        <code id="cmd">npx fullbleed@0.15.0 render document.txt --tailwind -o document.pdf</code>
+        <button id="copy">Copy</button>
+      </div>
+    </section>
+    <section id="support" aria-label="Printing details">
+      <div>
+        <h2>What prints?</h2>
+        <p>Use plain utilities and <code>print:</code> variants from Tailwind CSS 4.3.5. Add a <code>&lt;style&gt;</code> block for page size and margins. Fullbleed skips responsive and hover variants. External themes, plugins and scripts don’t run.</p>
+      </div>
+      <div>
+        <h2>Where does my HTML go?</h2>
+        <p>Your browser loads the engine and fonts from this site. It processes the markup locally, without fetching linked assets. The preview is a Fullbleed page image. Check the downloaded PDF for final layout and font coverage.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="../">Markdown to PDF</a>
+    <a href="../csv/">CSV to PDF</a>
+    <a href="runtime/LICENSE.txt">License</a>
+    <a href="runtime/TAILWIND_NOTICES.txt">Compiler notices</a>
+    <a href="runtime/THIRD_PARTY_NOTICES.txt">Engine notices</a>
+  </footer>
+</body>
+</html>

@@ -34,17 +34,17 @@ def wasi_distribution(name, version):
     return tarfile.open(fileobj=io.BytesIO(data), mode="r:gz")
 
 
-def package_files(location):
+def package_files(location, packages=PACKAGES):
     """Use the pinned browser bundles and the Node engine's explicit WASI dependency."""
     wasi = "@bjorn3/browser_wasi_shim"
     fullbleed = location / "node_modules/fullbleed/package.json"
-    for name in [*PACKAGES, wasi]:
+    for name in [*packages, wasi]:
         if name == wasi:
             dependencies = json.loads(fullbleed.read_bytes())["dependencies"]
             assert set(dependencies) == {wasi}
             archive = wasi_distribution(wasi, dependencies[wasi])
         else:
-            archive = fetch(name)
+            archive = fetch(name, pin=packages[name])
         with archive as tar:
             package = location / "node_modules" / name
             for item in tar.getmembers():

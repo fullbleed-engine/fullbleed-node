@@ -1,5 +1,6 @@
 # Tailwind CSS to PDF
 
+[Try your own HTML](https://fullbleed-engine.github.io/fullbleed-node/tailwind/) ·
 [Make a certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/) ·
 [Get the working React project](https://fullbleed-engine.github.io/fullbleed-node/react/fullbleed-react.zip) ·
 [Read the JSX](../examples/react-print/Certificate.jsx)
@@ -7,6 +8,15 @@
 With Fullbleed 0.15.0 or newer, use the same class names for a component and
 its PDF. Fullbleed compiles the classes in the rendered markup using bundled
 Tailwind CSS 4.3.5. There is no separate Tailwind install or project scan.
+
+## Preview your markup
+
+Open the [Tailwind playground](https://fullbleed-engine.github.io/fullbleed-node/tailwind/).
+Change `bg-[#ffd44d]` in the event pass, or choose **Your HTML** and paste
+your own template. **Download PDF** saves the latest successful print.
+**Save source** saves the HTML as plain text, including inline `@page` rules.
+To repeat the print, run the command shown below the editor in the same
+folder as the saved text file. [What the editor checks](../examples/tailwind)
 
 ## Print an HTML file
 
