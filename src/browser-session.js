@@ -14,7 +14,7 @@ export function checkBrowser() {
 
 // The hosted and self-contained clients use the same per-call worker protocol.
 // The caller chooses the worker URL and owns any Blob URL for the call.
-export function workerRenderer(workerUrl, type = 'module') {
+export function workerRenderer(workerUrl, type = 'module', packageRoot) {
   async function render(options, batch) {
     const start = Date.now();
     const job = input.normalize(options, { browser: true, batch });
@@ -57,7 +57,7 @@ export function workerRenderer(workerUrl, type = 'module') {
             }
             ready = true;
             try {
-              worker.postMessage({ type: 'render', job: {
+              worker.postMessage({ type: 'render', packageRoot, job: {
                 html: job.html, css: input.stylesheet(job),
                 fonts: job.customFonts, assets: job.assetFiles, previewDpi: job.previewDpi,
                 maxPages: job.maxPages, allowMissingGlyphs: job.allowMissingGlyphs,

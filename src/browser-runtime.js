@@ -8,8 +8,8 @@ const fontNames = __FULLBLEED_FONT_NAMES__;
 const hex = bytes => Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, '0')).join('');
 
 export function serve(read) {
-  async function load(name) {
-    const bytes = await read(name);
+  async function load(name, packageRoot) {
+    const bytes = await read(name, packageRoot);
     if (bytes.length !== files[name].bytes || hex(await crypto.subtle.digest('SHA-256', bytes)) !== files[name].sha256) {
       throw new Error(`Bundled asset failed verification: ${name}.`);
     }
@@ -20,7 +20,9 @@ export function serve(read) {
     let result;
     try {
       if (data?.type !== 'render') throw new Error('Invalid render request.');
-      const [wasm, ...fontBytes] = await Promise.all([load('engine.wasm'), ...fontNames.map(name => load('fonts/' + name))]);
+      const [wasm, ...fontBytes] = await Promise.all([
+        load('engine.wasm', data.packageRoot), ...fontNames.map(name => load('fonts/' + name, data.packageRoot)),
+      ]);
       const module = await WebAssembly.compile(wasm);
       if (!WebAssembly.Module.imports(module).every(item => item.module === 'wasi_snapshot_preview1' && !item.name.startsWith('sock_'))) {
         throw new Error('Unexpected WebAssembly host imports.');

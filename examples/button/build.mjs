@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const staging = resolve(process.argv[2]);
 const assets = JSON.parse(await readFile(join(staging, 'assets.json'), 'utf8'));
 const define = {
+  __BUTTON_HOSTED__: 'false',
   __FULLBLEED_PACKAGE_VERSION__: JSON.stringify(assets.packageVersion),
   __FULLBLEED_ENGINE_VERSION__: JSON.stringify(assets.engineVersion),
   __FULLBLEED_RUNTIME_FILES__: JSON.stringify(assets.files),

@@ -887,6 +887,12 @@ def verify_tarball(data, info, report):
             types = (Path(__file__).resolve().parents[1] / 'src/markdown.d.ts').read_bytes()
             require(archive.extractfile('package/src/markdown.d.ts').read() == types ==
                     archive.extractfile('package/dist/markdown.d.cts').read(), 'Markdown types differ')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 13, 0):
+            path = 'dist/button.js'
+            require(path in names and path in build['files'], 'Missing browser button')
+            script = archive.extractfile('package/' + path).read()
+            require(build['files'][path] == {'bytes': len(script), 'sha256': hashlib.sha256(script).hexdigest()},
+                    'Packaged browser button differs from the build')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')

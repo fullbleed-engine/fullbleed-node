@@ -8,6 +8,10 @@ Extract the ZIP and open `minimal.html`. Click **Download PDF** and search for
 “Field journal” in the result. Open `index.html` to see what happens when you
 change the quantity or print styles. Both examples work with local files.
 
+For an online page, the npm package also includes a [smaller script](../../docs/browser.md#hosting-the-button)
+that loads the engine and fonts on demand. It uses the same button attributes
+and JavaScript API. The steps below use the offline ZIP.
+
 ## Print an article, div or template
 
 Copy `fullbleed.js` next to your page. The single script includes the Wasm

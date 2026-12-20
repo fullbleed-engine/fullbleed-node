@@ -9,6 +9,8 @@ const root = new URL('../', import.meta.url);
 const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
 const manifest = JSON.parse(await readFile(new URL('dist/build.json', root), 'utf8'));
 assert.equal(manifest.packageVersion, pkg.version);
+const starter = JSON.parse(await readFile(new URL('examples/cloudflare/package.json', root), 'utf8'));
+assert.equal(starter.dependencies.fullbleed, pkg.version, 'Update the Workers starter before packing.');
 assert.equal(manifest.engineVersion, pkg.fullbleed.engineVersion);
 assert.deepEqual(manifest.engineFeatures, ['svg_raster']);
 await verifyEngineProvenance(fileURLToPath(root), manifest, pkg);
@@ -36,6 +38,7 @@ for (const file of ['markdown.js', 'markdown.cjs', 'markdown.d.cts', 'MARKDOWN_N
 assert(manifest.files['dist/ui.js'], 'Browser component module must be recorded in the build');
 assert(manifest.files['dist/jsx-runtime.js'], 'Browser JSX runtime must be recorded in the build');
 assert(manifest.files['dist/cloudflare.js'], 'Workers adapter must be recorded in the build');
+assert(manifest.files['dist/button.js'], 'Build the hosted PDF button before packing.');
 const browser = JSON.parse(await readFile(new URL('dist/browser/asset-manifest.json', root), 'utf8'));
 assert.equal(browser.packageVersion, pkg.version);
 assert.equal(browser.engineVersion, pkg.fullbleed.engineVersion);

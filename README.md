@@ -12,8 +12,9 @@ Python, Rust compiler, or system fonts.
 
 **Adding a PDF download to a plain HTML page?** [Try the editable receipt](https://fullbleed-engine.github.io/fullbleed-node/button/)
 or [get the example ZIP](https://fullbleed-engine.github.io/fullbleed-node/button/fullbleed-button.zip).
-One self-hosted script bundles the engine and fonts. Point a button at your
-article or template and [give it a print stylesheet](examples/button).
+Use the offline script from the ZIP, or load the smaller `dist/button.js`
+from a [hosted copy of the npm package](#use-it-in-a-browser).
+Point a button at an article or template and [give it a print stylesheet](examples/button).
 
 ## Convert Markdown to PDF
 
@@ -215,6 +216,24 @@ The route bounds rendering and returns private PDF attachments from fictional
 data; connect your own authenticated record lookup when adapting it.
 
 ## Use it in a browser
+
+For a plain page, serve the package's `dist/` and `assets/` directories
+under `/fullbleed/` over HTTPS or localhost. Include one classic script.
+
+```html
+<article id="order"><h1>Order 1042</h1><p>Field journal · $18.00</p></article>
+<button type="button" data-fullbleed="order" data-fullbleed-file="order.pdf">
+  Download PDF
+</button>
+<script defer src="/fullbleed/dist/button.js"></script>
+```
+
+Clicking the button loads the engine and four fonts from the package host,
+checks their hashes and renders the selected markup in a worker. Fullbleed
+sends no document data to that host. Use `data-fullbleed-style` to select a
+print stylesheet by ID. [Hosting and privacy](docs/browser.md#hosting-the-button)
+
+### With a bundler
 
 For React, use the [React and TypeScript starter](examples/react) with a
 component-authored invoice, automatic previews, editable data, cancellation and
