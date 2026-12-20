@@ -1,0 +1,28 @@
+@page { size: 6in 3.5in; margin: 0 }
+body { margin: 0 }
+.ticket, .ticket * { box-sizing: border-box; margin: 0; padding: 0 }
+.ticket {
+  position: relative; overflow: hidden; width: 576px; height: 336px;
+  background: #1d2144; color: #fff6da; font: 16px/1.2 Inter, sans-serif;
+}
+.ticket div, .ticket h2 { position: absolute }
+.ticket .label { font-weight: bold; font-size: 11px; letter-spacing: 1.5px }
+.ticket .imprint { left: 28px; top: 24px; color: #ffd171 }
+.ticket h2 {
+  left: 26px; top: 55px; font: 64px/0.91 "DM Serif Display", serif;
+  letter-spacing: -1.8px; color: #fff6da;
+}
+.ticket .description { left: 28px; top: 193px; font-size: 16px; font-weight: bold }
+.ticket .slot { left: 28px; top: 218px; font-size: 14px }
+.ticket .holder { left: 28px; top: 263px; color: #ffd171 }
+.ticket .guest { left: 28px; top: 282px; font-weight: bold; font-size: 18px }
+.ticket .printmark { left: 252px; top: 0; width: 200px; height: 336px; overflow: hidden }
+.ticket .ring { border-radius: 50%; border: 7px solid #ff7254 }
+.ticket .stub {
+  top: 0; left: 452px; width: 124px; height: 336px;
+  border-left: 3px dashed #1d2144; background: #ffd171; color: #1d2144;
+}
+.ticket .stub .label { top: 24px; left: 0; text-align: center; width: 120px }
+.ticket .stub .sun { top: 126px; left: 25px; width: 70px; height: 70px; background: #ed5543; border-radius: 50% }
+.ticket .stub .seatLabel { top: 243px }
+.ticket .stub .seat { top: 260px; left: 0; width: 120px; text-align: center; font: 50px/1 "Bebas Neue", sans-serif }

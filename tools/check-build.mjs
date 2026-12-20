@@ -29,6 +29,7 @@ assert.equal((await readFile(new URL('src/index.d.ts', root), 'utf8')).replaceAl
   await readFile(new URL('dist/index.d.cts', root), 'utf8'));
 assert.deepEqual(await readFile(new URL('src/batch.d.ts', root)), await readFile(new URL('dist/batch.d.cts', root)));
 assert.deepEqual(await readFile(new URL('src/ui.d.ts', root)), await readFile(new URL('dist/ui.d.cts', root)));
+assert.deepEqual(await readFile(new URL('src/react-server.d.ts', root)), await readFile(new URL('dist/react-server.d.cts', root)));
 assert.equal((await readFile(new URL('src/jsx-runtime.d.ts', root), 'utf8')).replaceAll('./ui.js', './ui.cjs'),
   await readFile(new URL('dist/jsx-runtime.d.cts', root), 'utf8'));
 assert.deepEqual(await readFile(new URL('src/markdown.d.ts', root)), await readFile(new URL('dist/markdown.d.cts', root)));
