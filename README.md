@@ -16,6 +16,19 @@ Use `PdfDownloadButton` with a ref in the browser, or call
 `renderReactPdf(<Ticket {...data} />, { css })` in Node.js.
 [React setup, class names and print CSS](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/react.md)
 
+**Using Tailwind CSS?** [Make a certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
+and download its HTML. In a folder without a `certificate.pdf`, run
+
+```sh
+npx fullbleed render certificate.html --tailwind
+```
+
+For React, use `renderReactPdf(<Certificate />, { tailwind: true })` on Node
+or `<PdfDownloadButton targetRef={ref} tailwind />` in the browser.
+The bundled Tailwind v4 compiler sees the classes the component actually rendered,
+including `print:hidden`. Supply `css` for page rules and custom styles.
+[Examples and limits](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tailwind.md)
+
 **Adding a PDF download to a plain HTML page?** [Try the editable receipt](https://fullbleed-engine.github.io/fullbleed-node/button/)
 or [get the example ZIP](https://fullbleed-engine.github.io/fullbleed-node/button/fullbleed-button.zip).
 Use the offline script from the ZIP, or load the smaller `dist/button.js`

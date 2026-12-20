@@ -11,6 +11,8 @@ export interface PdfOptions extends PrintOptions {
   fileName?: string;
   /** Print CSS. Stylesheets on the surrounding site are not copied. */
   css?: string;
+  /** Compile the bundled Tailwind theme on the selected markup before printing. */
+  tailwind?: boolean;
 }
 export interface PdfController {
   loading: boolean;
@@ -23,7 +25,7 @@ export interface PdfController {
 }
 export function usePdf(targetRef: Target, options?: PdfOptions): PdfController;
 export interface PdfDownloadButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'dangerouslySetInnerHTML'>,
-  Pick<PdfOptions, 'css' | 'assetBaseUrl' | 'fileName'> {
+  Pick<PdfOptions, 'css' | 'assetBaseUrl' | 'fileName' | 'tailwind'> {
   targetRef: Target;
   options?: PrintOptions;
   pending?: ReactNode;

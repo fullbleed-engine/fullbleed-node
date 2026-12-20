@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.14.0",
-  "description": "Generate PDFs from React, HTML and Markdown in Node.js, browsers and Cloudflare Workers. Print CSS, bundled fonts, JSX, PNG previews and a local CLI.",
+  "version": "0.15.0",
+  "description": "Generate PDFs from React, Tailwind CSS, HTML and Markdown in Node.js and browsers. Bundled fonts, print CSS, JSX, PNG previews, Cloudflare Workers and a local CLI.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -89,6 +89,16 @@
         "types": "./dist/react-server.d.cts",
         "default": "./src/react-server.cjs"
       }
+    },
+    "./tailwind": {
+      "import": {
+        "types": "./src/tailwind.d.ts",
+        "default": "./dist/tailwind.js"
+      },
+      "require": {
+        "types": "./dist/tailwind.d.cts",
+        "default": "./dist/tailwind.cjs"
+      }
     }
   },
   "engines": {
@@ -171,7 +181,9 @@
     "cloudflare-workers",
     "react",
     "react-pdf",
-    "react-to-pdf"
+    "react-to-pdf",
+    "tailwindcss",
+    "tailwind-pdf"
   ],
   "publishConfig": {
     "access": "public"
@@ -186,8 +198,10 @@
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
     "markdown-it": "15.1.0",
+    "parse5": "8.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "wrangler": "4.151.3"
   },

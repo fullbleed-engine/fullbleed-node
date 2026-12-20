@@ -10,7 +10,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / 'examples/react-print'
 PROJECT = ('app.jsx', 'server.jsx', 'Ticket.jsx', 'index.html', 'ticket.css',
-           'screen.css', 'package.json', 'build.mjs', 'README.md', '.gitignore')
+           'screen.css', 'package.json', 'build.mjs', 'README.md', '.gitignore',
+           'Certificate.jsx', 'make-certificate.jsx', 'tailwind.jsx', 'tailwind.html', 'tailwind.css')
 
 
 def load(file):
@@ -55,6 +56,8 @@ def prepare(publish=False):
     with tempfile.TemporaryDirectory(dir=target) as tmp:
         subprocess.run(['node', target / 'server.mjs'], cwd=tmp, timeout=90, check=True)
         shutil.copyfile(Path(tmp) / 'ticket.pdf', target / 'public/ticket.pdf')
+        subprocess.run(['node', target / 'make-certificate.mjs'], cwd=tmp, timeout=90, check=True)
+        shutil.copyfile(Path(tmp) / 'certificate.pdf', target / 'public/tailwind/certificate.pdf')
     if publish:
         site = ROOT / 'examples/markdown/output/site/react'
         shutil.copytree(target / 'public', site)

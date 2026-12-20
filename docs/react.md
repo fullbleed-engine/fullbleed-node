@@ -9,6 +9,13 @@ In Node.js, pass the React element directly. Both entry points are optional.
 [Inspect the shared JSX](../examples/react-print/Ticket.jsx) ·
 [Print CSS](../examples/react-print/ticket.css)
 
+## Style a PDF with Tailwind CSS
+
+With Fullbleed 0.15.0 or newer, set `tailwind: true` in `renderReactPdf`
+or pass the `tailwind` prop to `PdfDownloadButton`. The compiler reads
+the classes rendered by React. [Try it on a certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
+and [check which styles print](tailwind.md#what-prints).
+
 ## Download from an existing React app
 
 In a project with React and React DOM 18.2 or 19, install Fullbleed 0.14.0 or

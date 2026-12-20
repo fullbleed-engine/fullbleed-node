@@ -19,7 +19,18 @@ function prepareReact(element, options = {}) {
 }
 
 async function renderReactPdf(element, options) {
-  return renderPdf(prepareReact(element, options));
+  const input = prepareReact(element, options);
+  const { tailwind = false, ...job } = input;
+  if (typeof tailwind !== 'boolean') throw new FullbleedError('INVALID_INPUT', 'tailwind must be a boolean.');
+  if (!tailwind) return renderPdf(job);
+  const { prepareTailwind } = require('../dist/tailwind.cjs');
+  let prepared;
+  try {
+    prepared = await prepareTailwind(job);
+  } catch (cause) {
+    throw new FullbleedError('INVALID_INPUT', 'Could not prepare Tailwind CSS. ' + cause.message, { cause });
+  }
+  return renderPdf(prepared);
 }
 
 exports.prepareReact = prepareReact;

@@ -8,6 +8,7 @@ from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
+import subprocess
 from pathlib import Path
 import threading
 
@@ -41,6 +42,63 @@ def inspect(pdf, guest, seat):
         assert value in text, (value, text)
     assert 'do not print' not in text and 'Download PDF' not in text
     return sha256(pdf).hexdigest()
+
+
+def check_certificate(page, address, public, out):
+    def check_pdf(data, person, course):
+        [sheet] = PdfReader(BytesIO(data)).pages
+        assert tuple(sheet.mediabox) == (0, 0, 720, 486)
+        text = ' '.join(sheet.extract_text().split())
+        assert person in text and course in text and 'Screen proof' not in text, text
+        return sha256(data).hexdigest()
+
+    def save(label, filename):
+        with page.expect_download() as waiting:
+            page.get_by_role('button', name=label, exact=True).click()
+        waiting.value.save_as(out / filename)
+        return (out / filename).read_bytes()
+
+    page.set_viewport_size({'width': 1360, 'height': 920})
+    page.goto(address + 'tailwind/')
+    download = page.get_by_role('button', name='Download PDF')
+    image = page.get_by_role('img', name='Certificate for')
+    expect(download).to_be_enabled(timeout=30000)
+    expect(image).to_be_visible()
+    page.evaluate('document.fonts.ready')
+    page.screenshot(path=out / 'tailwind.png', full_page=True)
+    sample = save('Download PDF', 'certificate.pdf')
+    assert sample == (public / 'tailwind/certificate.pdf').read_bytes()
+    original = check_pdf(sample, 'Marin Ellis', 'Type & Identity')
+    page.set_viewport_size({'width': 390, 'height': 850})
+    field = page.get_by_label('Recipient')
+    field.fill('')
+    expect(download).to_be_disabled()
+    expect(image).to_have_count(0)
+    field.fill('Robin & Lee')
+    page.get_by_label('Course').select_option('Printmaking')
+    page.get_by_label('Cobalt').check()
+    expect(download).to_be_enabled(timeout=30000)
+    expect(image).to_have_attribute('alt', 'Certificate for Robin & Lee, Printmaking')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.screenshot(path=out / 'tailwind-mobile.png', full_page=True)
+    png = page.evaluate("""async () => [...new Uint8Array(await (await fetch(
+        document.querySelector('figure img').src)).arrayBuffer())]""")
+    with Image.open(BytesIO(bytes(png))) as proof:
+        assert proof.size == (1440, 972)
+        assert proof.convert('RGB').getpixel((1350, 250)) == (35, 61, 152)
+    revised = save('Download PDF', 'certificate-edited.pdf')
+    edited = check_pdf(revised, 'Robin & Lee', 'Printmaking')
+    assert edited != original
+    template = save('HTML template', 'certificate.html')
+    assert b'Robin &amp; Lee' in template and b'print:hidden' in template
+    assert b'<script' not in template and b'<input' not in template
+    command = next(folder / 'node_modules/fullbleed/src/cli.cjs' for folder in (public.parent, public.parent.parent)
+                   if (folder / 'node_modules/fullbleed/src/cli.cjs').is_file())
+    cli = subprocess.run(['node', command, 'render', '-', '--tailwind', '-o', '-'],
+                         input=template, stdout=subprocess.PIPE, timeout=90, check=True)
+    assert cli.stdout == revised
+    return dict(samplePdf=original, editedPdf=edited, html=sha256(template).hexdigest(),
+                cliPdf=sha256(cli.stdout).hexdigest(), preview=sha256(bytes(png)).hexdigest())
 
 
 def check(browser, public, version, out):
@@ -102,7 +160,7 @@ def check(browser, public, version, out):
         expect(preview).to_be_enabled()
         preview.click()
         image = page.get_by_role('img', name='PDF preview of this ticket')
-        expect(image).to_be_visible()
+        expect(image).to_be_visible(timeout=30000)
         png = bytes(image.evaluate("async img => Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer()))"))
         proof = Image.open(BytesIO(png)).convert('RGB')
         assert proof.size == (864, 504)
@@ -117,11 +175,14 @@ def check(browser, public, version, out):
         expect(image).to_have_count(0)
         expect(button).to_be_disabled()
         assert downloads == ['folio-B07.pdf', 'folio-C11.pdf'], downloads
+        certificate = check_certificate(page, address, public, out)
+        assert downloads[-3:] == ['certificate.pdf', 'certificate.pdf', 'certificate.html'], downloads
+        (out / 'tailwind.json').write_text(json.dumps(certificate, indent=2) + '\n', 'utf8')
         assert not errors, errors
         assert all(url.startswith((address, 'blob:', 'data:')) for url in requests)
         engine.close()
     report = dict(ok=True, browser=browser, version=version, samplePdf=first,
-                  revisedPdf=second, preview=sha256(png).hexdigest(), downloads=downloads,
+                  revisedPdf=second, preview=sha256(png).hexdigest(), downloads=downloads[:2],
                   staleRejected=True, cancelled=True)
     (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n', 'utf8')
     print(json.dumps(report))
