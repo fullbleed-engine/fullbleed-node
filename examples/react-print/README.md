@@ -12,7 +12,7 @@ layouts use `Ticket.jsx` and `ticket.css`. The workshop and names are fictional.
 [Edit the certificate](https://fullbleed-engine.github.io/fullbleed-node/react/tailwind/)
 or visit `/tailwind/` after starting the project below. Change the name and
 palette, then download the PDF or the HTML template. To rebuild from the HTML
-in a new directory, run `npx fullbleed@0.15.0 render certificate.html --tailwind`.
+in a new directory, run `npx fullbleed@0.16.0 render certificate.html --tailwind`.
 
 `Certificate.jsx` uses utility classes, an SVG seal and a print variant.
 `tailwind.jsx` requests a preview with `usePdf`. `make-certificate.jsx`

@@ -12,7 +12,8 @@ Python, Rust compiler, or system fonts.
 
 **Exporting a table?** Choose the fields you want to share. Headings repeat
 on each page, and wide tables carry the first column onto the next group of
-columns. [Style a report and export filtered rows](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tables.md).
+columns. [Try a React table](https://fullbleed-engine.github.io/fullbleed-node/table/) or
+[style a report and export filtered rows](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tables.md).
 
 ```js
 import { renderTablePdf } from 'fullbleed';

@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: MIT */
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #153029;
+  background: #fafaf6;
+  --line: #d8dfd9;
+  --green: #09634c;
+}
+* { box-sizing: border-box; }
+body, p, h1 { margin: 0; }
+a { color: var(--green); text-underline-offset: .2em; }
+button, input, a { font: inherit; accent-color: var(--green); }
+button, input { color: inherit; }
+button, input[type="search"] { border: 1px solid var(--line); background: white; border-radius: 6px; }
+button, label, input:not([type="search"]) { cursor: pointer; }
+button { padding: .4rem .8rem; }
+button:disabled { cursor: default; opacity: .55; }
+button:enabled:hover { background: #e4f3e4; }
+:focus-visible { outline: 3px solid #4279ee; outline-offset: 2px; }
+input { margin: 0; }
+input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; vertical-align: middle; }
+.wrap { width: min(1120px, 92%); margin: auto; }
+header { border-bottom: 1px solid var(--line); }
+.bar, .brand, .project, .paging, .tools, label, .proofbar, footer {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.bar, .proofbar, .tools { justify-content: space-between; }
+.bar { min-height: 68px; }
+.bar a, .save { text-decoration: none; }
+.brand { color: #153029; font-weight: 750; font-size: 1.2rem; letter-spacing: -.04em; }
+.project { font-size: .88rem; font-weight: 600; }
+.project:hover { text-decoration: underline; }
+.project span { font-size: 1.15rem; }
+.eyebrow, legend {
+  font-size: .75rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--green);
+}
+.eyebrow { margin-top: clamp(1.5rem, 4vw, 3rem); }
+h1 { font: 500 clamp(2.2rem, 5vw, 4rem)/1.1 Georgia, serif; letter-spacing: -.045em; margin: .45rem 0 .8rem; }
+.lede, .hint { color: #50645e; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: start;
+  margin-top: 2rem;
+}
+section { min-width: 0; }
+.tools, .paging, table, label, .hint, .proofbar { font-size: .9rem; }
+.tools { margin-bottom: 1.2rem; }
+input[type="search"] { width: min(52%, 20rem); min-width: 0; padding: .68rem .84rem; }
+input[type="search"]::placeholder { color: #54695d; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .83rem .55rem; border-bottom: 1px solid var(--line); }
+th { background: #e8ede6; padding-block: .2rem; font-weight: 650; }
+th button { border: none; background: transparent; padding: .5rem 0; white-space: nowrap; }
+th span { color: var(--green); }
+td:first-child { width: 7%; }
+td[data-id="sku"] { font-family: ui-monospace, monospace; color: #445f54; }
+[data-id="units"], [data-id="total"] { text-align: right; }
+.chosen { background: #e6f4dd; }
+.paging { margin-top: 1rem; }
+.paging span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.paging button:first-child { background: transparent; border: 0; padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
+fieldset { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; border: 0; margin: 1.7rem 0 .6rem; padding: 0; }
+legend { padding: 0; margin-bottom: .7rem; }
+.hint { font-size: .82rem; }
+.proof { border-radius: 12px; background: #e4ebe4; overflow: hidden; }
+.proofbar { background: #153029; color: white; padding: .95rem 1.15rem; }
+.save { border-radius: 6px; font-weight: 650; white-space: nowrap; padding: .65rem .92rem; background: #daff95; color: #153029; border: 0; }
+.save:hover { background: #e8ffbe; }
+.proof p { padding: 1rem; }
+.paper { padding: 7% 10%; display: grid; gap: 1rem; }
+.paper:empty::before { content: ""; background: #f3f5f0; aspect-ratio: 210/297; }
+.paper img { display: block; width: 100%; height: auto; box-shadow: 0 3px 12px #15302920; }
+footer { flex-wrap: wrap; border-top: 1px solid var(--line); margin: 2.5rem 0; padding-top: 1.2rem; font-size: .9rem; gap: 1.5rem; }
+@media (max-width: 840px) {
+  .wrap { max-width: 600px; }
+  .layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .brand { font-size: 1.03rem; }
+  .brand svg { width: 24px; }
+  .bar { min-height: 56px; }
+  .project, table, .proofbar, footer { font-size: .8rem; }
+  th, td { padding-inline: .24rem; }
+  td[data-id="product"] { overflow-wrap: anywhere; }
+  .layout { margin-top: 1.45rem; }
+  fieldset { gap: .75rem; }
+  fieldset label { font-size: .8rem; gap: .35rem; }
+  .proofbar { padding: .8rem; }
+  .save { padding: .58rem; }
+  .paper { padding: 6%; }
+}

@@ -92,7 +92,7 @@ function App() {
           <p>Save the <button disabled={!ready} onClick={() => saveTemplate(target.current)}>HTML template</button> with your edits.
             Run this beside it with Node.js 22 or newer. Pick a folder without a certificate.pdf.</p>
         </div>
-        <pre><code>npx fullbleed@0.15.0 render certificate.html --tailwind</code></pre>
+        <pre><code>npx fullbleed@0.16.0 render certificate.html --tailwind</code></pre>
       </section>
       <div hidden><Certificate {...fields} printRef={target} /></div>
     </main>

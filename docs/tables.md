@@ -5,6 +5,10 @@ fields in print order. Extra properties stay out of the prepared document.
 The first column repeats across wide sections so a reader can match each
 value with its row.
 
+[Filter a React table and download the PDF](https://fullbleed-engine.github.io/fullbleed-node/table/) ·
+[Get the runnable project](https://fullbleed-engine.github.io/fullbleed-node/table/table-project.zip) ·
+[See a four-page ledger](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.16.0/dispatch.pdf)
+
 ## In Node.js
 
 Install `fullbleed` with npm. Save this as `orders.mjs` and run `node orders.mjs`
