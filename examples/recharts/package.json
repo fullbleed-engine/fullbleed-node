@@ -1,0 +1,24 @@
+{
+  "name": "fullbleed-recharts-example",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets site/fullbleed && node build.mjs",
+    "start": "npm run build && esbuild --servedir=site --serve=127.0.0.1:8090",
+    "sample": "node sample.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.16.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

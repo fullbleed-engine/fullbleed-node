@@ -1,0 +1,5 @@
+node_modules/
+site/
+__pycache__/
+cycling.pdf
+cycling.html
