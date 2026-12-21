@@ -1,0 +1,22 @@
+{
+  "name": "fullbleed-table-example",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets site/fullbleed && node build.mjs",
+    "sample": "node sample.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-table": "9.3.3",
+    "fullbleed": "0.16.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

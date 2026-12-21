@@ -6,6 +6,7 @@ on:
       - 'examples/markdown/**'
       - 'examples/photos/**'
       - 'examples/csv/**'
+      - 'examples/table/**'
       - 'examples/button/**'
       - 'examples/react-print/**'
       - 'examples/tailwind/**'
@@ -47,6 +48,7 @@ jobs:
       - name: Install the pinned editor build tools
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/markdown/diagrams --ignore-scripts --no-audit --no-fund
       - name: Check public Markdown links, file handling and Mermaid diagrams
         run: node --test examples/markdown/github.test.mjs examples/markdown/diagrams/diagrams.test.mjs
@@ -76,6 +78,10 @@ jobs:
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+      - name: Export TanStack Table rows and compare the three browser downloads with Node
+        run: |
+          npm run build --prefix examples/table -- --hosted
+          python examples/table/verify.py
       - name: Print Tailwind HTML in three browsers and compare the CLI downloads
         run: |
           python examples/tailwind/build.py

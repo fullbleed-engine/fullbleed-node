@@ -1,0 +1,4 @@
+node_modules/
+site/
+dispatch-sheet.pdf
+__pycache__/
