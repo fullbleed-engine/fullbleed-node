@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Add HTML to a PDF with pdf-lib | Fullbleed</title>
+  <meta name="description" content="Place styled HTML inside a PDF or append a new section. Preview the saved pages locally in your browser and download the JavaScript example for pdf-lib and Fullbleed.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232249e6' d='M2 2h18v6H8v14H2zM12 10h18v20H12z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./screen.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://docs.fullbleed.dev/">
+      <svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M2 2h18v6H8v14H2zM12 10h18v20H12z"/></svg>
+      Fullbleed
+    </a>
+    <span class="partner">+ &nbsp;pdf-lib</span>
+    <div class="actions">
+      <a id="project" href="./pdf-lib-project.zip" download>Source ZIP</a>
+      <a class="button" id="download" download="with-notes.pdf" aria-disabled="true">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>
+        Download PDF
+      </a>
+    </div>
+  </header>
+  <main>
+    <section class="editor" aria-labelledby="title">
+      <a class="jump" href="#preview">Preview ↓</a>
+      <h1 id="title">Add HTML to a PDF</h1>
+      <p class="intro">Edit the trail notes or load your own PDF. Everything runs locally in your browser.</p>
+      <div class="file">
+        <svg aria-hidden="true" viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2h13l7 7v21H4zM16 2v9h8M8 17h12M8 22h8"/></svg>
+        <div><strong id="filename">larch-pass.pdf</strong><span id="dimensions"></span></div>
+        <input type="file" id="file" accept="application/pdf,.pdf">
+        <label for="file" class="choose">Choose PDF</label>
+      </div>
+      <div class="row hint">
+        <span>Use a trusted, unsigned PDF up to 10 MB.</span>
+        <a id="base" href="./original.pdf" download="larch-pass.pdf">Original PDF</a>
+        <button id="sample" hidden>Use sample</button>
+      </div>
+      <fieldset id="editor" disabled>
+        <legend>Placement</legend>
+        <div class="segmented">
+          <input id="place" name="mode" type="radio" checked><label for="place">Place on page</label>
+          <input id="append" name="mode" type="radio"><label for="append">Append pages</label>
+        </div>
+        <div id="geometry">
+          <div class="numbers">
+            <label>Page<input id="number" type="number" min="1" value="1" required></label>
+            <label>Left<input id="left" type="number" min="0" step="any" required></label>
+            <label>Top<input id="top" type="number" min="0" step="any" required></label>
+            <label>Width<input id="width" type="number" min="1" step="any" required></label>
+            <label>Height<input id="height" type="number" min="1" step="any" required></label>
+          </div>
+          <p class="hint">Measured from the top left in points. Leave room for the text.</p>
+        </div>
+        <p class="hint" id="appendHelp" hidden>New pages follow the original. Use @page in CSS to change the paper size or margins.</p>
+        <div class="row tabs">
+          <input type="radio" name="code" id="markup" checked><label for="markup">HTML</label>
+          <input type="radio" name="code" id="rules"><label for="rules">CSS</label>
+          <button type="button" id="reset">Reset edits</button>
+        </div>
+        <textarea id="html" aria-label="HTML source" spellcheck="false" autocapitalize="off" maxlength="60000"></textarea>
+        <textarea id="css" aria-label="CSS source" spellcheck="false" autocapitalize="off" maxlength="18000" hidden></textarea>
+      </fieldset>
+      <p role="alert" hidden></p>
+      <details>
+        <summary>How the PDF is built</summary>
+        <p>Fullbleed renders the HTML to PDF bytes. In placement mode, pdf-lib draws one PDF page in the box. In append mode it copies every new page. PDF.js previews the saved result.</p>
+        <p>The demo accepts up to 100 original pages and 20 new ones. Use a copy without signatures or encryption. Check the download for clipping, fonts and interactive features. Existing PDF actions may remain.</p>
+        <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/pdf-lib">Read the JavaScript</a>
+        · <a href="licenses.txt">Licenses</a>
+      </details>
+    </section>
+    <section id="preview" class="preview" aria-label="PDF preview">
+      <div class="bar">
+        <label><input type="checkbox" id="before" disabled> Show original</label>
+        <div class="pages">
+          <button id="prev" aria-label="Previous page" disabled>‹</button>
+          <span id="page">1 / 1</span>
+          <button id="next" aria-label="Next page" disabled>›</button>
+        </div>
+      </div>
+      <div class="paper"><canvas id="sheet" width="420" height="550" aria-label="Page preview" role="img"></canvas></div>
+      <div id="status" role="status">Loading the field guide…</div>
+      <a href="#title" class="jump">Back to editor ↑</a>
+    </section>
+  </main>
+  <noscript>Enable JavaScript to render the PDF on your device.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

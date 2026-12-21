@@ -1,0 +1,22 @@
+{
+  "name": "fullbleed-pdf-lib-example",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets site/fullbleed && node build.mjs",
+    "sample": "node sample.mjs",
+    "test": "node --test insert.test.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.16.0",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438"
+  }
+}

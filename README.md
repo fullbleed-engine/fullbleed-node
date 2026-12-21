@@ -27,6 +27,10 @@ const { pdf } = await renderTablePdf(rows, {
 await writeFile('pick-list.pdf', pdf);
 ```
 
+**Already have a PDF?** [Place HTML on a page or add a section](https://fullbleed-engine.github.io/fullbleed-node/pdf-lib/).
+[Copy the pdf-lib helper](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/pdf-lib)
+to use a rich-text editor's HTML in a Node.js or browser app.
+
 **Adding PDF export to a React dashboard?** [Try a Recharts chart](https://fullbleed-engine.github.io/fullbleed-node/recharts/)
 or [open the one-page PDF](https://fullbleed-engine.github.io/fullbleed-node/recharts/cycling.pdf).
 Edit the counts and download a report with vector bars, a line and searchable text.
