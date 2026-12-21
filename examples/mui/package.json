@@ -1,0 +1,30 @@
+{
+  "name": "fullbleed-mui-grid-example",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets site/fullbleed && node build.mjs",
+    "check": "tsc --noEmit",
+    "start": "esbuild --servedir=site --serve=127.0.0.1:4173"
+  },
+  "dependencies": {
+    "@mui/x-data-grid": "9.20.0",
+    "@mui/material": "9.6.0",
+    "@mui/system": "9.6.0",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "fullbleed": "0.16.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2"
+  }
+}

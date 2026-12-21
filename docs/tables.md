@@ -68,6 +68,11 @@ synchronous. The browser renderer runs layout in its worker.
 
 ## Print a filtered view
 
+For MUI X Community, [try the React grid](https://fullbleed-engine.github.io/fullbleed-node/mui/)
+or [add a PDF button to your grid](../examples/mui/README.md#add-a-button-to-an-existing-grid).
+Use the filtered, sorted IDs across pages or restrict the report to the current
+page or selection. Only visible fields you allow can appear.
+
 Keep filtering and sorting in the application. Pass the row data in the order
 you want to print. For example, to export a TanStack Table view of flat orders
 with a single column header row, choose the printable fields and formatters
