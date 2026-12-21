@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": [],
     "strict": true, "noEmit": true, "skipLibCheck": false, "customConditions": ["browser"]
   },
-  "include": ["test/types/browser.mts", "test/types/ui.mts"]
+  "include": ["test/types/browser.mts", "test/types/ui.mts", "test/types/table-browser.mts"]
 }

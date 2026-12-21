@@ -5,6 +5,7 @@ import argparse
 import hashlib
 from importlib import metadata
 import json
+import re
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -21,6 +22,25 @@ assert consumer.is_relative_to(root), "Consumer must be inside the verification 
 pdf = consumer / "installed.pdf"
 digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
 assert digest == packed["smoke"]["pdf"], "PDF differs from the verified packed-package artifact"
+# Wide reports must keep the same order, values and identifiers across
+# horizontal sections and across vertical page breaks.
+table = root / "table/table.pdf"
+assert hashlib.sha256(table.read_bytes()).hexdigest() == packed["table"]["pdf"]
+pages = [" ".join(p.extract_text().split()) for p in PdfReader(table).pages]
+assert len(pages) == 4
+for i, page in enumerate(pages):
+    headings = "Item Product Units Value" if i < 2 else "Item Bay Order Carrier"
+    assert page.count(headings) == 1 and page.endswith(f"43 rows {i + 1} / 4")
+    assert "INTERNAL-COST" not in page
+for pair in (pages[:2], pages[2:]):
+    assert re.findall(r"HC-\d+", " ".join(pair)) == [f"HC-{n}" for n in range(4100, 4143)]
+for i in range(43):
+    sku = f"HC-{4100 + i}"
+    product = ["Maple stand", "Trays", "Linen apron"][i % 3]
+    carrier = ["Coast", "Roan", "Harbor"][i % 3]
+    cents = (i + 7) * (i % 7 + 4) * 125
+    assert f"{sku} {product} {i + 7} ${cents / 100:.2f}" in " ".join(pages[:2])
+    assert f"{sku} D{200 + i} SO-{2000 + i} {carrier}" in " ".join(pages[2:])
 reader = PdfReader(pdf)
 text = " ".join(" ".join(page.extract_text() for page in reader.pages).split())
 expected = "Installed package Invoice NS-1042"

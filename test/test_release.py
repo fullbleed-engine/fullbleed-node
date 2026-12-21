@@ -18,6 +18,24 @@ class CliReleaseTests(unittest.TestCase):
                  demoPng='c' * 64, renderMatches=True, projectMatches=True, browserAssets=True))
             for os in ('ubuntu-latest', 'windows-latest', 'macos-latest') for node in ('22', '24', '26')])
 
+    def test_table_report_must_match_on_all_nine_installations(self):
+        self.report['package_version'] = '0.16.0'
+        for row in self.report['installed_matrix']:
+            row['cli'].update(version='0.16.0', isolatedPdf=row['cli']['demoPdf'],
+                              markdown=[key * 64 for key in '1231'])
+            row['table'] = dict(pdf='f' * 64, previews=[key * 64 for key in '1234'])
+        release_check.verify_cli_evidence(self.report)
+        for field, value in [('pdf', '1' * 64), ('previews', ['1' * 64] * 4), ('previews', [])]:
+            with self.subTest(field=field, value=value):
+                copy_report = copy.deepcopy(self.report)
+                copy_report['installed_matrix'][-1]['table'][field] = value
+                with self.assertRaisesRegex(ValueError, 'Table PDF'):
+                    release_check.verify_cli_evidence(copy_report)
+        for row in self.report['installed_matrix']:
+            del row['table']
+        with self.assertRaisesRegex(ValueError, 'Table PDF'):
+            release_check.verify_cli_evidence(self.report)
+
     def test_matching_nine_installations(self):
         release_check.verify_cli_evidence(self.report)
 

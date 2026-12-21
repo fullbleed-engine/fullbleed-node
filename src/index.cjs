@@ -261,6 +261,24 @@ async function renderJob(job, start) {
   });
 }
 
+async function renderTablePdf(rows, options) {
+  const { prepareTable } = require('./table.cjs');
+  const layout = Object.create(null);
+  const job = Object.create(null);
+  try {
+    if (!options || typeof options !== 'object' || Array.isArray(options)) throw new TypeError('Pass table options including columns.');
+    const renderKeys = ['fonts', 'assets', 'previewDpi', 'timeoutMs', 'maxPages', 'allowMissingGlyphs', 'signal', 'isolation'];
+    for (const key of Object.keys(options)) {
+      (renderKeys.includes(key) ? job : layout)[key] = options[key];
+    }
+    Object.assign(job, prepareTable(rows, layout));
+  } catch (cause) {
+    throw new FullbleedError('INVALID_INPUT', cause instanceof Error ? cause.message : 'Could not prepare table.', { cause });
+  }
+  return renderPdf(job);
+}
+
+exports.renderTablePdf = renderTablePdf;
 exports.renderPdf = renderPdf;
 exports.renderPdfBatch = renderPdfBatch;
 exports.createRenderQueue = options => createQueue(renderJob, options);

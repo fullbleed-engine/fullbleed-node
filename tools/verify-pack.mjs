@@ -32,6 +32,8 @@ assert(names.includes('src/render-queue.cjs'), 'The Node render queue must ship 
 for (const name of ['src/react.js', 'src/react.d.ts', 'src/element.js', 'src/react-server.cjs',
   'src/react-server.js', 'src/react-server.d.ts', 'dist/react-server.d.cts'])
   assert(names.includes(name), 'Missing React entry point: ' + name);
+for (const name of ['src/table.cjs', 'src/table.js', 'src/table.d.ts', 'dist/table.js', 'dist/table.d.cts'])
+  assert(names.includes(name), 'Missing table entry point: ' + name);
 for (const name of ['src/batch-report.cjs', 'src/batch.d.ts', 'dist/batch.d.cts'])
   assert(names.includes(name), 'The batch API must ship in the tarball: ' + name);
 for (const name of ['dist/cloudflare.js', 'src/cloudflare.d.ts'])
@@ -110,6 +112,16 @@ const env = { ...process.env, PATH: dirname(process.execPath) };
 const run = spawnSync(process.execPath, ['smoke.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 60000 });
 assert.equal(run.status, 0, run.stderr);
 const smoke = JSON.parse(run.stdout);
+
+await copyFile(join(root, 'tools/check-installed-table.mjs'), join(install, 'check-table.mjs'));
+const tableRun = spawnSync(process.execPath, ['check-table.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 90000 });
+assert.equal(tableRun.status, 0, tableRun.stderr);
+const table = JSON.parse(tableRun.stdout);
+const tableDir = join(output, 'table');
+await mkdir(tableDir, { recursive: true });
+for (const file of ['table.pdf', ...table.previews.map((_, i) => 'table-' + (i + 1) + '.png')]) {
+  await copyFile(join(install, file), join(tableDir, file));
+}
 
 // Exercise both module formats and the real CLI from the offline install.
 const tailwindScript = `
@@ -276,6 +288,6 @@ assert.equal(inline.stdout.trim().replaceAll('\r', ''), '1\n1');
 const report = { ok: true, node: process.version, platform: process.platform, package: packed.filename,
   tarballSha256: createHash('sha256').update(await readFile(tarball)).digest('hex'), files: names,
   freshCacheInstall: true, offlineInstallFromGeneratedLock: true, runtimePath: 'Node executable directory only', installDirectory: install.slice(output.length + 1),
-  inlineModule: true, tailwindSha256, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
+  inlineModule: true, tailwindSha256, table, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
 await writeFile(join(output, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));
