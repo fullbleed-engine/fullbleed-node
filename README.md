@@ -1,6 +1,6 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
-Turn Markdown, HTML and CSS, JavaScript components, or JSX into PDFs and PNG
+Turn data tables, Markdown, HTML and CSS, components or JSX into PDFs and PNG
 previews. Fullbleed runs locally with a bundled Rust engine compiled to
 WebAssembly and four font faces. The MIT-licensed package needs no browser,
 Python, Rust compiler, or system fonts.
@@ -9,6 +9,22 @@ Python, Rust compiler, or system fonts.
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
+
+**Exporting a table?** Choose the fields you want to share. Headings repeat
+on each page, and wide tables carry the first column onto the next group of
+columns. [Style a report and export filtered rows](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tables.md).
+
+```js
+import { renderTablePdf } from 'fullbleed';
+import { writeFile } from 'node:fs/promises';
+
+const rows = [{ sku: '0017', item: 'Maple stand', units: 12, cost: 4 }];
+const { pdf } = await renderTablePdf(rows, {
+  title: 'Pick list',
+  columns: ['sku', 'item', { key: 'units', header: 'Qty', align: 'right' }],
+});
+await writeFile('pick-list.pdf', pdf);
+```
 
 **Printing a React component?** [Edit a ticket](https://fullbleed-engine.github.io/fullbleed-node/react/)
 or [download the project](https://fullbleed-engine.github.io/fullbleed-node/react/fullbleed-react.zip).

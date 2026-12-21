@@ -42,6 +42,12 @@ export class FullbleedError extends Error {
   constructor(code: string, message: string, options?: ErrorOptions);
 }
 export function renderPdf(options: RenderOptions): Promise<RenderResult>;
+export type { TableCell, TableColumn, TableOptions } from 'fullbleed/table';
+export type TableRenderOptions<Row> = import('fullbleed/table').TableOptions<Row>
+  & Omit<RenderOptions, 'html' | 'defaultStyles' | 'css'>;
+/** Print explicitly selected fields or a matrix with column headings. */
+export function renderTablePdf<Row extends object>(rows: readonly Row[], options: TableRenderOptions<Row>): Promise<RenderResult>;
+
 export interface BatchRenderOptions extends RenderOptions, BatchOptions {}
 export interface BatchRenderResult extends RenderResult {
   /** Input order, with page ranges in the combined PDF. missingGlyphs totals distinct code points across records. */

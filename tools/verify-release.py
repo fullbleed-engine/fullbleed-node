@@ -705,6 +705,14 @@ def verify_cli_evidence(report):
                     and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) for v in markdown)
                     and markdown[0] == markdown[3] and len(set(markdown)) == 3,
                     'Markdown CLI, CommonJS or theme evidence is missing or inconsistent')
+        if tuple(map(int, report['package_version'].split('.'))) >= (0, 16, 0):
+            table = row.get('table', {})
+            require(isinstance(table, dict) and isinstance(table.get('previews'), list)
+                    and len(table['previews']) == 4 and table == matrix[0].get('table')
+                    and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v)
+                            for v in [table.get('pdf'), *table['previews']])
+                    and len(set(table['previews'])) == 4,
+                    'Table PDF or preview evidence is incomplete or differs across installations')
         first = first or result
         require(result == first, 'CLI demo PDF or PNG differs across installations')
 
@@ -907,6 +915,21 @@ def verify_tarball(data, info, report):
             types = (Path(__file__).resolve().parents[1] / 'src/tailwind.d.ts').read_bytes()
             require(archive.extractfile('package/src/tailwind.d.ts').read() == types ==
                     archive.extractfile('package/dist/tailwind.d.cts').read(), 'Tailwind types differ')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 16, 0):
+            require(package['exports'].get('./table') == {
+                'import': {'types': './src/table.d.ts', 'default': './dist/table.js'},
+                'require': {'types': './dist/table.d.cts', 'default': './src/table.cjs'},
+            }, 'Unexpected table entry points')
+            for path in ['dist/table.js', 'dist/table.d.cts']:
+                require(path in names and path in build['files'], 'Missing table file')
+                content = archive.extractfile('package/' + path).read()
+                require(build['files'][path] == {'bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest()},
+                        'Packaged table file differs from the build')
+            for path in ['src/table.cjs', 'src/table.js', 'src/table.d.ts']:
+                require(archive.extractfile('package/' + path).read() ==
+                        (Path(__file__).resolve().parents[1] / path).read_bytes(), 'Table source differs')
+            require(archive.extractfile('package/src/table.d.ts').read() ==
+                    archive.extractfile('package/dist/table.d.cts').read(), 'Table types differ')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')

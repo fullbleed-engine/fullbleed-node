@@ -200,6 +200,7 @@ jobs:
             output/pack-verification/batch-tests.log
             output/pack-verification/installed-batches.log
             output/pack-verification/verification.json
+            output/pack-verification/table/
             output/pack-verification/text-extraction.json
             output/pack-verification/queue-tests.log
             output/pack-verification/startup-cancellation.log
@@ -375,6 +376,7 @@ jobs:
           name: node-installed-${{ matrix.os }}-${{ matrix.node }}
           path: |
             output/pack-verification/verification.json
+            output/pack-verification/table/
             output/page-styles/
             output/pack-verification/queue-tests.log
             output/pack-verification/startup-cancellation.log
