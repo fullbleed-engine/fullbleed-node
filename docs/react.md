@@ -9,6 +9,15 @@ In Node.js, pass the React element directly. Both entry points are optional.
 [Inspect the shared JSX](../examples/react-print/Ticket.jsx) ·
 [Print CSS](../examples/react-print/ticket.css)
 
+## Export Recharts
+
+[Try a bike traffic report](https://fullbleed-engine.github.io/fullbleed-node/recharts/)
+or [download the React project](https://fullbleed-engine.github.io/fullbleed-node/recharts/recharts-project.zip).
+The demo reads a mounted chart, keeps its SVG and adds a table of the same data.
+In this example React server rendering alone returns an empty chart wrapper.
+Use **Save HTML** to carry the drawn chart into Node.js.
+[See the bar and line example](../examples/recharts).
+
 ## Style a PDF with Tailwind CSS
 
 With Fullbleed 0.15.0 or newer, set `tailwind: true` in `renderReactPdf`
