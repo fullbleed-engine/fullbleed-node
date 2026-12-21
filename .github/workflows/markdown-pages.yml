@@ -7,6 +7,7 @@ on:
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/table/**'
+      - 'examples/mui/**'
       - 'examples/recharts/**'
       - 'examples/pdf-lib/**'
       - 'examples/button/**'
@@ -51,6 +52,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/recharts --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/pdf-lib --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/markdown/diagrams --ignore-scripts --no-audit --no-fund
@@ -86,6 +88,11 @@ jobs:
         run: |
           npm run build --prefix examples/table -- --hosted
           python examples/table/verify.py
+      - name: Export MUI X grid rows with React in three browsers
+        run: |
+          npm run check --prefix examples/mui
+          npm run build --prefix examples/mui -- --hosted
+          python examples/mui/verify.py
       - name: Check Recharts vector graphics, printed ticks and Node reprints
         run: |
           npm run build --prefix examples/recharts -- --hosted

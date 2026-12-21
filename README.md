@@ -31,6 +31,10 @@ await writeFile('pick-list.pdf', pdf);
 [Copy the pdf-lib helper](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/pdf-lib)
 to use a rich-text editor's HTML in a Node.js or browser app.
 
+**Using MUI X Data Grid?** [Export filtered or selected rows](https://fullbleed-engine.github.io/fullbleed-node/mui/)
+from a real React grid. [Copy the TypeScript helper](examples/mui/gridPdf.ts)
+or [download the starter](https://fullbleed-engine.github.io/fullbleed-node/mui/mui-grid-project.zip).
+
 **Adding PDF export to a React dashboard?** [Try a Recharts chart](https://fullbleed-engine.github.io/fullbleed-node/recharts/)
 or [open the one-page PDF](https://fullbleed-engine.github.io/fullbleed-node/recharts/cycling.pdf).
 Edit the counts and download a report with vector bars, a line and searchable text.
