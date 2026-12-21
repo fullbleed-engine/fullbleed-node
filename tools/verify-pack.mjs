@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { checkProcess } from './pack-process.mjs';
 import { checkInstalledCli } from './check-installed-cli.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -15,7 +16,7 @@ const cache = await mkdtemp(join(output, 'fresh npm cache '));
 assert(process.env.npm_execpath, 'Run this check with npm run verify:pack');
 function npm(args, cwd) {
   const result = spawnSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, env: { ...process.env, npm_config_cache: cache }, encoding: 'utf8', timeout: 120000 });
-  assert.equal(result.status, 0, result.stderr || result.stdout);
+  checkProcess('npm ' + args[0], result, result.stdout);
   return result.stdout;
 }
 const args = process.argv.slice(2);
@@ -110,12 +111,12 @@ console.log(JSON.stringify({ok:true,engine:engineVersion,pdf:hash(result.pdf),pn
 await writeFile(join(install, 'smoke.mjs'), script);
 const env = { ...process.env, PATH: dirname(process.execPath) };
 const run = spawnSync(process.execPath, ['smoke.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 60000 });
-assert.equal(run.status, 0, run.stderr);
+checkProcess('smoke.mjs', run);
 const smoke = JSON.parse(run.stdout);
 
 await copyFile(join(root, 'tools/check-installed-table.mjs'), join(install, 'check-table.mjs'));
 const tableRun = spawnSync(process.execPath, ['check-table.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 90000 });
-assert.equal(tableRun.status, 0, tableRun.stderr);
+checkProcess('check-table.mjs', tableRun);
 const table = JSON.parse(tableRun.stdout);
 const tableDir = join(output, 'table');
 await mkdir(tableDir, { recursive: true });
@@ -139,11 +140,11 @@ console.log(JSON.stringify({ html: input.html, pdf: result.pdf.toString('base64'
 `;
 const styled = spawnSync(process.execPath, ['--input-type=module', '--eval', tailwindScript],
   { cwd: install, env, encoding: 'utf8', timeout: 60000 });
-assert.equal(styled.status, 0, styled.stderr);
+checkProcess('Tailwind template', styled);
 const template = JSON.parse(styled.stdout);
 const printed = spawnSync(process.execPath, ['node_modules/fullbleed/src/cli.cjs', 'render', '-', '--tailwind', '-o', '-'],
   { cwd: install, env, input: template.html, timeout: 60000 });
-assert.equal(printed.status, 0, printed.stderr?.toString());
+checkProcess('Tailwind CLI', printed);
 assert.deepEqual(printed.stdout, Buffer.from(template.pdf, 'base64'));
 const tailwindSha256 = createHash('sha256').update(printed.stdout).digest('hex');
 const processScript = `
@@ -198,7 +199,7 @@ console.log(JSON.stringify({ok:true,parentWasmForbidden:true,parentWorkersForbid
 `;
 await writeFile(join(install, 'process-smoke.mjs'), processScript);
 const processRun = spawnSync(process.execPath, ['process-smoke.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 60000 });
-assert.equal(processRun.status, 0, processRun.stderr);
+checkProcess('process-smoke.mjs', processRun);
 const processSmoke = JSON.parse(processRun.stdout);
 // Exercise queue admission, cancellation, deadlines, shutdown, snapshots and
 // process-failure recovery through this isolated tarball installation.
@@ -208,7 +209,7 @@ const queueRun = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '
   cwd: install, env: { ...env, FULLBLEED_QUEUE_EVIDENCE: queueOutput }, encoding: 'utf8', timeout: 60000,
 });
 await writeFile(join(output, 'queue-tests.log'), queueRun.stdout + queueRun.stderr);
-assert.equal(queueRun.status, 0, queueRun.stderr || queueRun.stdout);
+checkProcess('render queue', queueRun, queueRun.stdout);
 const queueTests = Number(queueRun.stdout.match(/^# tests (\d+)$/m)?.[1]);
 const queuePassed = Number(queueRun.stdout.match(/^# pass (\d+)$/m)?.[1]);
 assert(queueTests >= 14 && queueTests === queuePassed, 'All queue lifecycle checks must pass.');
@@ -220,7 +221,7 @@ const startupRun = spawnSync(process.execPath, [join(root, 'tools/check-startup-
   cwd: install, env, encoding: 'utf8', timeout: 120000,
 });
 await writeFile(join(output, 'startup-cancellation.log'), startupRun.stdout + startupRun.stderr);
-assert.equal(startupRun.status, 0, startupRun.stderr || startupRun.stdout);
+checkProcess('startup cancellation', startupRun, startupRun.stdout);
 const startupCancellation = JSON.parse(await readFile(join(queueOutput, 'startup-cancellation.json'), 'utf8'));
 assert(startupCancellation.ok && startupCancellation.cycles.length === 64 && startupCancellation.remainingWorkers === 0);
 queueSmoke.startupCancellation = startupCancellation;
@@ -239,13 +240,13 @@ const batchRun = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '
   cwd: install, env: { ...env, FULLBLEED_BATCH_EVIDENCE: join(batchOutput, 'runtime') }, encoding: 'utf8', timeout: 120000,
 });
 await writeFile(join(output, 'batch-tests.log'), batchRun.stdout + batchRun.stderr);
-assert.equal(batchRun.status, 0, batchRun.stderr || batchRun.stdout);
+checkProcess('batch tests', batchRun, batchRun.stdout);
 const batchTests = Number(batchRun.stdout.match(/^# tests (\d+)$/m)?.[1]);
 assert(batchTests >= 28 && batchTests === Number(batchRun.stdout.match(/^# pass (\d+)$/m)?.[1]));
 await copyFile(join(root, 'tools/check-installed-batches.mjs'), join(install, 'check-batches.mjs'));
 const installedBatches = spawnSync(process.execPath, ['check-batches.mjs', batchOutput], { cwd: install, env, encoding: 'utf8', timeout: 120000 });
 await writeFile(join(output, 'installed-batches.log'), installedBatches.stdout + installedBatches.stderr);
-assert.equal(installedBatches.status, 0, installedBatches.stderr || installedBatches.stdout);
+checkProcess('check-batches.mjs', installedBatches, installedBatches.stdout);
 const batchSmoke = { ...JSON.parse(await readFile(join(batchOutput, 'verification.json'), 'utf8')), tests: batchTests };
 assert(batchSmoke.ok && batchSmoke.fixtures.length === 7 && batchSmoke.readmeExamples.length === 2);
 const namedFontOutput = join(output, 'named-fonts');
@@ -253,7 +254,7 @@ const namedFontRun = spawnSync(process.execPath, ['--test', 'named-fonts.test.mj
   cwd: install, env: { ...env, FULLBLEED_NAMED_FONT_EVIDENCE: namedFontOutput }, encoding: 'utf8', timeout: 60000,
 });
 await writeFile(join(output, 'named-fonts-tests.log'), namedFontRun.stdout + namedFontRun.stderr);
-assert.equal(namedFontRun.status, 0, namedFontRun.stderr || namedFontRun.stdout);
+checkProcess('named fonts', namedFontRun, namedFontRun.stdout);
 const namedFonts = JSON.parse(await readFile(join(namedFontOutput, 'verification.json'), 'utf8'));
 assert(namedFonts.ok && namedFonts.records.length === 4);
 await mkdir(join(install, 'fixtures'), { recursive: true });
@@ -264,7 +265,7 @@ const styleRun = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '
   cwd: install, env: { ...env, FULLBLEED_STYLE_EVIDENCE: styleOutput }, encoding: 'utf8', timeout: 120000,
 });
 await writeFile(join(output, 'default-styles-tests.log'), styleRun.stdout + styleRun.stderr);
-assert.equal(styleRun.status, 0, styleRun.stderr || styleRun.stdout);
+checkProcess('default styles', styleRun, styleRun.stdout);
 const styleSmoke = JSON.parse(await readFile(join(styleOutput, 'verification.json'), 'utf8'));
 assert(styleSmoke.ok && styleSmoke.records.length === 48, 'All original-style and compatibility fixtures must pass.');
 await mkdir(join(install, 'components'), { recursive: true });
@@ -278,12 +279,12 @@ await copyFile(join(root, 'tools/html-export-fixtures.mjs'), join(install, 'html
 const componentOutput = join(root, 'output/component-verification');
 const componentRun = spawnSync(process.execPath, ['check-components.mjs', componentOutput], { cwd: install, env, encoding: 'utf8', timeout: 120000 });
 await writeFile(join(output, 'component-tests.log'), componentRun.stdout + componentRun.stderr);
-assert.equal(componentRun.status, 0, componentRun.stderr || componentRun.stdout);
+checkProcess('components', componentRun, componentRun.stdout);
 const componentSmoke = JSON.parse(await readFile(join(componentOutput, 'verification.json'), 'utf8'));
 componentSmoke.tarballSha256 = createHash('sha256').update(await readFile(tarball)).digest('hex');
 await writeFile(join(componentOutput, 'verification.json'), JSON.stringify(componentSmoke, null, 2) + '\n');
 const inline = spawnSync(process.execPath, ['--stack-trace-limit=10', '--input-type=module', '--eval', "import {renderPdf} from 'fullbleed'; for(const isolation of ['worker','process']) console.log((await renderPdf({html:'Inline module works',isolation})).pages)"], { cwd: install, env, encoding: 'utf8', timeout: 60000 });
-assert.equal(inline.status, 0, inline.stderr);
+checkProcess('inline module', inline);
 assert.equal(inline.stdout.trim().replaceAll('\r', ''), '1\n1');
 const report = { ok: true, node: process.version, platform: process.platform, package: packed.filename,
   tarballSha256: createHash('sha256').update(await readFile(tarball)).digest('hex'), files: names,
