@@ -8,6 +8,7 @@ on:
       - 'examples/csv/**'
       - 'examples/table/**'
       - 'examples/recharts/**'
+      - 'examples/pdf-lib/**'
       - 'examples/button/**'
       - 'examples/react-print/**'
       - 'examples/tailwind/**'
@@ -51,6 +52,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/recharts --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/pdf-lib --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/markdown/diagrams --ignore-scripts --no-audit --no-fund
       - name: Check public Markdown links, file handling and Mermaid diagrams
         run: node --test examples/markdown/github.test.mjs examples/markdown/diagrams/diagrams.test.mjs
@@ -88,6 +90,10 @@ jobs:
         run: |
           npm run build --prefix examples/recharts -- --hosted
           python examples/recharts/verify.py
+      - name: Check HTML placement on cropped PDF pages and appended sections
+        run: |
+          npm run build --prefix examples/pdf-lib -- --hosted
+          python examples/pdf-lib/verify.py
       - name: Print Tailwind HTML in three browsers and compare the CLI downloads
         run: |
           python examples/tailwind/build.py
