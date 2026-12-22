@@ -14,6 +14,10 @@ and copy `fullbleed.js` beside your page. It contains the engine and fonts.
 Use `data-fullbleed-style` to name a print stylesheet. The default includes
 markup and inline styles. Keep private data outside the selected element.
 
+Using html2pdf.js for a receipt or ticket? [Search both exports](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/)
+and try the [example helper](../examples/html2pdf#settings) to translate paper
+settings and margins into print CSS.
+
 ## Reuse the page’s styles
 
 In the [receipt demo](https://fullbleed-engine.github.io/fullbleed-node/button/),

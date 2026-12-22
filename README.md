@@ -16,6 +16,10 @@ and check **Use the page’s styles**. Add `data-fullbleed-copy-styles` to the
 in React. The PDF keeps selected colors, type sizes, borders, padding and flex
 alignment. Text reflows to fit the paper. [What gets copied](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#reuse-the-pages-styles)
 
+**Using html2pdf.js?** [Search two exports of the same HTML](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/)
+and download both PDFs. The [offline starter](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/searchable-pdf.zip)
+keeps your element, paper size and margins for common settings.
+
 **Have a spreadsheet?** Save it as UTF-8 CSV or TSV with a header row.
 Use Node.js 22 or newer. The first command prints every column to `orders.pdf`.
 The second makes a separate pick list with just two fields, in the order you specify.
