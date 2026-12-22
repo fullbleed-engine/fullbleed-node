@@ -9,8 +9,10 @@ export interface PdfOptions extends PrintOptions {
   assetBaseUrl?: string | URL;
   /** Simple name ending in .pdf. Defaults to document.pdf. */
   fileName?: string;
-  /** Print CSS. Stylesheets on the surrounding site are not copied. */
+  /** Print CSS, applied after any copied rules. */
   css?: string;
+  /** Include selected computed styles from the mounted element. Defaults to false. */
+  copyStyles?: boolean;
   /** Compile the bundled Tailwind theme on the selected markup before printing. */
   tailwind?: boolean;
 }
@@ -25,7 +27,7 @@ export interface PdfController {
 }
 export function usePdf(targetRef: Target, options?: PdfOptions): PdfController;
 export interface PdfDownloadButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'dangerouslySetInnerHTML'>,
-  Pick<PdfOptions, 'css' | 'assetBaseUrl' | 'fileName' | 'tailwind'> {
+  Pick<PdfOptions, 'css' | 'copyStyles' | 'assetBaseUrl' | 'fileName' | 'tailwind'> {
   targetRef: Target;
   options?: PrintOptions;
   pending?: ReactNode;

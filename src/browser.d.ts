@@ -35,6 +35,13 @@ export interface BrowserRenderer {
   renderPdfBatch(options: BrowserBatchRenderOptions): Promise<BrowserBatchRenderResult>;
 }
 export interface BrowserBatchRenderOptions extends BrowserRenderOptions, BatchOptions {}
+export interface ElementOptions extends Pick<BrowserRenderOptions, 'assets' | 'css'> {
+  /** Include selected computed styles from a mounted element. Defaults to false. */
+  copyStyles?: boolean;
+}
+/** Snapshot an HTML element for renderPdf. Print CSS follows any copied rules. */
+export function prepareElement(element: HTMLElement, options?: ElementOptions):
+  { html: string; css: string; assets?: BrowserRenderOptions['assets'] };
 export interface BrowserBatchRenderResult extends BrowserRenderResult {
   records: BatchRecordReport[];
 }

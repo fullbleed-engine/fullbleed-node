@@ -77,8 +77,19 @@ to prevent clicks. Use `onClick` and `event.preventDefault()` to skip a download
 
 - React emits `className="total"` as `class="total"`. The `.total` selector in
   the **css string** matches it. React inline styles travel with the markup.
-  Site stylesheets, computed styles and layout measurements stay in the app.
-  A CSS module requires selectors matching its generated class names.
+  By default, a CSS module requires print selectors matching its generated
+  class names. To reuse a mounted component’s appearance, enable `copyStyles`.
+
+  ```jsx
+  <PdfDownloadButton targetRef={content} copyStyles
+    css="@page { size: A5; margin: 12mm }" fileName="receipt.pdf" />
+  ```
+
+  For custom controls, call `usePdf(content, { copyStyles: true })`. The
+  [copied styles](browser.md#reuse-the-pages-styles) include resolved colors,
+  type sizes, padding and borders. Print rules follow the generated classes.
+  Use a mounted element with stable styles. A change to the copied values
+  during a render cancels that download with `DOCUMENT_CHANGED`.
 - Set page size, margins and print rules in `css`. Inter is the default
   typeface. [Fonts, images and limits](browser.md) apply to the browser
   render. Set `options={{ assets: { 'logo.png': bytes } }}` for
@@ -86,8 +97,8 @@ to prevent clicks. Use `onClick` and `event.preventDefault()` to skip a download
   printable subtree. Fullbleed does not fetch image URLs.
 - Keep controls outside the ref. Browser serialization skips `hidden`,
   `data-fullbleed-skip`, scripts, stylesheets, form controls, embedded frames,
-  canvas and media. Show the values to print as text. CSS visibility and
-  `aria-hidden` do **not** exclude confidential content. Always leave
+  canvas and media. Show the values to print as text. Never rely on CSS or
+  `aria-hidden` to exclude confidential content. Always leave
   sensitive data out of the subtree. Use an HTML element within the page,
   not `body` or the document root.
 - For a live webpage capture or a canvas chart, use a browser capture or

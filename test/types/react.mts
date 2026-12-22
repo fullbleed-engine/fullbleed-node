@@ -5,7 +5,7 @@ import { PdfDownloadButton, usePdf } from 'fullbleed/react';
 import { createRenderQueue, type RenderResult } from 'fullbleed';
 
 const targetRef = createRef<HTMLDivElement>();
-const button = createElement(PdfDownloadButton, { targetRef, css: 'p {}', fileName: 'report.pdf', options: { maxPages: 1 } });
+const button = createElement(PdfDownloadButton, { targetRef, copyStyles: true, css: 'p {}', fileName: 'report.pdf', options: { maxPages: 1 } });
 const input = prepareReact(button, { isolation: 'process' });
 const queued: Promise<RenderResult> = createRenderQueue().renderPdf(input);
 const output: Promise<RenderResult> = renderReactPdf(createElement('p', null, 'Test'));
@@ -13,7 +13,9 @@ const output: Promise<RenderResult> = renderReactPdf(createElement('p', null, 'T
 prepareReact('hello');
 // @ts-expect-error No second source for markup
 renderReactPdf(button, { html: 'wrong' });
-const { cancel, render, download, error } = usePdf(targetRef, { previewDpi: 144 });
+const { cancel, render, download, error } = usePdf(targetRef, { copyStyles: true, previewDpi: 144 });
+// @ts-expect-error A string would be truthy even for "false".
+usePdf(targetRef, { copyStyles: 'false' });
 error?.code;
 const pages: number | undefined = (await render())?.pages;
 await download();

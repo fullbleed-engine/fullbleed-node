@@ -11,9 +11,74 @@ and copy `fullbleed.js` beside your page. It contains the engine and fonts.
 <script defer src="./fullbleed.js"></script>
 ```
 
-Use `data-fullbleed-style` to name a print stylesheet. Screen rules and form
-values stay outside the document. Omit sensitive content explicitly with
-`data-fullbleed-skip` or supply a dedicated `<template>`.
+Use `data-fullbleed-style` to name a print stylesheet. The default includes
+markup and inline styles. Keep private data outside the selected element.
+
+## Reuse the page’s styles
+
+In the [receipt demo](https://fullbleed-engine.github.io/fullbleed-node/button/),
+check **Use the page’s styles** and download the A5 receipt. Uncheck it to see
+the separate print design. Try this on a page that loads the script above.
+
+```html
+<style>
+  .ticket { --paper: #174f45; background: var(--paper); padding: 24px; color: white }
+  .admit { display: flex; justify-content: space-between; border-top: 1px solid white }
+</style>
+<style id="paper" media="print">
+  @page { size: A5; margin: 14mm }
+  .ticket h2 { font-size: 22pt }
+</style>
+<article class="ticket" id="pass">
+  <h2>Field Notes</h2>
+  <div class="admit"><span>Open studio</span><strong>Seat 08</strong></div>
+</article>
+<button type="button" data-fullbleed="pass" data-fullbleed-copy-styles
+        data-fullbleed-style="paper">Save ticket</button>
+```
+
+With the classic script, `Fullbleed.renderElement(element, { copyStyles: true })`
+returns a PDF result. In [React](react.md), pass `copyStyles` to the button or
+the hook. With a bundler, prepare the same input before rendering.
+
+```js
+import { createRenderer, prepareElement } from 'fullbleed/browser';
+
+const renderer = createRenderer({ assetBaseUrl: '/fullbleed/' });
+const job = prepareElement(document.querySelector('#pass'), {
+  copyStyles: true,
+  css: document.querySelector('#paper').textContent,
+});
+const { pdf } = await renderer.renderPdf(job);
+```
+
+`prepareElement` is synchronous. It returns `html`, `css` and any supplied
+`assets`. You can inspect this input or pass it to `renderPdf` in Node.js.
+The classic script exposes the same function as `Fullbleed.prepareElement`.
+Only save or send a snapshot if its contents can be shared.
+
+- **What carries over.** Fullbleed reads computed values on the mounted HTML
+  elements at that moment. This includes rules from CSS modules, inherited
+  colors and resolved variables. It copies text and background colors, font
+  size, weight and style, line height, alignment, text transforms and decoration
+  lines, vertical margins, padding, borders, radii, table border collapse and
+  common display and flex settings. Identical sets share a generated class.
+- **Print overrides.** The copied class rules come before your print CSS.
+  An equally specific class rule later in the stylesheet wins. Existing inline
+  styles still take precedence over ordinary rules. Use print CSS for `@page`,
+  column widths, exact typography and page breaks.
+- **What stays on screen.** The snapshot skips document stylesheets, custom
+  property definitions, web fonts, background images, generated content,
+  shadows, positioning and measured sizes. Authored inline styles remain.
+  Fullbleed lays out text with the supplied or bundled fonts. A responsive
+  design can produce different rules at different viewport sizes.
+- **Choosing content.** Use a mounted element for style copying. For an inert
+  `<template>`, use explicit print CSS. Both paths skip controls, scripts,
+  `hidden` and `data-fullbleed-skip`. Copy mode also skips subtrees with
+  `display: none`, hidden or collapsed visibility, or `content-visibility: hidden`.
+  Do not rely on visual hiding for privacy. Offscreen or transparent text can
+  still print. A button checks the snapshot again before starting a download.
+  If the theme changes during rendering, try again.
 
 ## Hosting the button
 

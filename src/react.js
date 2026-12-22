@@ -2,7 +2,7 @@
 'use client';
 
 import { createElement, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createRenderer, FullbleedError } from 'fullbleed/browser';
+import { createRenderer, FullbleedError, prepareElement } from 'fullbleed/browser';
 import { elementTools } from './element.js';
 
 const tools = elementTools(message => { throw new FullbleedError('INVALID_INPUT', message); });
@@ -11,10 +11,10 @@ const idle = { loading: false, error: null };
 
 // Options objects and refs may be created inline. Compare committed inputs,
 // not the identity of the options bag. Treat supplied binary data as immutable.
-function snapshot(targetRef, { assetBaseUrl = '/fullbleed/', fileName = 'document.pdf', ...options }) {
+function snapshot(targetRef, { assetBaseUrl = '/fullbleed/', fileName = 'document.pdf', copyStyles, ...options }) {
   const element = targetRef.current;
-  const html = tools.markup(element, options.assets);
-  return { element, html, assetBaseUrl: String(assetBaseUrl), fileName, options };
+  const { html, css } = prepareElement(element, { assets: options.assets, css: options.css, copyStyles });
+  return { element, html, assetBaseUrl: String(assetBaseUrl), fileName, options: { ...options, css } };
 }
 
 function unchanged(a, b) {
@@ -99,10 +99,10 @@ export function usePdf(targetRef, options = {}) {
 }
 
 export function PdfDownloadButton({
-  targetRef, assetBaseUrl, fileName, css, tailwind, options, children = 'Download PDF',
+  targetRef, assetBaseUrl, fileName, css, copyStyles, tailwind, options, children = 'Download PDF',
   pending = 'Preparing PDF…', onClick, disabled, ...props
 }) {
-  const { download, loading, error } = usePdf(targetRef, { ...options, assetBaseUrl, fileName, css, tailwind });
+  const { download, loading, error } = usePdf(targetRef, { ...options, assetBaseUrl, fileName, css, copyStyles, tailwind });
   function print(event) {
     onClick?.(event);
     if (!event.defaultPrevented && !loading) void download();

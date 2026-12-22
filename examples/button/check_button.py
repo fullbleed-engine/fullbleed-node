@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from playwright.sync_api import sync_playwright
+import pypdfium2 as pdfium
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent
@@ -65,12 +66,30 @@ def verify_zip(archive, build, dest):
             (dest / name).write_bytes(expected)
 
 
-def compare_node(page, node, work, pdf):
-    # Re-render the actual article and stylesheet with the pinned npm release.
-    article = page.locator("#order").evaluate("element => element.outerHTML")
-    css = page.locator("#paper").text_content()
-    (work / "job.json").write_text(json.dumps(dict(html=article, css=css)), "utf-8")
-    package_files(work)
+def check_amounts(path):
+    with pdfium.PdfDocument(path) as pdf:
+        page = pdf[0]
+        text = page.get_textpage()
+        right = []
+        for amount in ("$72.00", "$8.00", "$6.00"):
+            start, length = text.search(amount).get_next()
+            right.append(text.get_charbox(start + length - 1)[2])
+        assert max(right) - min(right) < 1, right
+        assert min(right) > page.get_width() * 0.75, right
+        page.render(scale=4 / 3).to_pil().save(path.with_suffix(".png"))
+
+
+def compare_node(page, node, work, pdf, *, copy=False):
+    if copy:
+        job = page.locator("#order").evaluate("""element => Fullbleed.prepareElement(element, {
+          copyStyles: true, css: document.getElementById('sheet').textContent
+        })""")
+        assert "fullbleed-print-" in job["html"] and "rgb(24, 58, 51)" in job["css"]
+    else:
+        job = dict(html=page.locator("#order").evaluate("element => element.outerHTML"),
+                   css=page.locator("#paper").text_content())
+        package_files(work)
+    (work / "job.json").write_text(json.dumps(job), "utf-8")
     script = """
         const fs = require('node:fs');
         const { renderPdf } = require('fullbleed');
@@ -184,6 +203,12 @@ def verify(args, url, temp):
         assert initial != updated and len(requests) == before
         if args.browser == "chrome":
             compare_node(page, args.node, temp, updated)
+        page.locator("#match").check()
+        styled = receipt(page, out, 4, "styles")
+        assert styled != updated and len(requests) == before
+        check_amounts(out / "styles-4.pdf")
+        if args.browser == "chrome":
+            compare_node(page, args.node, temp, styled, copy=True)
         archive = temp / "download.zip"
         save_download(page, page.locator('a[href="fullbleed-button.zip"]').first.click,
                       archive, "fullbleed-button.zip")
@@ -199,15 +224,19 @@ def verify(args, url, temp):
         else:
             context.set_offline(True)
         page = open_page()
+        # Copied padding and font sizes honor the width of this responsive design.
+        page.set_viewport_size({"width": 390, "height": 844})
         page.goto((temp / "index.html").as_uri())
         assert not page.locator(".hosted:visible").count()
         assert receipt(page, out, 4, "offline") == updated
+        page.locator("#match").check()
+        assert receipt(page, out, 4, "offline-styles") == styled
         page.goto((temp / "minimal.html").as_uri())
         save_download(page, page.locator("button").click, out / "minimal.pdf", "document.pdf")
         text, _ = read_page(out / "minimal.pdf")
         assert "Order 1042" in text and "Field journal" in text, text
         codes = exercise_api(page, out)
-        assert downloads == ["grove-1042.pdf"] * 2 + ["fullbleed-button.zip", "grove-1042.pdf",
+        assert downloads == ["grove-1042.pdf"] * 3 + ["fullbleed-button.zip", "grove-1042.pdf", "grove-1042.pdf",
                                                      "document.pdf", "document.pdf", "public.pdf"], downloads
         assert not errors and len(requests) == before, (errors, requests[before:])
         version = browser.version

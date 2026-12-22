@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 import { checkBrowser, workerRenderer, version, engineVersion, FullbleedError } from './browser-session.js';
+import { elementTools } from './element.js';
 
 export { version, engineVersion, FullbleedError };
 const invalid = message => { throw new FullbleedError('INVALID_INPUT', message); };
+export const { prepareElement } = elementTools(invalid);
 
 /** Create a browser renderer using the assets copied to your site's static directory. */
 export function createRenderer(options) {

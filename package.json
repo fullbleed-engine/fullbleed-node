@@ -1,6 +1,6 @@
 {
   "name": "fullbleed",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Generate PDFs from CSV, tables, React, Tailwind CSS, HTML and Markdown in Node.js and browsers. Bundled fonts, print CSS, JSX, PNG previews, Cloudflare Workers and a CLI.",
   "type": "module",
   "main": "./src/index.cjs",

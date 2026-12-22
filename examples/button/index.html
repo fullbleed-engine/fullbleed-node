@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' '{{STYLE_HASH}}'; worker-src blob:; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' '{{STYLE_HASH}}' '{{SHEET_HASH}}'; worker-src blob:; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>HTML to PDF in JavaScript · Fullbleed download button</title>
   <meta name="description" content="Download a PDF from a div, article or template. One self-hosted JavaScript file includes the engine and fonts. Try an editable receipt and export selectable text.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23183933'/%3E%3Cpath fill='%23fffcf1' d='M8 8h16v16H8z'/%3E%3Cpath fill='%23dd5d34' d='M8 18h16v6H8z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="demo.css">
+  <style id="sheet" media="print">{{SHEET_CSS}}</style>
   <style id="paper" media="print">{{PRINT_CSS}}</style>
   <script defer src="fullbleed.js"></script>
   <script defer src="demo.js"></script>
@@ -24,7 +25,7 @@
     <div class="copy">
       <div class="eyebrow"><span></span> JavaScript · HTML to PDF</div>
       <h1>Add a PDF<br>download button<span>.</span></h1>
-      <p>Give a receipt, report or invoice its own print layout. One file includes the engine and fonts. It runs in your visitor’s browser.</p>
+      <p>Print a receipt with the styles already on your page or give it a separate print design. One script runs in your visitor’s browser.</p>
       <div class="demo">
         <label for="units">Try it with a different quantity</label>
         <select id="units">
@@ -33,6 +34,7 @@
           <option value="3">3 field journals · $54</option>
           <option value="4">4 field journals · $72</option>
         </select>
+        <label class="match"><input type="checkbox" id="match">Use the page’s styles</label>
         <div class="actions">
           <button type="button" id="make" data-fullbleed="order" data-fullbleed-style="paper" data-fullbleed-file="grove-1042.pdf" disabled>
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Download PDF
@@ -65,13 +67,13 @@
         <p class="note">Enjoy the blank pages.</p>
         <p class="small">Sample receipt · Grove Paper Co.</p>
       </article>
-      <div class="caption">Live HTML &nbsp; / &nbsp; Prints on A5</div>
+      <div class="caption">Live HTML &nbsp; / &nbsp; <span id="mode">A5 print design</span></div>
     </div>
   </section>
   <section id="install">
     <div>
       <h2>Use it on your site</h2>
-      <p>Save <code>fullbleed.js</code> beside your HTML. Give the content an ID and point the button at it. Serve the page over HTTPS or localhost.</p>
+      <p>Save <code>fullbleed.js</code> beside your HTML. Give the content an ID and point the button at it. Remove <code>data-fullbleed-copy-styles</code> to use only the markup and your own print rules. Serve the page over HTTPS or localhost.</p>
       <p class="hosted"><a href="fullbleed.js" download>Download fullbleed.js</a> · <a href="fullbleed-button.zip" download>Get the example ZIP</a><br><small>About 9 MB before compression. <a href="checksums.json">Check the files</a></small></p>
       <p><a href="minimal.html">Try the minimal example</a> · <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/button">API and hosting guide</a></p>
     </div>
@@ -82,14 +84,14 @@
   &lt;p&gt;Field journal · $18.00&lt;/p&gt;
 &lt;/article&gt;
 &lt;button type="button"
-  data-fullbleed="receipt"&gt;
+  data-fullbleed="receipt" data-fullbleed-copy-styles&gt;
   Download PDF
 &lt;/button&gt;
 &lt;script defer src="./fullbleed.js"&gt;&lt;/script&gt;</code></pre>
       <span id="copy-status" role="status"></span>
     </div>
   </section>
-  <footer>Only the selected markup, inline styles and optional print stylesheet go into the document. Use <code>data-fullbleed-skip</code> to omit a section. The renderer does not capture the screen or fetch web images.</footer>
+  <footer>With <code>data-fullbleed-copy-styles</code>, the PDF uses colors, type sizes, spacing and borders from the selected element. Text reflows for the paper size. Use <code>data-fullbleed-skip</code> to omit a section. The renderer does not capture the screen or fetch web images.</footer>
 </main>
 </body>
 </html>

@@ -89,6 +89,59 @@ def verify(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def check_styles(page, button, out):
+    # Change a CSS variable on an ancestor, leaving the source markup untouched.
+    # This has to invalidate the pending download just like a text edit.
+    page.add_style_tag(content="""
+      body { --paper: #174f45 }
+      #receipt { color: white; background: var(--paper); padding: 10px;
+                 border-top: 6px solid #df8540; width: 810px }
+      #receipt p { font-size: 16px; margin: 0 }
+      .invisible { display: none }
+      .collapsed { visibility: hidden }
+    """)
+    page.evaluate(r"""() => {
+      const target = document.getElementById('receipt');
+      target.insertAdjacentHTML('beforeend',
+        '<span class="invisible">Hidden</span><div class="collapsed">Secret</div>' +
+        '<button>Control</button><p class="original">Ready</p>');
+      const original = target.outerHTML;
+      const plain = Fullbleed.prepareElement(target);
+      if (plain.css || !plain.html.includes('Hidden')) throw Error('Defaults changed');
+      const options = { copyStyles: true };
+      const doc = Fullbleed.prepareElement(target, options);
+      if (target.outerHTML !== original || !doc.html.includes('original') ||
+          /Private|Hidden|Secret|Control/.test(doc.html) ||
+          /--paper|810px|url\(/.test(doc.css) || !doc.css.includes('rgb(23, 79, 69)')) {
+        throw Error('Unexpected element snapshot');
+      }
+      for (const fn of [() => Fullbleed.prepareElement(target, { copyStyles: 'false' }),
+                        () => Fullbleed.prepareElement(document.createElement('template'), options),
+                        () => Fullbleed.prepareElement(target.cloneNode(true), options)]) {
+        try { fn(); throw Error('Expected a validation error'); }
+        catch (e) { if (e.code !== 'INVALID_INPUT') throw e; }
+      }
+      const button = document.querySelector('button[data-fullbleed]');
+      button.toggleAttribute('data-fullbleed-copy-styles', true);
+      button.click();
+      document.body.style.setProperty('--paper', '#41205c');
+    }""")
+    expect(page.get_by_role('status')).to_contain_text('document changed', timeout=60000)
+    with page.expect_download() as event:
+        button.click()
+    dest = out / 'styles.pdf'
+    event.value.save_as(dest)
+    text = ' '.join(PdfReader(dest).pages[0].extract_text().split())
+    assert 'Ready' in text and all(t not in text for t in ('Private', 'Hidden', 'Secret', 'Control')), text
+    with pdfium.PdfDocument(dest) as doc:
+        assert len(doc) == 1
+        image = doc[0].render(scale=2).to_pil().convert('RGB')
+        image.save(out / 'styles.png')
+        assert image.getpixel((68, 60)) == (223, 133, 64)
+        assert image.getpixel((61, 82)) == (65, 32, 92)
+    return hashlib.sha256(dest.read_bytes()).hexdigest()
+
+
 def check(browser, package, out):
     build = json.loads((package / 'dist/build.json').read_text('utf8'))
     version = json.loads((ROOT / 'package.json').read_text('utf8'))['version']
@@ -141,7 +194,11 @@ def check(browser, package, out):
             assert sorted(requests) == sorted((k, None, None) for k in assets if k != path), requests
             assert [r[0] for r in pages] == ['/order']
             assert not errors and len(downloads) == 1, (errors, downloads)
-            result = dict(browser=browser, browserVersion=engine.version, version=version,
+            styled = check_styles(page, page.locator('button[data-fullbleed]'), out)
+            assert not errors and len(downloads) == 2, (errors, downloads)
+            assert [r[0] for r in pages] == ['/order']
+            assert all(k in assets and not cookie and not ref for k, cookie, ref in requests)
+            result = dict(styledPdfSha256=styled, browser=browser, browserVersion=engine.version, version=version,
                           integrity=integrity, bytes=len(script), assets=sorted(assets),
                           pdfSha256=verify(dest), rejectedCorruptFont=True, ok=True)
             engine.close()

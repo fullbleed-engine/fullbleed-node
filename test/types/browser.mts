@@ -1,6 +1,11 @@
-import { createRenderer, FullbleedError, version, engineVersion } from 'fullbleed/browser';
+import { createRenderer, prepareElement, FullbleedError, version, engineVersion } from 'fullbleed/browser';
 
 const renderer = createRenderer({ assetBaseUrl: new URL('/fullbleed/', location.href) });
+const card = document.createElement('article');
+const design = prepareElement(card, { copyStyles: true, css: '@page { size: A5 }' });
+renderer.renderPdf({ ...design, previewDpi: 96 });
+// @ts-expect-error Style copying is opt-in with a boolean.
+prepareElement(card, { copyStyles: 'yes' });
 renderer.renderPdf({ html: 'Named font', fonts: [{ name: 'brand.ttf', data: new Uint8Array([1]) }] });
 // @ts-expect-error Named font data must be bytes.
 renderer.renderPdf({ html: 'Named font', fonts: [{ name: 'brand.ttf', data: 'file contents' }] });
