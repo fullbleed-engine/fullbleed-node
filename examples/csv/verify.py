@@ -50,7 +50,7 @@ def inspect_pdf(path, size):
 def project(archive, folder, name, expected, node, size):
     destination = folder / name
     destination.mkdir()
-    scripts = {"render.py", "render.mjs", "table.mjs"}
+    scripts = {"render.py", "render.mjs", "table.mjs", "csv-reader.mjs"}
     allowed = scripts | {"report.html", "print.css", "data.json", "START.md", "LICENSE",
                          "DMSerifDisplay-Regular.ttf", "DMSerifDisplay-OFL.txt", "package.json"}
     with ZipFile(archive) as z:
@@ -62,7 +62,11 @@ def project(archive, folder, name, expected, node, size):
             data = z.read(filename)
             assert PRIVATE.encode() not in data and b"PrivateField" not in data
             if filename in scripts:
-                assert data == (ROOT / filename).read_text(encoding="utf8").encode()
+                directory = ROOT.parents[1] / "src" if filename == "csv-reader.mjs" else ROOT
+                original = (directory / filename).read_text(encoding="utf8")
+                if filename == "table.mjs":
+                    original = original.replace("../../src/csv-reader.mjs", "./csv-reader.mjs")
+                assert data == original.encode()
             with (destination / filename).open("xb") as f:
                 f.write(data)
         if name == "custom":
@@ -248,7 +252,7 @@ def verify(args, base):
         chrome.close()
 
     assert not problems and not errors, (problems, errors)
-    assert {"fullbleed/engine.wasm", "csv/app.js", "csv/table.mjs"} <= observed
+    assert {"fullbleed/engine.wasm", "csv/app.js", "csv/table.mjs", "csv/csv-reader.mjs"} <= observed
     with tempfile.TemporaryDirectory(prefix="fullbleed-csv-test-") as folder:
         package_files(Path(folder))
         project(demo_zip, Path(folder), "sample", sample_text, args.node, A4)

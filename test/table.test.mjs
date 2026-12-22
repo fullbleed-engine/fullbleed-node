@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { renderTablePdf, renderPdf, FullbleedError } from 'fullbleed';
-import { prepareTable } from 'fullbleed/table';
+import { prepareTable, prepareCsv } from 'fullbleed/table';
 
 const require = createRequire(import.meta.url);
 const clip = [{ id: '004', item: 'Ledger <A> & B', count: 2, internal: 'omit' }];
@@ -100,4 +100,49 @@ test('a failed table does not poison later jobs', async () => {
   assert.equal(pages, 1);
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.equal(previews.length, 1);
+});
+
+test('CSV and TSV keep text, quotes and leading zeroes in both module systems', () => {
+  const source = '\ufeff\r\nSKU;"Part; name";Quantity;Cost\r\n0007;"Oak, 6""\r\n<blue> & white";=1+1;PRIVATE\r\n';
+  const columns = ['SKU', 'Quantity', 'Part; name'];
+  const selected = prepareTable([['0007', '=1+1', 'Oak, 6"\n<blue> & white']], { columns });
+  assert.deepEqual(prepareCsv(source, { columns }), selected);
+  assert.deepEqual(require('fullbleed/table').prepareCsv(source, { delimiter: 'semicolon', columns }), selected);
+  assert.deepEqual(prepareCsv('ID\tNotes\tQty\n01\t"two\twords"\t\n'), prepareTable(
+    [['01', 'two\twords', '']], { columns: ['ID', 'Notes', 'Qty'] }));
+  assert.deepEqual(prepareCsv('A;B,C\n"x,y",z\n', { delimiter: 'comma' }), prepareTable(
+    [['x,y', 'z']], { columns: ['A;B', 'C'] }));
+  assert(!selected.html.includes('PRIVATE'));
+  assert(selected.html.includes('&lt;blue&gt; &amp; white'));
+});
+
+test('CSV selections fail closed across schema changes and never treat names as properties', () => {
+  const columns = ['__proto__', 'constructor', '1'];
+  const expected = prepareTable([['A', 'B', 'C']], { columns });
+  assert.deepEqual(prepareCsv('1,Extra,constructor,__proto__\nC,hidden,B,A', { columns }), expected);
+  assert.deepEqual(prepareCsv('__proto__,constructor,1\nA,B,C', { columns }), expected);
+  for (const selection of [[], undefined, null, 'id', ['id', 'id'], ['ID'], [' id'], [0], Array(1)]) {
+    assert.throws(() => prepareCsv('id,secret\n001,PRIVATE', { columns: selection }), /column/i);
+  }
+  for (const source of ['id,id\n1,2', 'id,\n1,2', 'id, \n1,2']) {
+    assert.throws(() => prepareCsv(source, { columns: ['id'] }), /unique, nonempty/);
+  }
+  assert.throws(() => prepareCsv('id\n1', { colums: ['id'] }), /Unknown table option/);
+  assert.throws(() => prepareCsv('ID\n1', { delimiter: 'constructor' }), /separator/);
+  assert.throws(() => prepareCsv(null), /text/);
+  assert.throws(() => prepareCsv('ID\n1', null), /options/);
+});
+
+test('CSV rejects malformed and over-limit input before layout without leaking row data', () => {
+  for (const source of ['A,B\nPRIVATE', 'A\n"CLOSED"PRIVATE', 'A\n"PRIVATE', 'A\nx"PRIVATE', 'A\n\0PRIVATE']) {
+    assert.throws(() => prepareCsv(source), e => !e.message.includes('PRIVATE'));
+  }
+  assert.throws(() => prepareCsv('a;b,c\n1;2,3'), /separator/);
+  assert.throws(() => prepareCsv('A,B\n'), /at least one/);
+  assert.throws(() => prepareCsv('A\n' + 'x'.repeat(481)), /480/);
+  assert.throws(() => prepareCsv('A\n' + '1\n'.repeat(10_001)), /10000/);
+  assert.throws(() => prepareCsv('h,'.repeat(64) + 'id\n1'), /64/);
+  assert.throws(() => prepareCsv('é'.repeat(2_000_001)), /4000000/);
+  const data = 'Item,Price\n' + '0017,10.20\n'.repeat(201);
+  assert(prepareCsv(data).css.includes('"201 rows"'));
 });

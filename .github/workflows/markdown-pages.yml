@@ -6,6 +6,7 @@ on:
       - 'examples/markdown/**'
       - 'examples/photos/**'
       - 'examples/csv/**'
+      - 'src/csv-reader.mjs'
       - 'examples/table/**'
       - 'examples/mui/**'
       - 'examples/recharts/**'

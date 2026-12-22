@@ -9,15 +9,16 @@ const { basename, dirname, join, resolve } = require('node:path');
 const { renderPdf, version, engineVersion } = require('./index.cjs');
 const { sourceLimit, assetLimit } = require('./render-input.cjs');
 
-const help = `Fullbleed ${version} · HTML and Markdown to PDF · Node.js 22+
+const help = `Fullbleed ${version} · HTML, Markdown and CSV to PDF · Node.js 22+
 
   npx fullbleed demo [NEW_DIRECTORY]
   npx fullbleed render INPUT.html [--tailwind] [--css FILE] [-o OUTPUT.pdf]
   npx fullbleed render - -o OUTPUT.pdf
+  npx fullbleed csv INPUT.csv [--column NAME] [--title TEXT] [--landscape]
   npx fullbleed markdown INPUT.md [--theme field|studio|ink] [--paper A4|Letter]
 
 Demo creates fullbleed-demo by default, with a PDF, PNG, template and Node project.
-Render and markdown write beside the input by default. Use - for stdin or stdout.
+Write beside the input by default. Use - for stdin or stdout.
 
   -o, --output FILE   Write a .pdf file or pipe the PDF with -o -
   --force             Replace an existing PDF file
@@ -25,8 +26,15 @@ Render and markdown write beside the input by default. Use - for stdin or stdout
   --tailwind          Compile Tailwind classes in the HTML before rendering
   --font FILE         Add a TTF or OTF font (repeatable for HTML)
   --asset NAME=FILE   Map NAME in Markdown or assets/NAME in HTML (repeatable)
-  --theme STYLE       Markdown theme (field, studio, ink). Default field
-  --paper SIZE        Markdown paper (A4, Letter). Default A4
+  --column NAME       CSV heading to print, repeat in order (default all columns)
+  --delimiter MODE    CSV separator: auto, comma, semicolon or tab
+  --title TEXT        CSV report title
+  --landscape         Print a wide CSV table on landscape paper
+  --compact           Use smaller type and padding for CSV
+  --columns-per-page N  Split CSV after 2 to 8 columns (portrait 5, landscape 7)
+  --repeat-columns N  Carry this many leading columns into each group (default 1)
+  --theme STYLE       Markdown or CSV theme (field, studio, ink). Default field
+  --paper SIZE        Markdown or CSV paper (A4, Letter). Default A4
   --strict-images     Fail on unmapped Markdown images instead of printing labels
   --isolation MODE    Use a worker (default) or a separate process
   --max-pages N       Reject a PDF longer than N pages (default 1000)
@@ -35,6 +43,7 @@ Render and markdown write beside the input by default. Use - for stdin or stdout
   -v, --version       Print the npm package and engine versions
 
 Examples
+  npx fullbleed csv orders.csv --column Order --column Quantity -o pick-list.pdf
   npx fullbleed markdown README.md
   npx fullbleed markdown notes.md --paper Letter --theme studio --asset plot.png=chart.png
   npx fullbleed render invoice.html --css print.css -o order.pdf
@@ -75,24 +84,32 @@ From there, run npm install and then npm start to render again.`);
 
 const options = {
   output: { type: 'string', short: 'o' }, force: { type: 'boolean' }, css: { type: 'string' },
-  asset: { type: 'string', multiple: true }, font: { type: 'string', multiple: true },
   isolation: { type: 'string' }, 'max-pages': { type: 'string' }, 'timeout-ms': { type: 'string' },
 };
 
-const markdownOptions = {
-  ...options, theme: { type: 'string' }, paper: { type: 'string' }, 'strict-images': { type: 'boolean' },
+const assets = { asset: { type: 'string', multiple: true }, font: { type: 'string', multiple: true } };
+const paper = { theme: { type: 'string' }, paper: { type: 'string' } };
+const commands = {
+  render: { kind: 'HTML', ext: /\.html?$/i, flags: { ...options, ...assets, tailwind: { type: 'boolean' } } },
+  markdown: { kind: 'Markdown', ext: /\.(?:md|markdown)$/i,
+    flags: { ...options, ...assets, ...paper, 'strict-images': { type: 'boolean' } } },
+  csv: { kind: 'CSV', ext: /\.(?:csv|tsv)$/i, flags: {
+    ...options, ...paper, column: { type: 'string', multiple: true }, delimiter: { type: 'string' },
+    title: { type: 'string' }, landscape: { type: 'boolean' }, compact: { type: 'boolean' },
+    'columns-per-page': { type: 'string' }, 'repeat-columns': { type: 'string' },
+  } },
 };
 
-function limit(values, name, max) {
+function limit(values, name, max, min = 1) {
   const raw = values[name];
   if (raw === undefined) return undefined;
   const n = Number(raw);
-  if (!/^[0-9]+$/.test(raw) || n < 1 || n > max) usage(`--${name} expects an integer from 1 to ${max}.`);
+  if (!/^[0-9]+$/.test(raw) || n < min || n > max) usage(`--${name} expects an integer from ${min} to ${max}.`);
   return n;
 }
 
-function parseRender(args, markdown) {
-  const flags = markdown ? markdownOptions : { ...options, tailwind: { type: 'boolean' } };
+function parseRender(args, command) {
+  const { kind, ext, flags } = commands[command];
   const { values, positionals, tokens } = parseArgs({ args, options: flags, tokens: true, allowPositionals: true });
   const seen = new Set();
   for (const token of tokens) {
@@ -101,17 +118,29 @@ function parseRender(args, markdown) {
     if (token.value !== undefined && !token.value.trim()) usage(`Empty value for --${token.name}.`);
     seen.add(token.name);
   }
-  const kind = markdown ? 'Markdown' : 'HTML';
   if (positionals.length !== 1 || !positionals[0].trim()) usage(`Supply one ${kind} file or - for stdin.`);
-  if (markdown) {
+  if (command !== 'render') {
     if (values.theme && !['field', 'studio', 'ink'].includes(values.theme)) usage('Choose --theme field, studio or ink.');
     if (values.paper && !['A4', 'Letter'].includes(values.paper)) usage('Choose --paper A4 or Letter.');
+  }
+  if (command === 'markdown') {
     if (values.font?.length > 1) usage('Use one Markdown body font with --font.');
     if (values.font && !/\.(ttf|otf)$/i.test(values.font[0])) usage('Choose a TTF or OTF file with --font.');
   }
+  let table;
+  if (command === 'csv') {
+    const { delimiter, column, landscape, title, compact, theme, paper } = values;
+    if (delimiter && !['auto', 'comma', 'semicolon', 'tab'].includes(delimiter)) {
+      usage('Choose --delimiter auto, comma, semicolon or tab.');
+    }
+    const columnsPerPage = limit(values, 'columns-per-page', 8, 2) ?? (landscape ? 7 : 5);
+    const repeatColumns = limit(values, 'repeat-columns', columnsPerPage - 1, 0);
+    table = { delimiter, ...(column && { columns: column }), title, compact, theme, paper,
+      orientation: landscape ? 'landscape' : 'portrait', columnsPerPage, repeatColumns };
+  }
   const input = positionals[0];
   if (input === '-' && (!values.output || process.stdin.isTTY)) usage(`Pipe ${kind} to stdin and supply --output.`);
-  const output = values.output ?? (input.replace(markdown ? /\.(?:md|markdown)$/i : /\.html?$/i, '') + '.pdf');
+  const output = values.output ?? (input.replace(ext, '') + '.pdf');
   if (output === '-') {
     if (process.stdout.isTTY) usage('Redirect stdout to a file or pipe.');
     if (values.force) usage('--force requires a PDF file.');
@@ -124,11 +153,11 @@ function parseRender(args, markdown) {
   // use a signed 32-bit delay. Reject invalid input before reading stdin.
   const limits = { isolation, maxPages: limit(values, 'max-pages', 0xffffffff),
     timeoutMs: limit(values, 'timeout-ms', 0x7fffffff) };
-  return { ...values, input, output, limits, markdown, kind };
+  return { ...values, input, output, limits, table, command, kind };
 }
 
 async function readInputs(request) {
-  const { input, css, asset = [], font = [], markdown, kind } = request;
+  const { input, css, asset = [], font = [], command, kind } = request;
   const files = [];
   let sourceBytes = 0, assetBytes = 0;
   async function load(path, text = false, stdin = false) {
@@ -159,7 +188,15 @@ async function readInputs(request) {
     if (Object.hasOwn(assets, name)) usage('Duplicate asset name ' + name + '.');
     assets[name] = await load(pair.slice(eq + 1));
   }
-  if (!markdown) {
+  if (command === 'csv') {
+    const { prepareCsv } = require('../dist/table.cjs');
+    try {
+      return { files, job: prepareCsv(source, { ...request.table, css: styles }) };
+    } catch (error) {
+      usage(error.message);
+    }
+  }
+  if (command === 'render') {
     const job = { html: source, css: styles, assets, fonts };
     if (!request.tailwind) return { files, job };
     const { prepareTailwind } = require('../dist/tailwind.cjs');
@@ -223,7 +260,7 @@ async function writePdf(output, force, files, pdf) {
 
 async function main([command, ...args]) {
   if (!command || ['-h', '--help', 'help'].includes(command)
-      || (['render', 'demo', 'markdown'].includes(command) && args.length === 1 && ['-h', '--help'].includes(args[0]))) {
+      || ((command === 'demo' || Object.hasOwn(commands, command)) && args.length === 1 && ['-h', '--help'].includes(args[0]))) {
     return console.log(help);
   }
   if (['--version', '-v'].includes(command)) return console.log(`fullbleed ${version} (engine ${engineVersion})`);
@@ -231,8 +268,8 @@ async function main([command, ...args]) {
     if (args.length > 1 || args[0]?.startsWith('-')) usage('Pass at most one new demo directory.');
     return demo(args[0]);
   }
-  if (command !== 'render' && command !== 'markdown') usage('Choose demo, render or markdown.');
-  const request = parseRender(args, command === 'markdown');
+  if (!Object.hasOwn(commands, command)) usage('Choose demo, render, markdown or csv.');
+  const request = parseRender(args, command);
   const { files, job } = await readInputs(request);
   const { pdf, pages } = await renderPdf({ ...job, ...request.limits });
   await writePdf(request.output, request.force, files, pdf);

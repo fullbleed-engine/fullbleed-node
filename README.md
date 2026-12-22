@@ -1,6 +1,6 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
-Turn data tables, Markdown, HTML and CSS, components or JSX into PDFs and PNG
+Turn CSV files, data tables, Markdown, HTML and CSS, components or JSX into PDFs and PNG
 previews. Fullbleed runs locally with a bundled Rust engine compiled to
 WebAssembly and four font faces. The MIT-licensed package needs no browser,
 Python, Rust compiler, or system fonts.
@@ -9,6 +9,18 @@ Python, Rust compiler, or system fonts.
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
+
+**Have a spreadsheet?** Save it as UTF-8 CSV or TSV with a header row.
+Use Node.js 22 or newer. The first command prints every column to `orders.pdf`.
+The second makes a separate pick list with just two fields, in the order you specify.
+
+```sh
+npx fullbleed csv orders.csv
+npx fullbleed csv orders.csv --column Order --column Quantity -o pick-list.pdf
+```
+
+[Try the CSV editor](https://fullbleed-engine.github.io/fullbleed-node/csv/) ·
+[Use a pipeline or print from JavaScript](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cli.md#print-csv-and-tsv)
 
 **Exporting a table?** Choose the fields you want to share. Headings repeat
 on each page, and wide tables carry the first column onto the next group of

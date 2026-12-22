@@ -43,6 +43,9 @@ export async function buildBrowser(root, manifest) {
   const table = await build({ absWorkingDir: root, entryPoints: ['src/table.js'], outfile: join(root, 'dist/table.js'),
     bundle: true, platform: 'browser', format: 'esm', target: 'es2022', metafile: true, legalComments: 'inline' });
   if (Object.values(table.metafile.outputs).some(item => item.imports.length)) throw new Error('Table authoring must have no runtime imports.');
+  // Keep require() usable on early Node 22 releases without synchronous ESM support.
+  await build({ absWorkingDir: root, entryPoints: ['src/table.js'], outfile: join(root, 'dist/table.cjs'),
+    bundle: true, platform: 'node', format: 'cjs', target: 'node22', legalComments: 'inline' });
   await writeFile(join(root, 'dist/table.d.cts'), await readFile(join(root, 'src/table.d.ts')));
   const runtimeFiles = { 'engine.wasm': manifest.files['dist/engine.wasm'] };
   for (const name of manifest.fonts) runtimeFiles['fonts/' + name] = manifest.files['assets/fonts/' + name];
@@ -73,7 +76,7 @@ export async function buildBrowser(root, manifest) {
     engineVersion: manifest.engineVersion, engineFeatures: manifest.engineFeatures, files };
   await writeFile(join(output, 'asset-manifest.json'), JSON.stringify(publicManifest, null, 2) + '\n');
   const outputs = {};
-  for (const path of ['dist/ui.js', 'dist/jsx-runtime.js', 'dist/button.js', 'dist/table.js', 'dist/table.d.cts']) {
+  for (const path of ['dist/ui.js', 'dist/jsx-runtime.js', 'dist/button.js', 'dist/table.js', 'dist/table.cjs', 'dist/table.d.cts']) {
     const bytes = await readFile(join(root, path));
     outputs[path] = { bytes: bytes.length, sha256: hash(bytes) };
   }

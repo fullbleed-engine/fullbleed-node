@@ -33,7 +33,7 @@ assert(names.includes('src/render-queue.cjs'), 'The Node render queue must ship 
 for (const name of ['src/react.js', 'src/react.d.ts', 'src/element.js', 'src/react-server.cjs',
   'src/react-server.js', 'src/react-server.d.ts', 'dist/react-server.d.cts'])
   assert(names.includes(name), 'Missing React entry point: ' + name);
-for (const name of ['src/table.cjs', 'src/table.js', 'src/table.d.ts', 'dist/table.js', 'dist/table.d.cts'])
+for (const name of ['src/table.cjs', 'src/table.js', 'src/csv-reader.mjs', 'src/table.d.ts', 'dist/table.js', 'dist/table.cjs', 'dist/table.d.cts'])
   assert(names.includes(name), 'Missing table entry point: ' + name);
 for (const name of ['src/batch-report.cjs', 'src/batch.d.ts', 'dist/batch.d.cts'])
   assert(names.includes(name), 'The batch API must ship in the tarball: ' + name);

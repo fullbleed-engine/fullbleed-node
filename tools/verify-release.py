@@ -713,8 +713,14 @@ def verify_cli_evidence(report):
                             for v in [table.get('pdf'), *table['previews']])
                     and len(set(table['previews'])) == 4,
                     'Table PDF or preview evidence is incomplete or differs across installations')
+        if tuple(map(int, report['package_version'].split('.'))) >= (0, 17, 0):
+            csv = result.get('csv')
+            require(isinstance(csv, list) and len(csv) == 4
+                    and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) for v in csv)
+                    and csv[1] == csv[2] and len(set(csv)) == 3,
+                    'CSV selection, reordered TSV or visible edit evidence is missing or inconsistent')
         first = first or result
-        require(result == first, 'CLI demo PDF or PNG differs across installations')
+        require(result == first, 'CLI output differs across installations')
 
 
 def verify_binding(version, run_id, run, release, tag_commit, report):
@@ -916,16 +922,17 @@ def verify_tarball(data, info, report):
             require(archive.extractfile('package/src/tailwind.d.ts').read() == types ==
                     archive.extractfile('package/dist/tailwind.d.cts').read(), 'Tailwind types differ')
         if tuple(map(int, info['version'].split('.'))) >= (0, 16, 0):
+            csv = tuple(map(int, info['version'].split('.'))) >= (0, 17, 0)
             require(package['exports'].get('./table') == {
                 'import': {'types': './src/table.d.ts', 'default': './dist/table.js'},
-                'require': {'types': './dist/table.d.cts', 'default': './src/table.cjs'},
+                'require': {'types': './dist/table.d.cts', 'default': './dist/table.cjs' if csv else './src/table.cjs'},
             }, 'Unexpected table entry points')
-            for path in ['dist/table.js', 'dist/table.d.cts']:
+            for path in ['dist/table.js', 'dist/table.d.cts'] + (['dist/table.cjs'] if csv else []):
                 require(path in names and path in build['files'], 'Missing table file')
                 content = archive.extractfile('package/' + path).read()
                 require(build['files'][path] == {'bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest()},
                         'Packaged table file differs from the build')
-            for path in ['src/table.cjs', 'src/table.js', 'src/table.d.ts']:
+            for path in ['src/table.cjs', 'src/table.js', 'src/table.d.ts'] + (['src/csv-reader.mjs'] if csv else []):
                 require(archive.extractfile('package/' + path).read() ==
                         (Path(__file__).resolve().parents[1] / path).read_bytes(), 'Table source differs')
             require(archive.extractfile('package/src/table.d.ts').read() ==

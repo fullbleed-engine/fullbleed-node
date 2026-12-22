@@ -1,5 +1,5 @@
 import { renderTablePdf } from 'fullbleed';
-import { prepareTable, type TableColumn } from 'fullbleed/table';
+import { prepareCsv, prepareTable, type TableColumn } from 'fullbleed/table';
 
 interface Receipt { order: string; price: number; active: boolean }
 const rows: readonly Receipt[] = [{ order: '003', price: 16, active: true }];
@@ -14,3 +14,9 @@ prepareTable(rows, { columns: ['billing'] });
 renderTablePdf(rows, { columns: [{ header: 'Hello', value: async () => 'async' }] });
 // @ts-expect-error Select fields before exporting
 renderTablePdf(rows, { title: 'Records' });
+
+prepareCsv('ID\n0017', { columns: ['ID'], compact: true, columnsPerPage: 4 });
+// @ts-expect-error CSV selections must use header names.
+prepareCsv('ID\n0017', { columns: [0] });
+// @ts-expect-error Delimiters are named.
+prepareCsv('ID\n0017', { delimiter: ';' });

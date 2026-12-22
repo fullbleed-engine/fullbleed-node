@@ -1,5 +1,8 @@
 # Export a JavaScript table to PDF
 
+Starting from a file? [Print CSV and TSV](cli.md#print-csv-and-tsv) in the terminal
+or use `prepareCsv` with `renderPdf` in a browser or Node.js.
+
 Turn the rows you already use in an application into a paged report. Select
 fields in print order. Extra properties stay out of the prepared document.
 The first column repeats across wide sections so a reader can match each
