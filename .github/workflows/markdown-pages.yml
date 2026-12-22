@@ -12,6 +12,7 @@ on:
       - 'examples/recharts/**'
       - 'examples/pdf-lib/**'
       - 'examples/button/**'
+      - 'examples/html2pdf/**'
       - 'examples/react-print/**'
       - 'examples/tailwind/**'
       - 'tools/react_ticket.py'
@@ -85,6 +86,10 @@ jobs:
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+      - name: Compare HTML exports and test the searchable PDF starter online and offline
+        run: |
+          python examples/html2pdf/prepare.py
+          python examples/html2pdf/verify.py
       - name: Export TanStack Table rows and compare the three browser downloads with Node
         run: |
           npm run build --prefix examples/table -- --hosted

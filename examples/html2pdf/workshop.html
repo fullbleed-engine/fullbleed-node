@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print a workshop pass</title>
+<link rel="stylesheet" href="workshop.css">
+<script defer src="fullbleed.js"></script>
+<script defer src="searchable-pdf.js"></script>
+<script defer src="workshop.js"></script>
+<main>
+  <form class="controls">
+    <label for="reference">Booking</label>
+    <input id="reference" maxlength="14" required pattern="[A-Z0-9\-]+" value="INK-2048">
+    <button type="submit">Download PDF</button>
+    <div id="status" role="status"></div>
+  </form>
+  <div class="frame">
+    <article class="ticket" id="pass">
+      <section class="sheet">
+        <div class="header"><strong>Fleet Press</strong><span>Workshop pass &nbsp; / &nbsp; 01</span></div>
+        <p class="eyebrow">PRINT STUDIO &nbsp; / &nbsp; SPRING SERIES</p>
+        <h1>Print your first zine</h1>
+        <p class="note">Fold, cut and print an eight-page book in two colours.<br>Bring this pass to the front desk on arrival.</p>
+        <div class="facts">
+          <div><span>Saturday, 12 April</span><strong>10 am to 1 pm</strong></div>
+          <div><span>East entrance</span><strong>Studio B</strong></div>
+          <div class="code"><span>Booking</span><strong>INK-2048</strong></div>
+        </div>
+      </section>
+      <div class="next">
+      <section class="sheet">
+        <div class="header"><strong>Fleet Press</strong><span>Studio notes &nbsp; / &nbsp; 02</span></div>
+        <p class="eyebrow">BEFORE YOU ARRIVE</p>
+        <h2>Pack a sketchbook</h2>
+        <p class="note">Bring a few drawings, a small collage or a page of handwritten notes. We supply the paper, ink and tools.</p>
+        <div class="facts">
+          <div><span>Doors open</span><strong>9.45 am</strong></div>
+          <div><span>Pick up prints</span><strong>Studio B</strong></div>
+          <div class="code"><span>Booking</span><strong>INK-2048</strong></div>
+        </div>
+      </section>
+      </div>
+    </article>
+  </div>
+</main>
+</html>
