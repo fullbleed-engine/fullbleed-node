@@ -15,6 +15,9 @@ def assemble(site):
             raise FileNotFoundError("First run python examples/markdown/prepare.py")
     project = {name: (ROOT / name).read_text(encoding="utf8")
                for name in ("START.md", "render.mjs", "render.py", "table.mjs")}
+    # Keep the ZIP runnable from its own directory with the same parser as the CLI.
+    project["csv-reader.mjs"] = (ROOT.parents[1] / "src/csv-reader.mjs").read_text(encoding="utf8")
+    project["table.mjs"] = project["table.mjs"].replace("../../src/csv-reader.mjs", "./csv-reader.mjs")
     project["LICENSE"] = (runtime / "LICENSE.txt").read_text(encoding="utf8")
     project["DMSerifDisplay-OFL.txt"] = (runtime / "fonts/DMSerifDisplay-OFL.txt").read_text(encoding="utf8")
     project["package.json"] = json.dumps({
@@ -22,7 +25,9 @@ def assemble(site):
         "engines": {"node": ">=22"}, "scripts": {"render": "node render.mjs"},
         "dependencies": {"fullbleed": "0.12.1"},
     }, indent=2) + "\n"
-    entries = {name: (ROOT / name).read_bytes() for name in ("index.html", "style.css", "app.js", "table.mjs")}
+    entries = {name: (ROOT / name).read_bytes() for name in ("index.html", "style.css", "app.js")}
+    for name in ("table.mjs", "csv-reader.mjs"):
+        entries[name] = project[name].encode("utf8")
     entries["project.js"] = ("export const project = " + json.dumps(project) + ";\n").encode("utf8")
     output = site / "csv"
     output.mkdir()

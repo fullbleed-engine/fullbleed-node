@@ -39,3 +39,13 @@ export interface PreparedTable {
 
 /** Synchronously format printable rows. Pass the result to any Fullbleed renderPdf method. */
 export function prepareTable<Row extends object>(rows: readonly Row[], options: TableOptions<Row>): PreparedTable;
+
+export interface CsvOptions extends Omit<TableOptions<readonly string[]>, 'columns'> {
+  /** Exact, unique header names in print order. Omit to print all columns. */
+  columns?: readonly string[];
+  /** Detect using the unquoted header by default. */
+  delimiter?: 'auto' | 'comma' | 'semicolon' | 'tab';
+}
+
+/** Format UTF-8 CSV or TSV text as a printable table for renderPdf. */
+export function prepareCsv(source: string, options?: CsvOptions): PreparedTable;

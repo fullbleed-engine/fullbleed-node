@@ -74,6 +74,25 @@ export async function checkInstalledCli(install, cache, packed) {
   }));
   assert.equal(markdown[0], markdown[3]);
   assert.equal(new Set(markdown).size, 3, 'Field, ink and studio must produce distinct output.');
-  return { version: packed.version, markdown, demoPdf: hash(pdf), demoPng: hash(png), isolatedPdf: hash(checked),
+  // The second example selects by heading. Changing the delimiter, order and
+  // hidden values must preserve the PDF. Changing a visible value must not.
+  const orders = 'Order,Item,Quantity,Cost\n0007,"Trays, blue",12,72.00\n0008,"Oak stand",5,95.00\n';
+  await writeFile(join(install, 'orders.csv'), orders, { flag: 'wx' });
+  example(['csv', 'orders.csv']);
+  const selection = ['--column', 'Order', '--column', 'Quantity'];
+  example(['csv', 'orders.csv', ...selection, '-o', 'pick-list.pdf']);
+  const tsv = 'Cost\tQuantity\tItem\tOrder\nPRIVATE\t12\tOther\t0007\nPRIVATE\t5\tOther\t0008\n';
+  await writeFile(join(install, 'reordered.tsv'), tsv, { flag: 'wx' });
+  await writeFile(join(install, 'updated.tsv'), tsv.replace('\t12\t', '\t13\t'), { flag: 'wx' });
+  run('csv', 'reordered.tsv', ...selection, '--isolation', 'process');
+  run('csv', 'updated.tsv', ...selection);
+  const csv = await Promise.all(['orders', 'pick-list', 'reordered', 'updated'].map(async name => {
+    const bytes = await readFile(join(install, name + '.pdf'));
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+    return hash(bytes);
+  }));
+  assert.equal(csv[1], csv[2]);
+  assert.equal(new Set(csv).size, 3);
+  return { version: packed.version, markdown, csv, demoPdf: hash(pdf), demoPng: hash(png), isolatedPdf: hash(checked),
     renderMatches: true, projectMatches: true, browserAssets: true };
 }

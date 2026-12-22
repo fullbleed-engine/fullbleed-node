@@ -23,7 +23,7 @@ test('malformed records and oversized data fail instead of truncating', () => {
   for (const bad of ['A', 'A,B\none', 'A\nx"y', 'A\n"x', 'A\n"x"y', 'A\n\0']) {
     assert.throws(() => parseTable(bad));
   }
-  assert.throws(() => parseTable('é'.repeat(maxBytes / 2 + 1)), /MiB/);
+  assert.throws(() => parseTable('é'.repeat(maxBytes / 2 + 1)), /1048576 bytes/);
   assert.throws(() => parseTable('A\n' + 'a'.repeat(241)), /240/);
   assert.throws(() => parseTable('x,'.repeat(16) + 'y\n0'), /16/);
   const table = 'A\n' + '1\n'.repeat(200);

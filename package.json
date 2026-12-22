@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.16.0",
-  "description": "Generate PDFs from tables, React, Tailwind CSS, HTML and Markdown in Node.js and browsers. Bundled fonts, print CSS, JSX, PNG previews, Cloudflare Workers and a CLI.",
+  "version": "0.17.0",
+  "description": "Generate PDFs from CSV, tables, React, Tailwind CSS, HTML and Markdown in Node.js and browsers. Bundled fonts, print CSS, JSX, PNG previews, Cloudflare Workers and a CLI.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -97,7 +97,7 @@
       },
       "require": {
         "types": "./dist/table.d.cts",
-        "default": "./src/table.cjs"
+        "default": "./dist/table.cjs"
       }
     },
     "./tailwind": {
@@ -195,6 +195,8 @@
     "tailwindcss",
     "tailwind-pdf",
     "pdf-table",
+    "csv-to-pdf",
+    "tsv-to-pdf",
     "json-to-pdf",
     "table-to-pdf"
   ],

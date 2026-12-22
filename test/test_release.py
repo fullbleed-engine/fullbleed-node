@@ -36,6 +36,20 @@ class CliReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Table PDF'):
             release_check.verify_cli_evidence(self.report)
 
+    def test_csv_requires_a_matching_projection_and_a_visible_change(self):
+        self.report['package_version'] = '0.17.0'
+        for row in self.report['installed_matrix']:
+            row['cli'].update(version='0.17.0', isolatedPdf=row['cli']['demoPdf'],
+                              markdown=[key * 64 for key in '1231'], csv=[key * 64 for key in '1223'])
+            row['table'] = dict(pdf='f' * 64, previews=[key * 64 for key in '1234'])
+        release_check.verify_cli_evidence(self.report)
+        for hashes in ['', '1234', '1222', '122x', '122', '1224']:
+            with self.subTest(hashes=hashes):
+                report = copy.deepcopy(self.report)
+                report['installed_matrix'][-1]['cli']['csv'] = [v * 64 for v in hashes]
+                with self.assertRaisesRegex(ValueError, 'CSV selection|CLI output'):
+                    release_check.verify_cli_evidence(report)
+
     def test_matching_nine_installations(self):
         release_check.verify_cli_evidence(self.report)
 

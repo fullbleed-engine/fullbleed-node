@@ -1,7 +1,7 @@
 # Generate a PDF with npx
 
 You need Node.js 22 or newer. From the directory where you want the sample project,
-run this once with the 0.10.0 release.
+run this once to create an editable invoice.
 
 ```sh
 npx fullbleed@0.10.0 demo
@@ -11,6 +11,86 @@ Open `fullbleed-demo/invoice.pdf` for the finished Northstar invoice or
 `fullbleed-demo/page-1.png` for a 96 dpi preview. The example uses fictional
 data and fonts included in the package. Pick a new directory with
 `npx fullbleed@0.10.0 demo my-invoice` if the first one already exists.
+
+## Print CSV and TSV
+
+Available in Fullbleed 0.17.0. Try the [CSV editor](https://fullbleed-engine.github.io/fullbleed-node/csv/)
+or save this as `orders.csv` in UTF-8.
+
+```csv
+Order,Item,Quantity,Cost
+0007,"Trays, blue",12,72.00
+0008,"Oak stand",5,95.00
+```
+
+```sh
+npx fullbleed@0.17.0 csv orders.csv
+npx fullbleed@0.17.0 csv orders.csv --column Order --column Quantity -o pick-list.pdf
+```
+
+Open `orders.pdf` for all four columns. In `pick-list.pdf` look for `0007` and `12`.
+The order number keeps its leading zeros. The item names and costs stay out.
+Use `--column` once per heading in the order you want to share. Match names
+exactly, including case and spaces. Blank or duplicate headings, an unknown
+selection and ragged rows stop the export. If a later file changes the order
+of its columns, the same command still selects by name.
+
+For a weekly report, give the table a title and choose a print layout.
+
+```sh
+npx fullbleed@0.17.0 csv orders.csv --title "Weekly dispatch" --landscape --paper Letter --theme studio --compact -o weekly.pdf
+```
+
+Use `--theme field` for green headings, `studio` for violet or `ink` for
+monochrome. Add `--css print.css` to override the [table styles](tables.md).
+The table repeats its headings on later pages. Wide reports split after
+five columns in portrait or seven in landscape. Set `--columns-per-page`
+to 2 through 8. The first selected column repeats in each new group by
+default. Set `--repeat-columns 0` for no repeats or choose a count below
+the group width and no larger than the selection.
+
+### Print a pipeline
+
+In a POSIX shell, supply the input with `-` and the destination with `-o`.
+Use `-o -` for binary stdout. CLI errors go to stderr. A failed render leaves
+existing output files intact. Pass `--force` to replace a previous PDF on success.
+
+```sh
+printf 'Code\tBay\n0017\tC2\n' | npx fullbleed@0.17.0 csv - --delimiter tab -o bins.pdf
+```
+
+### Use CSV in JavaScript
+
+With `npm install fullbleed@0.17.0`, save this as `pick-list.mjs` and run
+`node pick-list.mjs`. Use a fresh output path. The same `prepareCsv` call
+works in a browser with `await file.text()` and the [browser renderer](browser.md).
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { renderPdf } from 'fullbleed';
+import { prepareCsv } from 'fullbleed/table';
+
+const text = await readFile('orders.csv', 'utf8');
+const input = prepareCsv(text, { columns: ['Order', 'Quantity'] });
+const { pdf } = await renderPdf(input);
+await writeFile('from-api.pdf', pdf, { flag: 'wx' });
+```
+
+`prepareCsv(text, options)` takes the [table layout options](tables.md)
+with `columns` as an optional list of heading strings. Omit the list to
+include every column. A supplied list must contain at least one name.
+Set `delimiter` or `--delimiter` to `comma`, `semicolon` or `tab` to override
+automatic detection from the first nonblank record. Quote fields containing
+a separator, line break or double quote. Double a literal quote inside the
+field. Formulas and HTML print as text.
+
+Use a header and 1 to 10,000 data rows with up to 64 columns. Headings
+allow 80 characters and three lines, cells 480 characters and twelve lines.
+The reader checks the whole input, including unselected fields. The CLI
+limits the input and CSS together to 4,000,000 UTF-8 bytes. The generated
+HTML and CSS also have a 4,000,000-byte limit. Split large files into
+batches if needed. Inspect the PDF before sharing, especially for unusually
+long values or glyphs outside the bundled fonts.
 
 ## Use Tailwind CSS
 
@@ -152,7 +232,7 @@ printf '%s' '<h1>Order 482</h1>' | npx fullbleed@0.10.0 render - -o order.pdf
 Check the exit code before using the result. Errors go to stderr. Use a named
 output instead of shell redirection when preserving an existing file matters.
 
-Use `npx fullbleed@0.10.0 --help` to see the available options. Versions through
+Use `npx fullbleed@0.17.0 --help` to see the available options. Versions through
 0.9.6 selected the browser asset copier when npm inferred the only executable.
 If you use the browser SDK, run `npx fullbleed-browser-assets public/fullbleed`
 from a project with `fullbleed` installed. The [browser instructions](browser.md)

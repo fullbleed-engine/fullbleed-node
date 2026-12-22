@@ -6,6 +6,7 @@ import { mkdtemp, readFile, writeFile, rm, readdir, link } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { prepareTable } from 'fullbleed/table';
 import { renderPdf, version } from '../src/index.js';
 
 const cli = fileURLToPath(new URL('../src/cli.cjs', import.meta.url));
@@ -37,9 +38,9 @@ async function fixture(t) {
 
 test('help, version and unknown commands never create output', async t => {
   const { run, list } = await fixture(t);
-  for (const args of [[], ['--help'], ['render', '-h'], ['markdown', '--help']]) assert.match(run(args).toString(), /npx fullbleed demo/);
+  for (const args of [[], ['--help'], ['render', '-h'], ['markdown', '--help'], ['csv', '-h']]) assert.match(run(args).toString(), /npx fullbleed demo/);
   assert(run(['-v']).toString().includes(version));
-  run(['install'], { error: /Choose demo, render or markdown/ });
+  run(['install'], { error: /Choose demo, render, markdown or csv/ });
   run(['demo', '--force'], { error: /directory/ });
   assert.deepEqual(await list(), []);
 });
@@ -200,5 +201,60 @@ test('Markdown validates options before opening files and HTML rejects Markdown 
   run(['render', 'missing.html', '--theme', 'field'], { error: /theme/, status: 2 });
   run(['markdown', '-'], { input: '# Notes', error: /supply --output/, status: 2 });
   run(['markdown', '-', '-o', '-'], { input: ' ', error: /nonempty Markdown/ });
+  assert.deepEqual(await list(), []);
+});
+
+test('csv prints only requested columns even after reordering, with custom paper and CSS', async t => {
+  const { run, save, read } = await fixture(t);
+  const css = '.fb-title { color: #803b10; }';
+  await save('print.css', css);
+  const title = 'Warehouse pick list';
+  const columns = ['Code', 'Item name', 'Note'];
+  const flags = ['--title', title, '--paper', 'Letter', '--css', 'print.css', '--theme', 'studio',
+    '--compact', '--landscape', '--columns-per-page', '2', '--repeat-columns', '1',
+    ...columns.flatMap(name => ['--column', name])];
+  await save('Orders.June.CSV', '\ufeffCode,Item name,Private,Note\r\n0007,"Oak, 4""\",HIDDEN,"Left\r\nSide"\r\n');
+  assert.match(run(['csv', 'Orders.June.CSV', ...flags]).toString(), /Orders.June.pdf · 2 pages/);
+  const result = await renderPdf(prepareTable([['0007', 'Oak, 4"', 'Left\nSide']], {
+    columns, title, theme: 'studio', paper: 'Letter', orientation: 'landscape', compact: true,
+    columnsPerPage: 2, repeatColumns: 1, css,
+  }));
+  assert.deepEqual(await read('Orders.June.pdf'), result.pdf);
+  run(['csv', 'Orders.June.CSV', ...flags], { error: /exists/, status: 2 });
+  const input = 'Private\tNote\tItem name\tCode\nCHANGED\t"Left\nSide"\t"Oak, 4""\"\t0007\n';
+  assert.deepEqual(run(['csv', '-', '-o', '-', '--delimiter', 'tab', ...flags, '--isolation', 'process'],
+    { input }), result.pdf);
+  run(['csv', 'Orders.June.CSV', ...flags, '--max-pages', '1', '--force'], { error: /page/i });
+  assert.deepEqual(await read('Orders.June.pdf'), result.pdf);
+});
+
+test('csv and tsv defaults, zero repeated columns and automation safeguards', async t => {
+  const { run, save, read } = await fixture(t);
+  await save('test.tsv', 'A\tB\tC\r1\t2\t3\r');
+  run(['csv', 'test.tsv']);
+  const result = await renderPdf(prepareTable([['1', '2', '3']], { columns: ['A', 'B', 'C'] }));
+  assert.deepEqual(await read('test.pdf'), result.pdf);
+  run(['csv', 'test.tsv', '--columns-per-page', '2', '--repeat-columns', '0', '--force']);
+  assert.notDeepEqual(await read('test.pdf'), result.pdf);
+  await save('input.pdf', 'A;B\n01;02');
+  run(['csv', 'input.pdf', '--force', '-o', 'input.pdf'], { error: /Refusing/, status: 2 });
+  assert.equal((await read('input.pdf')).toString(), 'A;B\n01;02');
+});
+
+test('csv rejects invalid flags before opening files and invalid data before writing a PDF', async t => {
+  const { run, list } = await fixture(t);
+  for (const [args, error] of [
+    [['--delimiter', '|'], /delimiter/], [['--column', '  '], /Empty/],
+    [['--title', 'A', '--title', 'B'], /Duplicate/], [['--columns-per-page', '1'], /2 to 8/],
+    [['--repeat-columns', '5'], /0 to 4/], [['--repeat-columns', '-1'], /repeat-columns/],
+    [['--paper', 'B5'], /paper/], [['--theme', 'blue'], /theme/],
+    [['--font', 'a.ttf'], /font/], [['--asset', 'a=b'], /asset/], [['--tailwind'], /tailwind/],
+  ]) run(['csv', 'absent.csv', ...args], { error, status: 2 });
+  run(['csv', '-'], { input: 'ID\n01', error: /output/, status: 2 });
+  for (const [input, error] of [['ID,ID\n1,2', /unique/], ['ID,Cost\n1', /Record 2/],
+    ['ID\n"missing', /quoted/], ['ID\n2', /missing/]]) {
+    run(['csv', '-', '-o', 'out.pdf', '--column', 'Code'], { input, error, status: 2 });
+  }
+  run(['csv', '-', '-o', 'out.pdf'], { input: Buffer.from([0xfe, 0xff]), error: /utf-8/i });
   assert.deepEqual(await list(), []);
 });
