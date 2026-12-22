@@ -3,11 +3,16 @@ const get = id => document.getElementById(id);
 if (location.protocol === 'file:') document.body.classList.add('offline');
 
 function update() {
+  const copy = get('match').checked;
+  get('make').toggleAttribute('data-fullbleed-copy-styles', copy);
+  get('make').dataset.fullbleedStyle = copy ? 'sheet' : 'paper';
+  get('mode').textContent = copy ? 'Page styles on A5' : 'A5 print design';
   const n = Number(get('units').value);
   get('count').textContent = String(n);
   get('line').textContent = '$' + (n * 18).toFixed(2);
   get('total').textContent = '$' + (n * 18 + 14).toFixed(2);
 }
+get('match').addEventListener('change', update);
 get('units').addEventListener('change', update);
 update();
 get('make').disabled = !window.Fullbleed;

@@ -9,7 +9,7 @@ const workerSource = __BUTTON_WORKER__;
 const packageRoot = __BUTTON_HOSTED__ && /^https?:/.test(document.currentScript?.src)
   ? new URL('../', document.currentScript.src).href : undefined;
 const invalid = message => { throw new FullbleedError('INVALID_INPUT', message); };
-const { markup, filename, download } = elementTools(invalid);
+const { prepareElement, filename, download } = elementTools(invalid);
 
 async function renderPdf(options) {
   checkBrowser();
@@ -23,8 +23,8 @@ async function renderPdf(options) {
   }
 }
 
-async function renderElement(element, options = {}) {
-  return renderPdf({ ...options, html: markup(element, options?.assets) });
+async function renderElement(element, { copyStyles, css, assets, ...options } = {}) {
+  return renderPdf({ ...options, ...prepareElement(element, { copyStyles, css, assets }) });
 }
 
 function uniqueId(id) {
@@ -46,7 +46,8 @@ function snapshot(button) {
     if (!(style instanceof HTMLStyleElement)) invalid('Set data-fullbleed-style to the ID of a style element.');
     css = style.textContent;
   }
-  return { html: markup(element), css, name: filename(button.dataset.fullbleedFile ?? 'document.pdf') };
+  const copyStyles = button.hasAttribute('data-fullbleed-copy-styles');
+  return { ...prepareElement(element, { css, copyStyles }), name: filename(button.dataset.fullbleedFile ?? 'document.pdf') };
 }
 
 const states = new WeakMap();
@@ -86,7 +87,7 @@ async function print(button) {
 }
 
 if (!('Fullbleed' in window)) {
-  window.Fullbleed = Object.freeze({ version: __BUTTON_VERSION__, engineVersion, renderPdf, renderElement, download, FullbleedError });
+  window.Fullbleed = Object.freeze({ version: __BUTTON_VERSION__, engineVersion, renderPdf, prepareElement, renderElement, download, FullbleedError });
   document.addEventListener('click', event => {
     const button = event.target.closest?.('button[data-fullbleed]');
     if (!button || event.defaultPrevented) return;

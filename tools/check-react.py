@@ -101,7 +101,49 @@ def check_certificate(page, address, public, out):
                 cliPdf=sha256(cli.stdout).hexdigest(), preview=sha256(bytes(png)).hexdigest())
 
 
-def check(browser, public, version, out):
+def check_copied_styles(page, address, public, out):
+    # Resolve imports from the isolated tarball consumer. Keep test-only files
+    # out of the hosted React download.
+    fixture = ROOT / 'test/fixtures/react-styles.jsx'
+    subprocess.run(['node', '-e', """
+      const contents = require('node:fs').readFileSync(process.argv[1], 'utf8');
+      require('esbuild').buildSync({ stdin: { contents, loader: 'jsx', resolveDir: process.cwd() },
+        bundle: true, jsx: 'automatic', outfile: 'public/styles.js' });
+    """, fixture], cwd=public.parent, check=True, timeout=90)
+    (public / 'styles.html').write_text(
+        '<!doctype html><div id="app"></div><script src="styles.js"></script>', 'utf8')
+    page.goto(address + 'styles.html')
+    button = page.get_by_role('button', name='Download PDF')
+    expect(button).to_be_enabled()
+    assert not button.evaluate("btn => btn.hasAttribute('copystyles')")
+    button.evaluate("""btn => {
+      btn.click();
+      document.body.style.setProperty('--paper', '#41205c');
+    }""")
+    expect(page.get_by_role('alert')).to_contain_text('document changed')
+    with page.expect_download() as pending:
+        button.click()
+    path = out / 'order.pdf'
+    pending.value.save_as(path)
+    page.get_by_role('button', name='Check hook').click()
+    page.wait_for_function('() => !!window.example')
+    job = page.evaluate('window.example.job')
+    assert 'Internal' not in job['html'] and 'rgb(65, 32, 92)' in job['css']
+    assert path.read_bytes() == bytes(page.evaluate('window.example.pdf'))
+    text = PdfReader(path).pages[0].extract_text()
+    assert 'Canvas print' in text and '$45.00' in text and 'Internal' not in text
+    # Apply the browser snapshot directly through the installed Node API.
+    script = """
+      const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+      require('fullbleed').renderPdf(input).then(({pdf}) => process.stdout.write(pdf));
+    """
+    result = subprocess.run(['node', '-e', script], cwd=public.parent, input=json.dumps(job).encode(),
+                            stdout=subprocess.PIPE, check=True, timeout=90)
+    assert result.stdout == path.read_bytes()
+    return sha256(result.stdout).hexdigest()
+
+
+def check(browser, public, version, out, *, packed):
     out.mkdir(exist_ok=True, parents=True)
     reference = (public / 'ticket.pdf').read_bytes()
     first = inspect(reference, 'Ellis Parker', 'B07')
@@ -178,6 +220,10 @@ def check(browser, public, version, out):
         certificate = check_certificate(page, address, public, out)
         assert downloads[-3:] == ['certificate.pdf', 'certificate.pdf', 'certificate.html'], downloads
         (out / 'tailwind.json').write_text(json.dumps(certificate, indent=2) + '\n', 'utf8')
+        if packed:
+            styles = check_copied_styles(page, address, public, out)
+            assert downloads[-1:] == ['order.pdf'] and len(downloads) == 6
+            (out / 'copied-styles.json').write_text(json.dumps(dict(pdfSha256=styles)) + '\n', 'utf8')
         assert not errors, errors
         assert all(url.startswith((address, 'blob:', 'data:')) for url in requests)
         engine.close()
@@ -195,4 +241,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     directory, version = prepare(publish=args.publish)
     output = ROOT / ('examples/markdown/output/checks' if args.publish else 'output')
-    check(args.browser, directory, version, output / ('react-ticket-' + args.browser))
+    check(args.browser, directory, version, output / ('react-ticket-' + args.browser), packed=not args.publish)

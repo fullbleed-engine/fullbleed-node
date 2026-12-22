@@ -16,7 +16,7 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(ROOT.parent / "markdown"))
 from pinned import PACKAGES, fetch, member
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 def inputs(work: Path) -> None:
@@ -66,11 +66,14 @@ def build(site: Path) -> None:
         script = (work / "fullbleed.js").read_bytes()
         integrity = "sha384-" + base64.b64encode(sha384(script).digest()).decode()
         css = (ROOT / "print.css").read_text("utf-8").strip()
+        sheet = "@page { size: A5; margin: 12mm } table { width: 100% }"
+        sheet_hash = "sha256-" + base64.b64encode(sha256(sheet.encode()).digest()).decode()
         style_hash = "sha256-" + base64.b64encode(sha256(css.encode()).digest()).decode()
 
         def html(name):
             content = (ROOT / name).read_text("utf-8")
-            return content.replace("{{PRINT_CSS}}", css).replace("{{STYLE_HASH}}", style_hash).encode()
+            return (content.replace("{{PRINT_CSS}}", css).replace("{{STYLE_HASH}}", style_hash)
+                    .replace("{{SHEET_CSS}}", sheet).replace("{{SHEET_HASH}}", sheet_hash).encode())
 
         entries = {"fullbleed.js": script, "index.html": html("index.html"),
                    "demo.css": (ROOT / "demo.css").read_text("utf-8").encode(), "demo.js": (ROOT / "demo.js").read_text("utf-8").encode(),

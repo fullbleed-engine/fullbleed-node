@@ -10,6 +10,12 @@ Python, Rust compiler, or system fonts.
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
 
+**Already styled your page?** [Try the receipt](https://fullbleed-engine.github.io/fullbleed-node/button/)
+and check **Use the page’s styles**. Add `data-fullbleed-copy-styles` to the
+[HTML button](#use-it-in-a-browser) or use `<PdfDownloadButton targetRef={ref} copyStyles />`
+in React. The PDF keeps selected colors, type sizes, borders, padding and flex
+alignment. Text reflows to fit the paper. [What gets copied](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#reuse-the-pages-styles)
+
 **Have a spreadsheet?** Save it as UTF-8 CSV or TSV with a header row.
 Use Node.js 22 or newer. The first command prints every column to `orders.pdf`.
 The second makes a separate pick list with just two fields, in the order you specify.
@@ -290,7 +296,8 @@ under `/fullbleed/` over HTTPS or localhost. Include one classic script.
 
 ```html
 <article id="order"><h1>Order 1042</h1><p>Field journal · $18.00</p></article>
-<button type="button" data-fullbleed="order" data-fullbleed-file="order.pdf">
+<button type="button" data-fullbleed="order" data-fullbleed-copy-styles
+        data-fullbleed-file="order.pdf">
   Download PDF
 </button>
 <script defer src="/fullbleed/dist/button.js"></script>
@@ -298,8 +305,9 @@ under `/fullbleed/` over HTTPS or localhost. Include one classic script.
 
 Clicking the button loads the engine and four fonts from the package host,
 checks their hashes and renders the selected markup in a worker. Fullbleed
-sends no document data to that host. Use `data-fullbleed-style` to select a
-print stylesheet by ID. [Hosting and privacy](docs/browser.md#hosting-the-button)
+sends no document data to that host. Remove `data-fullbleed-copy-styles` to
+use the default markup and inline styles. Add `data-fullbleed-style` to choose
+a print stylesheet by ID. Keep private data outside the selected element. [Hosting and privacy](docs/browser.md#hosting-the-button)
 
 ### With a bundler
 

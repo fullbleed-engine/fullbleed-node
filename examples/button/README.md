@@ -43,6 +43,18 @@ button has `role="status"` and can be styled with `[data-fullbleed-status]`.
 The button checks the markup, print CSS and filename again before saving.
 If they changed during rendering, click again to get a fresh PDF.
 
+### Print with the page’s existing styles
+
+Check **Use the page’s styles** on the receipt. To do this on your own page,
+add `data-fullbleed-copy-styles` to the button. Keep `data-fullbleed-style`
+for paper size, margins and overrides. For JavaScript, use
+`Fullbleed.renderElement(element, { copyStyles: true })`. To inspect or reuse
+the HTML and CSS, call `Fullbleed.prepareElement(element, { copyStyles: true })`.
+
+The opt-in mode reads selected computed colors, type sizes, spacing, borders
+and flex alignment from a mounted element. The text reflows for print.
+[Included styles and limitations](../../docs/browser.md#reuse-the-pages-styles)
+
 ### Choose what goes into the PDF
 
 - The renderer receives the element's HTML, including its classes and inline

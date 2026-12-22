@@ -2,7 +2,8 @@
 
 Extract this folder. Open `minimal.html` to try the smallest example, or
 `index.html` to edit the quantity and download a styled A5 receipt. Open
-the PDF in a reader and search for "Field journal".
+the PDF in a reader and search for "Field journal". Check **Use the page’s
+styles** to try printing with the colors, spacing and type sizes on screen.
 
 ## Use on your site
 
@@ -17,9 +18,10 @@ the PDF in a reader and search for "Field journal".
    `python -m http.server 8000 --bind 127.0.0.1` in the extracted folder,
    then visit http://127.0.0.1:8000/.
 
-The script reads the selected markup at click time. Styles from the rest of
-your site, computed layout, controls and browser state are outside the print
-template. Use `data-fullbleed-skip` to remove private or screen-only content.
+The script reads the selected markup at click time. For a mounted article
+or div, add `data-fullbleed-copy-styles` to the button to include selected
+computed styles. Text reflows for the paper size. Provide fonts and images
+separately. Templates use explicit print CSS. Use `data-fullbleed-skip` to remove private or screen-only content.
 Do not rely on screen CSS to hide private text. Use inline SVG or embedded
 pictures. The renderer makes no image requests. The button allows 40 pages.
 

@@ -27,6 +27,8 @@ h1 span { color: #c74925 }
 .demo { margin-top: 32px; max-width: 370px }
 label { font-size: 14px; font-weight: 650 }
 select, #make { width: 100%; margin-top: 8px; min-height: 49px; background: white; font-size: 16px }
+.match { display: flex; gap: 9px; margin-top: 13px; align-items: center; cursor: pointer }
+.match input { width: 18px; height: 18px; accent-color: #15493f; margin: 0 }
 #make { margin-top: 12px; background: #15493f; color: white; gap: 10px; justify-content: center; border-color: transparent; font-weight: 660 }
 #make:hover { background: #0c362d }
 #make[aria-busy=true], button:disabled { opacity: .7; cursor: progress }
