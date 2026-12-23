@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Make a résumé PDF from JSON Resume. Edit experience, preview A4 or Letter pages and download your PDF, HTML and runnable Node.js project locally, without an account.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>JSON Resume to PDF · Fullbleed</title>
+<link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/resume/">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M5 14v5h14v-5M12 15V4m-5 5 5-5 5 5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M5 16v4h14v-4M12 4v11m-5-5 5 5 5-5"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h6M14 3v5h5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5M10 7v6m-3-3h6"/></symbol>
+</svg>
+<header>
+  <div class="wordmark"><img src="./mark.svg" width="32" height="32" alt="">Fullbleed</div>
+  <h1>Résumé studio</h1>
+  <div class="actions">
+    <button id="open"><svg aria-hidden="true"><use href="#upload"/></svg>Open JSON</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <details id="exports">
+      <summary>Save as<svg aria-hidden="true"><use href="#arrow"/></svg></summary>
+      <div class="menu">
+        <button id="json" disabled>Resume JSON</button>
+        <button id="html" disabled>Styled HTML</button>
+        <button id="project" disabled>Node project ZIP</button>
+        <p>JSON and ZIP include all fields in your file, even fields omitted from the page.</p>
+      </div>
+    </details>
+    <button id="pdf" class="primary" disabled><svg aria-hidden="true"><use href="#down"/></svg>Download PDF</button>
+  </div>
+</header>
+<div class="mobile" aria-label="Workspace">
+  <button id="edit" aria-pressed="true">Edit</button><button id="preview" aria-pressed="false">Preview</button>
+</div>
+<main>
+  <section class="panel" aria-label="Edit résumé">
+    <div class="controls">
+      <div class="topline">
+        <h2>Design</h2>
+        <select id="paper" aria-label="Paper size"><option>A4</option><option>Letter</option></select>
+      </div>
+      <div class="designs" role="group" aria-label="Template">
+        <button data-theme="atelier" aria-pressed="true">
+          <svg viewBox="0 0 100 48" aria-hidden="true"><path fill="#153d37" d="M5 7h37v6H5zM5 18h21v2H5z"/><circle cx="84" cy="9" r="6" fill="#e76c44"/><path fill="#153d37" d="M70 22v-8a9 9 0 0 1 18 0v8h-6v-7a3 3 0 0 0-6 0v7z"/><path d="M84 22v-5a6 6 0 0 1 12 0v5" fill="#91b7a8"/><path fill="#a63c22" d="M5 30h23v3H5z"/><path stroke="#b8c2bf" stroke-width="2" d="M5 38h90M5 43h71"/></svg>
+          Atelier
+        </button>
+        <button data-theme="signal" aria-pressed="false">
+          <svg viewBox="0 0 100 48" aria-hidden="true"><path fill="#3459c5" d="M5 5h4v16H5zM14 17h27v3H14zM5 29h90v2H5z"/><path fill="#1e2e4e" d="M14 6h53v7H14z"/><path stroke="#b1b9ce" stroke-width="2" d="M5 37h86M5 42h55"/></svg>
+          Signal
+        </button>
+        <button data-theme="classic" aria-pressed="false">
+          <svg viewBox="0 0 100 48" aria-hidden="true"><path fill="#383734" d="M5 7h50v5H5zM5 16h24v3H5zM5 25h90v1H5zM5 30h22v3H5z"/><path stroke="#b7b7b4" stroke-width="2" d="M5 38h90M5 43h77"/></svg>
+          Classic
+        </button>
+      </div>
+      <div class="topline sourcebar">
+        <div class="switch" role="group" aria-label="Input mode">
+          <button id="fields" aria-pressed="true">Fields</button><button id="code" aria-pressed="false">JSON</button>
+        </div>
+        <button class="quiet" id="blank">Start blank</button><button class="quiet" id="example">Example</button>
+      </div>
+      <div id="alert" role="alert" hidden></div>
+      <div id="form"></div>
+      <div id="raw" hidden>
+        <label for="source">JSON Resume</label>
+        <textarea id="source" aria-label="JSON Resume" spellcheck="false" autocomplete="off" autocapitalize="off" rows="22"></textarea>
+        <button id="format">Format JSON</button>
+      </div>
+      <p class="note">Photos, metadata, custom fields and unsupported extensions stay in JSON only. Links print as text. Review your PDF before sharing.</p>
+      <div class="local"><svg aria-hidden="true"><use href="#lock"/></svg>Edited on your device. Save before closing.</div>
+      <div class="links"><a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/resume" target="_blank" rel="noreferrer">Code and instructions ↗</a>
+        <a href="https://docs.fullbleed.dev/" target="_blank" rel="noreferrer">Fullbleed docs ↗</a></div>
+    </div>
+  </section>
+  <section class="canvas" aria-label="PDF preview">
+    <div class="bar">
+      <div class="meta"><svg aria-hidden="true"><use href="#doc"/></svg><span id="status" role="status">Preparing PDF…</span></div>
+      <div class="pager">
+        <button id="prev" aria-label="Previous page" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span id="count">– / –</span>
+        <button id="next" aria-label="Next page" disabled><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <button id="enlarge" aria-label="Enlarge preview" aria-pressed="false" disabled><svg aria-hidden="true"><use id="sizeIcon" href="#zoom"/></svg></button>
+    </div>
+    <div id="desk" tabindex="0" aria-label="Rendered page">
+      <img id="page" alt="" hidden>
+      <div id="empty"><img src="./mark.svg" alt="" width="40" height="40"><p id="description">Loading the local print engine…</p><button id="retry" hidden>Try again</button></div>
+    </div>
+    <div class="foot"><span id="version">PDF preview</span><button id="zip" disabled>Download Node project ↗</button></div>
+  </section>
+</main>
+<noscript>Enable JavaScript to use the editor or <a href="project.zip">download the example project</a>.</noscript>
+</body>
+</html>

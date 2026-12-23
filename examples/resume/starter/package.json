@@ -1,0 +1,17 @@
+{
+  "name": "jsonresume-theme-fullbleed",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "theme.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "pdf": "node render.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.18.0"
+  }
+}

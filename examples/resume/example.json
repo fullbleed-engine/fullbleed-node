@@ -1,0 +1,63 @@
+{
+  "basics": {
+    "name": "Mara Ellis",
+    "label": "Exhibition designer",
+    "email": "mara@example.org",
+    "url": "https://mara.example.org",
+    "location": {
+      "city": "Oakland",
+      "region": "CA"
+    },
+    "summary": "I design exhibitions that make natural history tangible. My work takes a gallery from its first cardboard model to opening day, with a focus on tactile interpretation and accessible wayfinding."
+  },
+  "work": [
+    {
+      "name": "Tidepool Museum",
+      "position": "Senior exhibition designer",
+      "location": "San Francisco, CA",
+      "startDate": "2022-04",
+      "highlights": [
+        "Led the design of Shoreline, a 6,400 sq ft permanent gallery built around a walkable relief map of the Bay.",
+        "Tested tactile exhibits with 48 visitors and a local low-vision advisory group before committing to fabrication.",
+        "Cut material costs by 18% with a modular display system shared by three rotating exhibitions."
+      ]
+    },
+    {
+      "name": "Pine & Field Studio",
+      "position": "Spatial designer",
+      "location": "Oakland, CA",
+      "startDate": "2018-06",
+      "endDate": "2022-03",
+      "highlights": [
+        "Designed a traveling exhibit on California pollinators that packed into six reusable cases and toured 14 public libraries.",
+        "Produced construction drawings and worked with fabricators to deliver a new children's gallery on a 12-week schedule."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "A field guide to sound",
+      "entity": "East Bay Listening Club",
+      "endDate": "2024",
+      "description": "Built a portable listening station with a raised map, hand-drawn species plates and field recordings from six local wetlands."
+    }
+  ],
+  "education": [
+    {
+      "institution": "Pacific School of Design",
+      "studyType": "BFA",
+      "area": "Industrial Design",
+      "endDate": "2018"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Practice",
+      "keywords": ["Spatial planning", "Wayfinding", "Prototyping", "Visitor research"]
+    },
+    {
+      "name": "Tools",
+      "keywords": ["Rhino", "Vectorworks", "Adobe Illustrator", "InDesign"]
+    }
+  ]
+}

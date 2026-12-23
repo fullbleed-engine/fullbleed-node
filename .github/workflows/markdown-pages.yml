@@ -7,6 +7,7 @@ on:
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/labels/**'
+      - 'examples/resume/**'
       - 'src/csv-reader.mjs'
       - 'examples/table/**'
       - 'examples/mui/**'
@@ -94,6 +95,11 @@ jobs:
           echo "$TYPST_SHA256  $RUNNER_TEMP/typst.tar.xz" | sha256sum --check
           tar -xJf "$RUNNER_TEMP/typst.tar.xz" -C "$RUNNER_TEMP" "$archive/typst"
           python examples/labels/verify.py --browser chrome --typst "$RUNNER_TEMP/$archive/typst" --samples
+      - name: Print JSON Resume files in Chrome and reproduce their PDFs in Node
+        run: |
+          node --test examples/resume/theme.test.mjs
+          python examples/resume/prepare.py
+          python examples/resume/verify.py --browser chrome --samples
       - name: Test hosted and offline downloads in three browsers
         run: |
           python -m playwright install --with-deps firefox webkit
@@ -102,6 +108,8 @@ jobs:
           python examples/button/check_button.py --browser webkit
           python examples/labels/verify.py --browser firefox
           python examples/labels/verify.py --browser webkit
+          python examples/resume/verify.py --browser firefox
+          python examples/resume/verify.py --browser webkit
       - name: Compare HTML exports and test the searchable PDF starter online and offline
         run: |
           python examples/html2pdf/prepare.py

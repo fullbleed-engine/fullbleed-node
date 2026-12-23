@@ -33,6 +33,8 @@ npx fullbleed csv orders.csv --column Order --column Quantity -o pick-list.pdf
 [Try the CSV editor](https://fullbleed-engine.github.io/fullbleed-node/csv/) ·
 [Use a pipeline or print from JavaScript](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cli.md#print-csv-and-tsv)
 
+[Turn JSON Resume into a PDF](https://fullbleed-engine.github.io/fullbleed-node/resume/) with editable fields, three layouts and a Node project that prints the same data locally. [See the example PDF](https://fullbleed-engine.github.io/fullbleed-node/resume/example.pdf).
+
 **Exporting a table?** Choose the fields you want to share. Headings repeat
 on each page, and wide tables carry the first column onto the next group of
 columns. [Try a React table](https://fullbleed-engine.github.io/fullbleed-node/table/) or
