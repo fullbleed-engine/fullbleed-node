@@ -6,6 +6,7 @@ on:
       - 'examples/markdown/**'
       - 'examples/photos/**'
       - 'examples/csv/**'
+      - 'examples/labels/**'
       - 'src/csv-reader.mjs'
       - 'examples/table/**'
       - 'examples/mui/**'
@@ -80,12 +81,27 @@ jobs:
           python examples/photos/verify.py
       - name: Check spreadsheet downloads and rerun both exported reports with fresh data
         run: python examples/csv/verify.py
+      - name: Assemble the label editor and check both stock sizes
+        run: |
+          python examples/labels/assemble.py
+          node --test examples/labels/labels.test.mjs
+      - name: Compare the label PDF with the same address list in Typst
+        env:
+          TYPST_SHA256: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+        run: |
+          archive=typst-x86_64-unknown-linux-musl
+          curl -fsSL --retry 3 "https://github.com/typst/typst/releases/download/v0.15.1/$archive.tar.xz" -o "$RUNNER_TEMP/typst.tar.xz"
+          echo "$TYPST_SHA256  $RUNNER_TEMP/typst.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/typst.tar.xz" -C "$RUNNER_TEMP" "$archive/typst"
+          python examples/labels/verify.py --browser chrome --typst "$RUNNER_TEMP/$archive/typst" --samples
       - name: Test hosted and offline downloads in three browsers
         run: |
           python -m playwright install --with-deps firefox webkit
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+          python examples/labels/verify.py --browser firefox
+          python examples/labels/verify.py --browser webkit
       - name: Compare HTML exports and test the searchable PDF starter online and offline
         run: |
           python examples/html2pdf/prepare.py
