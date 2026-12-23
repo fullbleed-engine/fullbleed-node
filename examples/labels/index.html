@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Free mailing label maker · CSV and Excel to printable PDF | Fullbleed</title>
+  <meta name="description" content="Paste addresses from a spreadsheet or open a CSV. Print 30 labels on Letter or 21 on A4, skip used labels and download a PDF. Your address list stays on your device.">
+  <link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/labels/">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v3M3 19l3-8h16l-3 8H3z"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="zoomin" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+    <symbol id="focus" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="https://docs.fullbleed.dev/"><img src="../icon.svg" width="30" height="30" alt="">Fullbleed</a>
+      <nav aria-label="More tools"><a href="../csv/">CSV to PDF</a><a href="#print">Printing tips</a><a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/labels" target="_blank" rel="noopener">Source ↗</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to make a PDF on your device.</noscript>
+    <div class="intro">
+      <svg class="stamp" viewBox="0 0 104 86" aria-hidden="true">
+        <g transform="rotate(-8 49 43)">
+          <path fill="#b54a2f" stroke="#f9f8f3" stroke-width="5" stroke-dasharray="2 4" d="M4 5h67v76H4z"/>
+          <path fill="none" stroke="#fee7bf" d="M11 13h53v60H11z"/>
+          <circle cx="44" cy="31" r="10" fill="#ffd295"/>
+          <path d="m11 52 11-14 9 5 8-6 12 12 7-4 6 4v19H11z" fill="#f8dda9"/>
+          <path d="M11 59q14-9 25-6t28-2v16H11z" fill="#823b29"/>
+          <path d="M17 62q10-4 16-3t26-1M18 65l26-2" fill="none" stroke="#ffdbb4"/>
+        </g>
+        <g fill="none" stroke="#25483e" stroke-width="1.4" opacity=".82">
+          <circle cx="71" cy="52" r="19"/><circle cx="71" cy="52" r="16"/>
+          <path d="M55 49c13-9 26 4 48-4M55 54c13-9 26 4 48-4M55 59c13-9 26 4 48-4"/>
+        </g>
+      </svg>
+      <div><h1>Mailing labels</h1><p>Turn your spreadsheet into a sheet of printable addresses.</p></div>
+      <div class="actions" id="downloads">
+        <button id="project" disabled><svg><use href="#code"/></svg>Export project</button>
+        <button id="pdf" class="primary" disabled><svg><use href="#download"/></svg>Download PDF</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="controls">
+        <p id="error" hidden></p>
+        <section id="list">
+          <div class="row">
+            <h2><span>01</span> Address list</h2>
+            <button id="open"><svg><use href="#folder"/></svg>Open CSV</button>
+            <input id="file" hidden type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+          </div>
+          <label for="source">Paste rows with headings or drop a CSV. Your list stays on this device.</label>
+          <textarea id="source" rows="4" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" wrap="off" placeholder="Name,Street,City,State,ZIP"></textarea>
+          <div class="row minor"><span id="sourceInfo">Sample list</span>
+            <button class="quiet" id="sample">Use sample</button>
+            <a class="quiet" href="example.csv" download="addresses.csv">Sample CSV</a>
+            <button class="quiet" id="clear">Clear</button>
+          </div>
+        </section>
+        <section>
+          <div class="row">
+            <h2><span>02</span> Label layout</h2><button class="quiet" id="auto">Auto-fill</button>
+          </div>
+          <label for="layout">Select a heading to insert a field at the cursor.</label>
+          <div id="columns" aria-label="Insert fields" role="group"></div>
+          <textarea id="layout" spellcheck="false" rows="3" maxlength="1000" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          <fieldset id="styles">
+            <legend>Type style</legend>
+            <div class="choices">
+              <button data-style="editorial" aria-pressed="true"><b>Aa</b>Postmark</button>
+              <button data-style="classic" aria-pressed="false"><b>Aa</b>Serif</button>
+              <button data-style="plain" aria-pressed="false"><b>Aa</b>Plain</button>
+            </div>
+          </fieldset>
+        </section>
+        <section>
+          <div class="row"><h2><span>03</span> Sheet settings</h2><a class="jump" href="#preview">Preview ↓</a></div>
+          <div class="fields">
+            <label for="stock">Sheet size
+              <select id="stock"><option value="letter">US Letter · 30 labels</option><option value="a4">A4 · 21 labels</option></select>
+            </label>
+            <label for="start">Start at #<input id="start" type="number" min="1" max="30" step="1" value="1"></label>
+            <label for="copies">Copies each<input id="copies" type="number" min="1" max="30" value="1" step="1"></label>
+          </div>
+          <p id="dimensions"></p>
+          <details id="adjust">
+            <summary>Adjust print position</summary>
+            <p>Shift the whole sheet up to 2 mm in any direction. Positive values move right and down.</p>
+            <div class="shifts">
+              <label for="x">Horizontal (mm)<input id="x" type="number" min="-2" max="2" value="0" step="0.1"></label>
+              <label for="y">Vertical (mm)<input id="y" type="number" min="-2" max="2" value="0" step="0.1"></label>
+            </div>
+          </details>
+        </section>
+      </div>
+      <section id="preview" tabindex="-1" aria-label="PDF preview">
+        <div class="toolbar">
+          <h2 id="count">Preview</h2>
+          <div class="paging">
+            <button id="prev" class="square" aria-label="Previous sheet" disabled><svg><use href="#arrow"/></svg></button>
+            <span id="position">— / —</span>
+            <button id="next" class="square" aria-label="Next sheet" disabled><svg><use href="#arrow"/></svg></button>
+          </div>
+          <button class="square" id="zoom" disabled aria-label="Enlarge preview" aria-pressed="false"><svg><use href="#zoomin"/></svg></button>
+        </div>
+        <div id="desk">
+          <div id="paper" hidden>
+            <img id="sheet" alt="Sheet preview">
+            <div id="guides" aria-hidden="true"></div>
+          </div>
+          <p id="message">Loading the sample…</p>
+        </div>
+        <div class="rail">
+          <label><input type="checkbox" id="guidelines" checked> Show outlines</label>
+          <button id="proof" class="quiet" disabled><svg><use href="#download"/></svg>Alignment PDF</button>
+        </div>
+        <p id="status" role="status" aria-live="polite">Loading your local editor…</p>
+      </section>
+    </div>
+    <div class="privacy"><svg><use href="#lock"/></svg> The PDF and project contain the printed addresses. Keep both files private. <a class="jump" href="#downloads">Downloads ↑</a></div>
+    <aside id="print">
+      <h2>Before you print</h2>
+      <div>
+        <section><h3>Check the stock</h3><p>Match your sheet to the label measurements. For a partially used sheet, enter the first free position, counting from the top left across each row. Each following sheet starts at 1.</p></section>
+        <section><h3>Test on plain paper</h3><p>Download the alignment PDF for sheet 1. Print at actual size (100%) and hold it over a blank label sheet. Use the position controls for small offsets. The main PDF leaves out the outlines.</p></section>
+        <section><h3>Keep your layout</h3><p>Export the project to repeat this job in Node.js or compare the included Typst template. Open README.md in the ZIP for commands. Use up to 400 labels per run.</p></section>
+      </div>
+    </aside>
+    <footer><span id="version">Fullbleed</span><a href="https://docs.fullbleed.dev/guides/csv-to-pdf/">Print a table</a><a href="https://docs.fullbleed.dev/">Documentation ↗</a></footer>
+  </main>
+</body>
