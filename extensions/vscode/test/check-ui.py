@@ -84,6 +84,30 @@ with sync_playwright() as pw:
         assert page.locator('#empty').is_visible() and not page.locator('#page').is_visible()
         update()
         assert page.locator('#save').evaluate('e => !e.disabled')
+        # Switch to authored HTML. Untrusted editor names remain text.
+        ticket = 'data:image/png;base64,' + base64.b64encode((out / 'ticket.png').read_bytes()).decode()
+        page.set_viewport_size({'width': 662, 'height': 488})
+        page.locator('#zoom').select_option('width')
+        update(isHtml=True, stylesheet='ticket.css', src=ticket,
+               status=f"PDF ready · {((out / 'ticket.pdf').stat().st_size + 1023) // 1024} KiB")
+        page.wait_for_function("document.querySelector('img').naturalWidth === 630")
+        assert page.locator('#stylesheet').text_content() == 'CSS · ticket.css'
+        assert page.locator('#paper').is_hidden() and page.locator('#theme').is_hidden()
+        page.screenshot(path=out / ('ticket-preview-' + mode + '.png'))
+        for name in ('stylesheet', 'copy', 'unlink', 'save'):
+            page.locator('#' + name).click()
+            assert page.evaluate('sent.at(-1)') == {'type': name}
+        update(isHtml=True, src=ticket, stylesheet='<b>Print layout</b>' * 6, images=1)
+        assert page.locator('#stylesheet b').count() == 0 and page.locator('#copy').is_disabled()
+        for width in (375, 320, 260):
+            page.set_viewport_size({'width': width, 'height': 600})
+            for selector in ('header', 'footer', 'body', 'main'):
+                assert page.locator(selector).evaluate('e => e.scrollWidth <= e.clientWidth'), (width, selector)
+        update(isHtml=True, src=ticket)
+        assert page.locator('#html-hint').is_visible() and not page.locator('#unlink').is_visible()
+        assert page.locator('#copy').is_enabled()
+        update()
+        assert page.locator('#copy').is_hidden() and page.locator('#theme').is_visible()
         assert not errors, errors
         results.append(dict(mode=mode, browser=browser.version, bridge='simulated', minWidth=260))
         page.close()

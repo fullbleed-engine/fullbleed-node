@@ -1,9 +1,9 @@
 {
   "name": "fullbleed-markdown-pdf",
-  "displayName": "Fullbleed — Markdown to PDF",
-  "description": "Preview Markdown as printed pages and save a PDF from the current editor. Local rendering, three themes, A4 or Letter and custom print CSS.",
+  "displayName": "Fullbleed — HTML and Markdown to PDF",
+  "description": "Preview and save a PDF from unsaved HTML, CSS or Markdown. Live print layout, three Markdown themes and local rendering with bundled fonts.",
   "publisher": "fullbleed-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "icon": "media/icon.png",
   "engines": {
@@ -14,13 +14,13 @@
     "Visualization"
   ],
   "keywords": [
+    "html",
     "markdown",
     "pdf",
-    "export",
-    "preview",
     "print",
-    "markdown to pdf",
-    "offline"
+    "preview",
+    "html to pdf",
+    "markdown to pdf"
   ],
   "homepage": "https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode",
   "repository": {
@@ -42,8 +42,10 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "In Restricted Mode the preview ignores custom print CSS.",
-      "restrictedConfigurations": ["fullbleed.printCss"]
+      "description": "In Restricted Mode the Markdown preview ignores the custom print CSS setting. HTML uses only supplied source and explicitly selected files.",
+      "restrictedConfigurations": [
+        "fullbleed.printCss"
+      ]
     },
     "virtualWorkspaces": {
       "supported": false
@@ -66,6 +68,27 @@
         "command": "fullbleed.sampleMarkdown",
         "title": "Try the Markdown PDF Sample",
         "category": "Fullbleed"
+      },
+      {
+        "command": "fullbleed.previewHtml",
+        "title": "Preview HTML as PDF",
+        "category": "Fullbleed",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "fullbleed.exportHtml",
+        "title": "Export HTML to PDF…",
+        "category": "Fullbleed"
+      },
+      {
+        "command": "fullbleed.openPlayground",
+        "title": "Open Playground Link…",
+        "category": "Fullbleed"
+      },
+      {
+        "command": "fullbleed.sampleHtml",
+        "title": "Try the HTML PDF Sample",
+        "category": "Fullbleed"
       }
     ],
     "menus": {
@@ -73,6 +96,11 @@
         {
           "command": "fullbleed.previewMarkdown",
           "when": "editorLangId == markdown",
+          "group": "navigation@60"
+        },
+        {
+          "command": "fullbleed.previewHtml",
+          "when": "editorLangId == html",
           "group": "navigation@60"
         }
       ],
@@ -84,6 +112,14 @@
         {
           "command": "fullbleed.exportMarkdown",
           "when": "editorLangId == markdown"
+        },
+        {
+          "command": "fullbleed.previewHtml",
+          "when": "editorLangId == html"
+        },
+        {
+          "command": "fullbleed.exportHtml",
+          "when": "editorLangId == html"
         }
       ],
       "editor/context": [
@@ -95,6 +131,16 @@
         {
           "command": "fullbleed.exportMarkdown",
           "when": "editorLangId == markdown",
+          "group": "9_fullbleed@2"
+        },
+        {
+          "command": "fullbleed.previewHtml",
+          "when": "editorLangId == html",
+          "group": "9_fullbleed@1"
+        },
+        {
+          "command": "fullbleed.exportHtml",
+          "when": "editorLangId == html",
           "group": "9_fullbleed@2"
         }
       ]
@@ -124,12 +170,12 @@
             "Letter"
           ],
           "default": "A4",
-          "description": "Initial paper size."
+          "description": "Initial paper size for Markdown. Use @page in HTML or a linked stylesheet to choose the paper for HTML."
         },
         "fullbleed.printCss": {
           "type": "string",
           "default": "",
-          "description": "Additional print CSS appended after the chosen theme. For example, h2 { color: #23568a }. Limit 32 KiB.",
+          "description": "Extra Markdown print CSS appended after the theme. For example, h2 { color: #23568a }. Limit 32 KiB.",
           "scope": "window"
         }
       }
@@ -142,10 +188,10 @@
     "test:host": "node test/run-host.cjs"
   },
   "dependencies": {
-    "fullbleed": "0.12.0"
+    "fullbleed": "0.19.0"
   },
   "devDependencies": {
-    "@vscode/vsce": "4.1.1",
-    "@vscode/test-electron": "4.0.0"
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1"
   }
 }

@@ -18,7 +18,7 @@
     else page.removeAttribute('width');
     host.setState({ zoom: $('zoom').value });
   }
-  for (const type of ['save', 'font', 'images', 'clear']) {
+  for (const type of ['save', 'font', 'images', 'clear', 'stylesheet', 'unlink', 'copy']) {
     $(type).addEventListener('click', () => send(type));
   }
   $('theme').onchange = $('paper').onchange = layout;
@@ -35,7 +35,18 @@
   page.onload = zoom;
   window.addEventListener('message', ({ data }) => {
     if (data.type !== 'state') return;
-    for (const name of ['paper', 'theme']) $(name).value = data[name];
+    const html = !!data.isHtml;
+    $('styles').hidden = $('copy').hidden = !html;
+    $('html-hint').hidden = !html || !!data.stylesheet;
+    $('theme-row').hidden = $('paper-row').hidden = html;
+    $('copy').disabled = !!data.images || data.font;
+    $('copy').title = $('copy').disabled ? 'Clear images and fonts before sharing source.' :
+      'Copy an editable link to the Fullbleed playground';
+    $('unlink').hidden = !data.stylesheet;
+    $('stylesheet').textContent = data.stylesheet ? 'CSS · ' + data.stylesheet : '+ CSS';
+    $('stylesheet').title = data.stylesheet ? 'Change stylesheet (' + data.stylesheet + ')' :
+      'Choose an open CSS editor or another stylesheet';
+    if (!html) for (const name of ['paper', 'theme']) $(name).value = data[name];
     $('images').textContent = data.images ? '+ Images (' + data.images + ')' : '+ Images';
     $('font').textContent = data.font ? 'Change font' : '+ Body font';
     $('clear').hidden = !(data.images || data.font);

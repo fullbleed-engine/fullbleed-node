@@ -7,6 +7,7 @@ Python, Rust compiler, or system fonts.
 
 [Open the invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
+[Preview HTML and Markdown in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode) ·
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
 
