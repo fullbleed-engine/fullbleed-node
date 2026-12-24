@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Make PDF certificates from a list or spreadsheet. Personalize names, preview each certificate and download a combined PDF, individual files or editable Node.js source.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Bulk PDF Certificate Maker · Fullbleed</title>
+  <link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/certificates/">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link href="style.css" rel="stylesheet">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12M7 8l5-5 5 5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12M7 10l5 5 5-5"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M4 14v6h6M14 20h6v-6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="mountain" viewBox="0 0 24 24"><path d="M1 19 9 6l8 13zM14 13l3-5 6 11h-6"/><circle cx="17" cy="4" r="1.6"/></symbol>
+  <symbol id="planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-30 12 12)"/></symbol>
+  <symbol id="zip-icon" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM11 3v3h2v3h-2v3h2v3h-2v2"/></symbol>
+</svg>
+<header>
+  <div class="top frame">
+    <a class="brand" href="https://docs.fullbleed.dev/" target="_blank" rel="noopener"><img src="mark.svg" alt="">Fullbleed</a>
+    <h1>Certificate maker</h1>
+    <span class="trust"><svg aria-hidden="true"><use href="#lock"/></svg>Names stay on your device</span>
+    <button class="link" id="codeOpen"><svg aria-hidden="true"><use href="#code"/></svg>Node.js project</button>
+  </div>
+</header>
+<main class="frame">
+  <section class="editor" aria-label="Certificate settings">
+    <div class="section-heading">
+      <h2>Recipients</h2>
+      <button class="link" id="import"><svg aria-hidden="true"><use href="#upload"/></svg>Import file</button>
+      <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden>
+    </div>
+    <div class="split">
+      <label for="names" id="hint">One name per line</label>
+      <select id="mode" aria-label="Input format">
+        <option value="lines">Name list</option>
+        <option value="table">Spreadsheet</option>
+      </select>
+    </div>
+    <textarea id="names" rows="3" spellcheck="false" autocomplete="off" aria-describedby="help">Sofia Calderón
+Theo Okafor
+Maya Chen</textarea>
+    <div hidden id="mapping">
+      <label class="checkbox"><input type="checkbox" id="headings" checked>First row contains column names</label>
+      <div class="pair">
+        <label>Name column<select id="nameColumn"></select></label>
+        <label>Reference <span>optional</span><select id="idColumn"></select></label>
+      </div>
+    </div>
+    <div class="split note">
+      <span id="help">Up to 100 names</span>
+      <a href="example.csv" download>Sample CSV</a>
+    </div>
+    <hr>
+    <h2>Certificate details</h2>
+    <div id="content">
+      <label>Issued by<input id="issuer" value="North Ridge Field School" autocomplete="off"></label>
+      <label>Certificate of<select id="award"><option>Completion</option><option>Participation</option><option>Achievement</option><option>Appreciation</option></select></label>
+      <label>Course or event<input id="subject" value="Wilderness Navigation" autocomplete="off"></label>
+      <div class="pair">
+        <label>Signer <span>optional</span><input id="signer" value="Avery Ellis" placeholder="Sign by hand" autocomplete="off"></label>
+        <label>Role <span>optional</span><input id="role" value="Course Director" autocomplete="off"></label>
+      </div>
+      <label>Issue date<input id="date" value="June 12, 2026" autocomplete="off"></label>
+    </div>
+  </section>
+  <section class="preview" aria-label="Preview and download">
+    <div class="toolbar">
+      <div class="segment" role="group" aria-label="Illustration">
+        <button data-art="Summit" aria-pressed="true"><svg aria-hidden="true"><use href="#mountain"/></svg>Summit</button>
+        <button data-art="Orbit" aria-pressed="false"><svg aria-hidden="true"><use href="#planet"/></svg>Orbit</button>
+      </div>
+      <div class="swatches" role="group" aria-label="Color palette">
+        <button data-color="Pine" aria-pressed="true" aria-label="Pine" title="Pine"></button>
+        <button data-color="Ink" aria-pressed="false" aria-label="Ink" title="Ink"></button>
+        <button data-color="Clay" aria-pressed="false" aria-label="Clay" title="Clay"></button>
+      </div>
+      <select id="paper" aria-label="Paper size"><option value="A4">A4</option><option value="Letter">US Letter</option></select>
+    </div>
+    <div class="stage">
+      <button id="enlarge" disabled aria-label="Enlarge certificate preview"><img hidden id="proof" alt="Certificate preview"></button>
+      <p class="empty" id="empty">Preparing your preview…</p>
+    </div>
+    <div class="navigation">
+      <button id="prev" disabled aria-label="Previous recipient"><svg aria-hidden="true"><use href="#back"/></svg></button>
+      <select id="person" aria-label="Preview recipient" disabled></select>
+      <button id="forward" disabled aria-label="Next recipient"><svg aria-hidden="true"><use href="#next"/></svg></button>
+      <span id="count"></span>
+      <button id="zoom" disabled aria-label="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+    </div>
+    <div id="state" role="status" aria-live="polite">
+      <span id="status">Starting Fullbleed…</span>
+      <button id="cancel" hidden>Cancel export</button>
+    </div>
+    <div class="actions">
+      <button id="pdf" disabled><svg aria-hidden="true"><use href="#down"/></svg>Download PDF</button>
+      <button id="zip" disabled><svg aria-hidden="true"><use href="#zip-icon"/></svg>Individual PDFs (.zip)</button>
+    </div>
+    <p class="caption">One page per recipient, or a separate file for each.</p>
+  </section>
+</main>
+<footer class="frame">
+  <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/certificates" target="_blank" rel="noopener">View source on GitHub ↗</a>
+  <span>Rendered locally with <a href="https://www.npmjs.com/package/fullbleed" id="version" target="_blank" rel="noopener">Fullbleed</a></span>
+  <a href="https://docs.fullbleed.dev/getting-started/node/" target="_blank" rel="noopener">Node.js guide ↗</a>
+</footer>
+<dialog id="large" aria-label="Large certificate preview">
+  <button id="closeLarge">Close preview</button><img id="largeProof" alt="Enlarged certificate">
+</dialog>
+<dialog id="project" aria-labelledby="projectTitle">
+  <h2 id="projectTitle">Use this design in Node.js</h2>
+  <p>Download the source, the selected settings and a JSON file with the names and references you chose. Keep this ZIP private.</p>
+  <p>Extract it and open the folder containing <code>package.json</code>. With Node.js 22, 24 or 26, run</p>
+  <pre>npm ci --ignore-scripts
+npm run render</pre>
+  <p>Find your PDF in <code>combined/</code>. For one file per person, run <code>npm run render -- --separate</code>.</p>
+  <p id="projectHint" role="status"></p>
+  <div class="actions"><button id="projectZip" disabled>Download project</button><button id="closeProject">Close</button></div>
+</dialog>
+<noscript>Turn on JavaScript to generate certificates in this browser.</noscript>
+</body>
+</html>

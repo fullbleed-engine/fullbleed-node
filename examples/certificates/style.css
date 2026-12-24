@@ -1,0 +1,155 @@
+/* SPDX-License-Identifier: MIT */
+@font-face {font-family: Inter; src: url(runtime/fonts/Inter-Variable.ttf); font-weight: 100 900; font-display: swap}
+* {box-sizing: border-box}
+:root {color-scheme: light; --ink:#102e2e; --green:#104b44; --muted:#566766; --line:#c8d3d0; --wash:#f4f6f2; --pad: clamp(16px,3.7vw,56px)}
+body {margin:0; background:var(--wash); font:14px/1.45 Inter, sans-serif; color:var(--ink)}
+[hidden], .symbols {display:none !important}
+svg {width:18px; height:18px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.7; flex:none}
+a {color:var(--green); text-underline-offset:3px}
+a:hover, .link:hover {color:#9b411d}
+.frame {max-width:1460px; padding-inline:var(--pad); margin:auto}
+h1, h2, p {margin:0}
+h1 {font-size:16px; font-weight:560; border-left:1px solid var(--line); padding-left:19px; letter-spacing:-.025em}
+h2 {font-size:18px; letter-spacing:-.035em; font-weight:680}
+header {background:white; border-bottom:1px solid #dfe4df}
+.top, .brand, .trust, button, .split, .section-heading, .toolbar, .segment, .swatches, .navigation, .actions, footer, #state {display:flex; align-items:center}
+.top {min-height:72px; gap:20px}
+.brand {gap:9px; font-weight:745; font-size:23px; color:var(--ink); text-decoration:none; letter-spacing:-.055em}
+.brand img {width:32px}
+.trust {margin-left:auto; color:var(--muted); font-size:13px; gap:6px}
+.trust svg {width:15px}
+input, select, textarea, button {font:inherit; color:inherit; border:1px solid var(--line); border-radius:7px; background:white}
+button, select {cursor:pointer}
+button {gap:8px; font-weight:610; padding:8px 13px; justify-content:center}
+button:disabled, select:disabled {cursor:default; opacity:.52}
+button:enabled:hover {background:#eff4ef; border-color:#9eb2ab}
+:focus-visible {outline:3px solid #bd562b; outline-offset:3px}
+.link {padding:3px 0; font-size:13px; color:var(--green); border:0; border-radius:3px}
+.link:enabled:hover {background:transparent; text-decoration:underline; text-underline-offset:3px}
+main {display:grid; grid-template-columns:clamp(335px,29vw,393px) minmax(0,1fr); gap:clamp(22px,3vw,48px); padding-block:clamp(22px,3vw,42px) 24px}
+.editor {align-self:start; background:white; border:1px solid #dae2dc; border-radius:15px; padding:clamp(19px,2vw,28px); box-shadow:0 2px 3px #132f2910}
+.label, label, #mode {font-size:13px; font-weight:580}
+label {display:block; min-width:0}
+label span {font-weight:410; font-size:11px; color:var(--muted)}
+label input, label select, textarea {display:block; width:100%; padding:9px 11px; margin:5px 0 0; min-height:40px; font-size:14px; font-weight:420; line-height:1.45}
+textarea {resize:vertical; min-height:75px; max-height:260px; line-height:1.55}
+.split, .section-heading {justify-content:space-between; gap:8px}
+.split {margin-top:12px}
+#hint {font-weight:465}
+#mode {padding:4px; border:0; font-size:12px; color:var(--green); max-width:50%}
+#mapping, .pair {margin-top:10px}
+.checkbox {display:flex; align-items:center; gap:7px; font-weight:460}
+.checkbox input {width:17px; height:17px; min-height:0; margin:0; accent-color:var(--green)}
+.note {font-size:12px; color:var(--muted); margin-top:7px}
+.note a {flex:none}
+hr {border:0; border-top:1px solid #e3e8e5; margin:21px 0}
+#content {display:grid; margin-top:14px; gap:13px}
+.pair {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:11px}
+#content .pair {margin:0}
+.preview {align-self:start; min-width:0}
+.toolbar {margin:0 0 15px; gap:20px; min-height:41px}
+.segment {gap:2px; border-radius:9px; background:#e3e9e3; padding:4px}
+.segment button {background:none; border:none; padding:8px 14px; color:var(--muted); font-size:13px}
+.segment button[aria-pressed=true] {background:white; color:var(--ink); box-shadow:0 1px 4px #203f3921}
+.swatches {gap:8px}
+.swatches button {border-radius:50%; width:31px; height:31px; border:3px solid var(--wash); padding:0}
+.swatches button[aria-pressed=true] {box-shadow:0 0 0 1.7px var(--ink)}
+.swatches button:enabled:hover {border-color:white; outline:1px solid var(--line)}
+.swatches button[data-color="Pine"], .swatches button[data-color="Pine"]:enabled:hover {background:#166158}
+.swatches button[data-color="Ink"], .swatches button[data-color="Ink"]:enabled:hover {background:#304e8d}
+.swatches button[data-color="Clay"], .swatches button[data-color="Clay"]:enabled:hover {background:#9c493c}
+#paper {margin-left:auto; font-size:13px; padding:9px; width:111px}
+.stage {display:grid; grid-template-columns:minmax(0,1fr); place-items:center; border:1px solid #cdd9d4; border-radius:15px; padding:clamp(21px,2.6vw,42px); background:#dfe9e4 radial-gradient(#6e8d8133 0.8px, transparent 1.1px) 0 0/15px 15px}
+.stage > * {grid-area:1/1}
+#enlarge {padding:0; width:100%; max-width:min(100%,860px,82vh); aspect-ratio:1.4142; border:0; border-radius:0; cursor:zoom-in; box-shadow:0 3px 10px #1f302318, 0 12px 28px #1730291c}
+#enlarge.letter {aspect-ratio:11/8.5}
+#enlarge:disabled {opacity:.28; cursor:default}
+#proof {width:100%; height:auto; display:block}
+.empty {position:relative; text-align:center; font-size:15px; color:var(--muted); max-width:22em; padding:15px}
+.navigation {gap:8px; margin:13px 0; justify-content:center}
+.navigation button, #person {padding:7px; min-height:36px; font-size:13px}
+#person {width:auto; max-width:50%}
+#count {font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; margin:0 6px}
+#state {min-height:24px; color:var(--muted); font-size:13px; margin-bottom:10px; gap:10px; justify-content:center; text-align:center; overflow-wrap:anywhere}
+#state.error {color:#932e15; background:#ffecdf; padding:12px; border-radius:7px}
+#cancel {font-size:12px; flex:none}
+.actions {gap:11px; justify-content:center}
+.actions button {font-size:14px; padding:13px 20px; border-color:#90aaa2; min-height:47px}
+#pdf, #projectZip {background:var(--green); color:white; border-color:transparent}
+#pdf:enabled:hover, #projectZip:enabled:hover {background:#173b35}
+.caption {font-size:12px; text-align:center; color:var(--muted); margin-top:12px}
+footer {gap:10px 28px; flex-wrap:wrap; font-size:12px; color:var(--muted); padding-block:0 24px}
+footer span {margin-left:auto}
+dialog {width:min(90%,490px); border:0; border-radius:12px; color:var(--ink); padding:26px}
+dialog::backdrop {background:#061d1fc4}
+dialog p {margin:14px 0}
+dialog pre {background:var(--wash); padding:14px; border-radius:7px; overflow:auto}
+#large {width:auto; background:transparent; padding:0; max-width:97vw; max-height:96vh}
+#large img {display:block; max-width:95vw; max-height:83vh}
+#closeLarge {margin:0 0 8px auto}
+@media(min-width:826px) and (max-height:970px) {
+  .navigation {margin:8px 0}
+  #state {margin-bottom:6px}
+  .caption {margin-top:8px}
+  .preview {align-self:start; position:sticky; top:10px}
+  main {padding-top:20px}
+  .editor {padding:18px 22px}
+  hr {margin:14px 0}
+  #content {gap:10px; margin-top:12px}
+  label input, label select {min-height:36px; padding:7px 10px}
+  #enlarge {max-width:min(100%,clamp(430px, calc((100vh - 373px) * 1.41), 820px))}
+  #enlarge.letter {max-width:min(100%,clamp(430px, calc((100vh - 373px) * 1.29), 820px))}
+  .stage {padding-block:22px}
+}
+@media(max-width:970px) {
+  main {grid-template-columns:306px minmax(0,1fr); gap:18px}
+  .toolbar {gap:12px}
+  .segment button {padding:7px 9px}
+  .swatches {gap:5px}
+  .trust {display:none}
+  #codeOpen {margin-left:auto}
+  .actions button {padding:11px}
+  #paper {width:100px}
+}
+@media(max-width:825px) {
+  .top {min-height:62px; gap:13px}
+  .brand {font-size:20px}
+  .brand img {width:28px}
+  h1 {font-size:15px; padding-left:12px}
+  main {grid-template-columns:minmax(0,1fr); max-width:680px; padding-block:16px}
+  .preview {grid-row:1}
+  .editor {padding:20px}
+  .stage {padding:15px}
+  .navigation {margin:10px 0}
+  #state {margin-bottom:6px}
+  input, textarea, select, label input, label select {font-size:16px}
+  footer {justify-content:center}
+  footer span {margin:0}
+}
+@media(max-width:525px) {
+  .top {flex-wrap:wrap; gap:6px 10px; padding-block:10px}
+  h1 {font-size:14px; padding-left:9px}
+  #codeOpen {font-size:12px}
+  .brand {font-size:17px; gap:5px}
+  .brand img {width:23px}
+  .toolbar {gap:9px; margin-bottom:9px}
+  .segment button {padding:7px 9px; font-size:12px}
+  .segment svg, .actions svg, #codeOpen svg {display:none}
+  .swatches button {height:27px; width:27px}
+  #paper {width:87px; padding:8px 3px; font-size:12px}
+  .actions {align-items:stretch; gap:7px}
+  .actions button {font-size:13px; padding:8px 10px; flex:1}
+  .caption {margin-top:8px}
+  #person {max-width:40%}
+  #count {margin:0 2px}
+  .navigation {gap:5px}
+  .pair {grid-template-columns:1fr}
+}
+@media(max-width:365px) {
+  .toolbar {flex-wrap:wrap; justify-content:space-between}
+  .segment button {padding:6px}
+  .swatches button {width:24px; height:24px}
+  #paper {width:78px}
+  #codeOpen {font-size:11px}
+  #person {max-width:36%}
+}
