@@ -7,6 +7,7 @@ on:
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/labels/**'
+      - 'examples/certificates/**'
       - 'examples/resume/**'
       - 'src/csv-reader.mjs'
       - 'examples/table/**'
@@ -100,6 +101,11 @@ jobs:
           node --test examples/resume/theme.test.mjs
           python examples/resume/prepare.py
           python examples/resume/verify.py --browser chrome --samples
+      - name: Print certificates from spreadsheets and replay the exported Node project
+        run: |
+          python examples/certificates/prepare.py
+          node --test examples/certificates/certificate.test.mjs
+          python examples/certificates/verify.py --browser chrome --samples
       - name: Test hosted and offline downloads in three browsers
         run: |
           python -m playwright install --with-deps firefox webkit
@@ -110,6 +116,8 @@ jobs:
           python examples/labels/verify.py --browser webkit
           python examples/resume/verify.py --browser firefox
           python examples/resume/verify.py --browser webkit
+          python examples/certificates/verify.py --browser firefox
+          python examples/certificates/verify.py --browser webkit
       - name: Compare HTML exports and test the searchable PDF starter online and offline
         run: |
           python examples/html2pdf/prepare.py

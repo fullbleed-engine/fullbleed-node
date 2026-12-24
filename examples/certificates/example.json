@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "issuer": "North Ridge Field School",
+    "award": "Completion",
+    "subject": "Wilderness Navigation",
+    "signer": "Avery Ellis",
+    "role": "Course Director",
+    "date": "June 12, 2026",
+    "paper": "A4",
+    "art": "Summit",
+    "palette": "Pine"
+  },
+  "recipients": [
+    { "name": "Sofia Calderón", "id": "NR-0041" },
+    { "name": "Theo Okafor", "id": "NR-0042" },
+    { "name": "Maya Chen", "id": "NR-0043" }
+  ]
+}

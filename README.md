@@ -30,6 +30,7 @@ npx fullbleed csv orders.csv --column Order --column Quantity -o pick-list.pdf
 ```
 
 [Make mailing labels](https://fullbleed-engine.github.io/fullbleed-node/labels/) ·
+[Make certificates in bulk](https://fullbleed-engine.github.io/fullbleed-node/certificates/) ·
 [Try the CSV editor](https://fullbleed-engine.github.io/fullbleed-node/csv/) ·
 [Use a pipeline or print from JavaScript](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cli.md#print-csv-and-tsv)
 
