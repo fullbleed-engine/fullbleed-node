@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { writeSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { renderTablePdf, renderPdf } from 'fullbleed';
+import { createRenderQueue, renderTablePdf, renderPdf } from 'fullbleed';
 import { prepareTable } from 'fullbleed/table';
 
 // The parent captures stderr even when a child exits before its JSON report.
@@ -45,6 +45,23 @@ assert.equal(hash(result.pdf), hash((await require('fullbleed').renderTablePdf(c
 progress('CommonJS PDF matched');
 assert.equal(hash(result.pdf), hash((await renderPdf(input)).pdf));
 progress('direct PDF matched');
+// Exercise the same preview → PDF transition with one child per job.
+// A changed private column must still be absent from both outputs.
+const queue = createRenderQueue({ concurrency: 1, maxQueue: 1, isolation: 'process' });
+try {
+  const [preview, plain] = await Promise.all([
+    queue.renderTablePdf(rows, { ...options, previewDpi: 72 }),
+    queue.renderTablePdf(changed, options),
+  ]);
+  assert.equal(hash(preview.pdf), hash(result.pdf));
+  assert.deepEqual(preview.previews.map(hash), result.previews.map(hash));
+  assert.equal(hash(plain.pdf), hash(result.pdf));
+  assert.equal(plain.previews.length, 0);
+  assert.equal(queue.activeCount + queue.pendingCount, 0);
+} finally {
+  await queue.close();
+}
+progress('process queue PDF and four previews matched');
 await writeFile('table.pdf', result.pdf);
 for (const [i, page] of result.previews.entries()) await writeFile('table-' + (i + 1) + '.png', page);
 progress('files written');

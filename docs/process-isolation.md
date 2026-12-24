@@ -24,6 +24,13 @@ try {
 }
 ```
 
+## Set the mode for a whole server queue
+
+With `fullbleed@0.19.0` or later, set `isolation: 'process'` on
+[one application queue](render-queue.md#queue-a-report-alongside-an-invoice)
+to require a separate child for each HTML document, table or batch. A job cannot
+override the setting to start a worker in the calling process.
+
 ## Lifecycle and errors
 
 The caller snapshots input buffers before asynchronous work, then sends the

@@ -203,16 +203,18 @@ checkProcess('process-smoke.mjs', processRun);
 const processSmoke = JSON.parse(processRun.stdout);
 // Exercise queue admission, cancellation, deadlines, shutdown, snapshots and
 // process-failure recovery through this isolated tarball installation.
-await copyFile(join(root, 'test/render-queue.test.mjs'), join(install, 'render-queue.test.mjs'));
+const queueFiles = ['render-queue.test.mjs', 'table-queue.test.mjs'];
+for (const name of [...queueFiles, 'batch-fixtures.mjs'])
+  await copyFile(join(root, 'test', name), join(install, name));
 const queueOutput = join(root, 'output/queue-verification');
-const queueRun = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'render-queue.test.mjs'], {
+const queueRun = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...queueFiles], {
   cwd: install, env: { ...env, FULLBLEED_QUEUE_EVIDENCE: queueOutput }, encoding: 'utf8', timeout: 60000,
 });
 await writeFile(join(output, 'queue-tests.log'), queueRun.stdout + queueRun.stderr);
 checkProcess('render queue', queueRun, queueRun.stdout);
 const queueTests = Number(queueRun.stdout.match(/^# tests (\d+)$/m)?.[1]);
 const queuePassed = Number(queueRun.stdout.match(/^# pass (\d+)$/m)?.[1]);
-assert(queueTests >= 14 && queueTests === queuePassed, 'All queue lifecycle checks must pass.');
+assert(queueTests >= 20 && queueTests === queuePassed, 'All queue lifecycle checks must pass.');
 const queueSmoke = { ...JSON.parse(await readFile(join(queueOutput, 'burst.json'), 'utf8')),
   tests: queueTests, passed: queuePassed };
 // Repeat the installed startup/cancel/recovery path that previously left a
@@ -233,7 +235,7 @@ await copyFile(join(root, 'test/fonts/NotoSansMath-Regular.ttf'), join(install, 
 await mkdir(join(install, 'fixtures'), { recursive: true });
 for (const name of ['process-driver.cjs', 'worker-shutdown.cjs'])
   await copyFile(join(root, 'test/fixtures', name), join(install, 'fixtures', name));
-for (const name of ['batch-fixtures.mjs', 'batch-input.test.mjs', 'render-batch.test.mjs', 'process-isolation.test.mjs'])
+for (const name of ['batch-input.test.mjs', 'render-batch.test.mjs', 'process-isolation.test.mjs'])
   await copyFile(join(root, 'test', name), join(install, name));
 const batchOutput = join(root, 'output/batch-verification');
 const batchRun = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'batch-input.test.mjs', 'render-batch.test.mjs', 'process-isolation.test.mjs'], {

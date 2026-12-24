@@ -261,7 +261,7 @@ async function renderJob(job, start) {
   });
 }
 
-async function renderTablePdf(rows, options) {
+function tableInput(rows, options) {
   const { prepareTable } = require('./table.cjs');
   const layout = Object.create(null);
   const job = Object.create(null);
@@ -275,13 +275,17 @@ async function renderTablePdf(rows, options) {
   } catch (cause) {
     throw new FullbleedError('INVALID_INPUT', cause instanceof Error ? cause.message : 'Could not prepare table.', { cause });
   }
-  return renderPdf(job);
+  return job;
+}
+
+async function renderTablePdf(rows, options) {
+  return renderPdf(tableInput(rows, options));
 }
 
 exports.renderTablePdf = renderTablePdf;
 exports.renderPdf = renderPdf;
 exports.renderPdfBatch = renderPdfBatch;
-exports.createRenderQueue = options => createQueue(renderJob, options);
+exports.createRenderQueue = options => createQueue(renderJob, tableInput, options);
 exports.FullbleedError = FullbleedError;
 exports.engineVersion = pkg.fullbleed.engineVersion;
 exports.version = pkg.version;

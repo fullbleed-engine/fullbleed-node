@@ -57,14 +57,17 @@ function snapshotBatch(options, sourceBytes, maxSourceBytes) {
 }
 
 function normalize(options, { browser = false, interruptible = true,
-  maxSourceBytes = sourceLimit, maxAssetBytes = assetLimit, defaultMaxPages = 1000, batch = false } = {}) {
+  maxSourceBytes = sourceLimit, maxAssetBytes = assetLimit, defaultMaxPages = 1000, batch = false, requiredIsolation } = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options)) invalid('Pass an options object with an html string.');
   const supported = new Set(['html', 'css', 'defaultStyles', 'fonts', 'assets', 'previewDpi', 'maxPages', 'allowMissingGlyphs']);
   if (batch) { supported.add('records'); supported.add('layout'); }
   if (interruptible) { supported.add('timeoutMs'); supported.add('signal'); }
   if (!browser) supported.add('isolation');
   for (const key of Object.keys(options)) if (!supported.has(key)) invalid(`Unknown option: ${key}`);
-  const { html, css = '', defaultStyles = true, fonts = [], assets = {}, previewDpi = 0, timeoutMs = 30000, maxPages = defaultMaxPages, allowMissingGlyphs = false, signal, isolation = 'worker' } = options;
+  const { html, css = '', defaultStyles = true, fonts = [], assets = {}, previewDpi = 0, timeoutMs = 30000, maxPages = defaultMaxPages, allowMissingGlyphs = false, signal, isolation = requiredIsolation ?? 'worker' } = options;
+  if (requiredIsolation !== undefined && isolation !== requiredIsolation) {
+    invalid(`This queue requires isolation: '${requiredIsolation}'.`);
+  }
   if (typeof html !== 'string' || !html.trim()) invalid('html must be a nonempty string.');
   if (typeof css !== 'string') invalid('css must be a string.');
   if (typeof defaultStyles !== 'boolean') invalid('defaultStyles must be a boolean.');

@@ -754,7 +754,8 @@ def verify_binding(version, run_id, run, release, tag_commit, report):
         require(all(item.get('ok') is True and item.get('package_version') == version and item.get('checks', 0) >= required_browser_checks for item in browsers),
                 'Browser verification is incomplete or tests another package')
         if release_version >= (0, 4, 0):
-            require(all(item.get('queue_checks', 0) >= 14 and item.get('queue_peak_workers') == 2
+            required_queue_checks = 20 if release_version >= (0, 19, 0) else 14
+            require(all(item.get('queue_checks', 0) >= required_queue_checks and item.get('queue_peak_workers') == 2
                         for item in report['installed_matrix']),
                     'Installed queue verification is incomplete')
         if release_version >= (0, 4, 1):
