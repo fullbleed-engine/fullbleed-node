@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: MIT */
+@page {
+  size: PAPER_SIZE;
+  margin: 41pt 48pt 45pt;
+  @bottom-right { content: counter(page) "   /   " counter(pages); color: #426460; font-family: Inter; font-size: 8pt; }
+}
+body { margin: 0; color: #193a3d; font-family: Inter; font-size: 10.5pt; line-height: 1.46; overflow-wrap: anywhere; }
+h1, h2, h3, h4, h5, h6, .caption { break-after: avoid; line-height: 1.15; margin: 13pt 0 6pt; }
+h1 { font-family: "DM Serif Display"; font-size: 34pt; font-weight: 400; margin-top: 0; color: #102f35; border-top: 4pt solid #11786a; padding-top: 11pt; }
+h2 { font-weight: 600; font-size: 16pt; color: #12645b; }
+h3 { font-size: 13pt; }
+strong { color: #126358; }
+p, ul, ol, pre, table, .chart, blockquote { margin: 0 0 10pt; }
+ul, ol { padding-left: 18pt; }
+hr { border: 0; border-top: 1pt solid #bdd3ce; margin: 13pt 0; }
+blockquote { background: #eef6f3; border-left: 3pt solid #ea7245; padding: 10pt; }
+blockquote p:last-child { margin-bottom: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+tr { break-inside: avoid; }
+th, td { text-align: left; padding: 5pt 7pt; border-bottom: 0.6pt solid #c8d9d8; }
+thead th { color: white; background: #183c40; }
+.caption { color: #11786a; font-size: 8pt; font-weight: 650; letter-spacing: .8pt; margin: 8pt 0 4pt; }
+code, pre { font-family: Courier, Inter; font-size: 9pt; line-height: 1.34; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+pre { padding: 7pt 10pt; background: #f0f6f5; }
+.result { background: white; border-left: 2pt solid #b5cccb; }
+.error { color: #852b21; background: #fff1e9; }
+.chart { break-inside: avoid; text-align: center; }
+img { max-width: 100%; height: auto; }

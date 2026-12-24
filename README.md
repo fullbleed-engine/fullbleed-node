@@ -34,6 +34,8 @@ npx fullbleed csv orders.csv --column Order --column Quantity -o pick-list.pdf
 [Try the CSV editor](https://fullbleed-engine.github.io/fullbleed-node/csv/) ·
 [Use a pipeline or print from JavaScript](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cli.md#print-csv-and-tsv)
 
+[Print a Jupyter notebook](https://fullbleed-engine.github.io/fullbleed-node/notebook/) with saved charts and tables. Select cells or hide code, then take the [Node converter](https://fullbleed-engine.github.io/fullbleed-node/notebook/fullbleed-notebook.zip) into your own project. [Compare the report and review copies](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/notebook).
+
 [Turn JSON Resume into a PDF](https://fullbleed-engine.github.io/fullbleed-node/resume/) with editable fields, three layouts and a Node project that prints the same data locally. [See the example PDF](https://fullbleed-engine.github.io/fullbleed-node/resume/example.pdf).
 
 **Exporting a table?** Choose the fields you want to share. Headings repeat
