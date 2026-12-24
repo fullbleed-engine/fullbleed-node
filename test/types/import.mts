@@ -13,6 +13,19 @@ const queued: RenderResult = await queue.renderPdf(options);
 const pending: number = queue.pendingCount;
 await queue.close();
 void queued; void pending;
+const jobs = createRenderQueue({ concurrency: 2, isolation: 'process' });
+const mode: 'worker' | 'process' | undefined = jobs.isolation;
+const report: RenderResult = await jobs.renderTablePdf([{ id: 7 }], {
+  columns: [{ header: 'Item', value: row => String(row.id) }],
+});
+void mode; void report;
+// @ts-expect-error Queue isolation is fixed at creation.
+jobs.isolation = 'worker';
+// @ts-expect-error Queue isolation accepts the same two modes as a single document.
+createRenderQueue({ isolation: 'inline' });
+// @ts-expect-error A table requires columns.
+jobs.renderTablePdf([{ id: 1 }], {});
+await jobs.close();
 // @ts-expect-error Queue statistics are read-only.
 queue.activeCount = 3;
 // @ts-expect-error Queue creation does not accept document or browser runtime options.

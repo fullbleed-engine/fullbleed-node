@@ -12,6 +12,9 @@ value with its row.
 [Get the runnable project](https://fullbleed-engine.github.io/fullbleed-node/table/table-project.zip) ·
 [See a four-page ledger](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.16.0/dispatch.pdf)
 
+Use [a shared render queue](render-queue.md#queue-a-report-alongside-an-invoice)
+to cap concurrent table exports alongside HTML and batch renders in Node.
+
 ## In Node.js
 
 Install `fullbleed` with npm. Save this as `orders.mjs` and run `node orders.mjs`

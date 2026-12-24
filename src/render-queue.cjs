@@ -6,13 +6,14 @@ const failure = (code, message) => new FullbleedError(code, message);
 const closedError = () => failure('QUEUE_CLOSED', 'The rendering queue is closed.');
 const abortedError = () => failure('ABORTED', 'PDF rendering was aborted.');
 
-function createQueue(run, options = {}) {
+function createQueue(run, tableInput, options = {}) {
   const invalid = message => { throw failure('INVALID_INPUT', message); };
   if (!options || typeof options !== 'object' || Array.isArray(options)) invalid('Pass queue options as an object.');
   for (const key of Object.keys(options)) {
-    if (key !== 'concurrency' && key !== 'maxQueue') invalid(`Unknown queue option: ${key}`);
+    if (key !== 'concurrency' && key !== 'maxQueue' && key !== 'isolation') invalid(`Unknown queue option: ${key}`);
   }
-  const { concurrency = 1, maxQueue = 16 } = options;
+  const { concurrency = 1, maxQueue = 16, isolation } = options;
+  if (isolation !== undefined && isolation !== 'worker' && isolation !== 'process') invalid('isolation must be worker or process.');
   if (!Number.isSafeInteger(concurrency) || concurrency < 1) invalid('concurrency must be a positive safe integer.');
   if (!Number.isSafeInteger(maxQueue) || maxQueue < 0) invalid('maxQueue must be a nonnegative safe integer.');
   const pending = [];
@@ -76,13 +77,15 @@ function createQueue(run, options = {}) {
     }
   }
 
-  function submit(options, batch) {
+  function submit(prepare) {
     let error = admissionError();
     if (error) return Promise.reject(error);
     const start = Date.now();
     let job;
-    try { job = normalize(options, { batch }); } catch (error) { return Promise.reject(error); }
-    // Getters on the input can invoke application code during normalization.
+    // Reject excess work before formatting rows. The deadline includes selectors
+    // and copying input buffers. Retain only the normalized job while waiting.
+    try { job = prepare(); } catch (error) { return Promise.reject(error); }
+    // Getters and column selectors can submit another job or close the queue.
     // Recheck admission before retaining the copied document buffers.
     error = admissionError();
     if (error) return Promise.reject(error);
@@ -114,8 +117,10 @@ function createQueue(run, options = {}) {
   }
 
   return Object.freeze({
-    renderPdf: options => submit(options, false), renderPdfBatch: options => submit(options, true),
-    close, concurrency, maxQueue,
+    renderPdf: options => submit(() => normalize(options, { requiredIsolation: isolation })),
+    renderPdfBatch: options => submit(() => normalize(options, { batch: true, requiredIsolation: isolation })),
+    renderTablePdf: (rows, options) => submit(() => normalize(tableInput(rows, options), { requiredIsolation: isolation })),
+    close, concurrency, maxQueue, isolation,
     get activeCount() { return active.size; },
     get pendingCount() { return pending.length; },
     get closed() { return closed; },

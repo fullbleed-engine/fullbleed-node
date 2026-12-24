@@ -469,17 +469,18 @@ The browser renderer exposes `renderer.renderPdfBatch()` and Cloudflare exports
 
 ## Limit concurrent renders
 
-Create one queue per application process and reuse it across requests:
+Create one queue per application process and reuse it across requests. Set
+`isolation: 'process'` once to keep each render in a separate child process.
+HTML, table and batch requests share the same capacity.
 
 ```javascript
 import { createRenderQueue } from 'fullbleed';
 
-const documents = createRenderQueue({ concurrency: 2, maxQueue: 4 });
-const result = await documents.renderPdf({
-  html: '<h1>Queued invoice</h1>',
-  isolation: 'process',
-  timeoutMs: 30_000,
-});
+const documents = createRenderQueue({ isolation: 'process', concurrency: 2, maxQueue: 4 });
+const result = await documents.renderTablePdf(
+  [{ order: 'NS-1042', total: '$1,200.00' }],
+  { title: 'Orders', columns: ['order', 'total'], timeoutMs: 30_000 },
+);
 // Return result.pdf from your request handler.
 // At application shutdown, cancel outstanding work and await cleanup:
 await documents.close();
@@ -569,9 +570,11 @@ Process failures may include `exitCode` and `signal`. Failed or cancelled
 calls do not return a partial PDF. Caller-owned asset buffers are copied
 when a call starts.
 
-`createRenderQueue({ concurrency?, maxQueue? })` exposes `renderPdf()` and
-`renderPdfBatch()` with the
-same options and result. Defaults are one active render and sixteen waiting
+`createRenderQueue({ concurrency?, maxQueue?, isolation? })` exposes `renderPdf()`,
+`renderTablePdf()` and `renderPdfBatch()` with their standalone arguments and
+results. Set `isolation` to require that mode for every job. A conflicting
+request rejects with `INVALID_INPUT`. Omit it to keep per-job selection and
+the worker default. Defaults are one active render and sixteen waiting
 jobs. `maxQueue: 0` rejects buffering. Accepted calls snapshot their strings and
 asset/font bytes immediately. The queue adds `QUEUE_FULL` and `QUEUE_CLOSED`,
 read-only `activeCount`, `pendingCount`, and `closed` properties, and an

@@ -222,6 +222,18 @@ class ReleaseBindingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Browser verification is incomplete'):
             self.verify(version='0.3.2')
 
+    def test_table_queue_release_requires_the_additional_installed_checks(self):
+        self.browser_release()
+        self.release['tag_name'] = 'v0.19.0'
+        self.report['package_version'] = '0.19.0'
+        for browser in self.report['browser_matrix']:
+            browser.update(package_version='0.19.0', checks=816)
+        for installed in self.report['installed_matrix']:
+            installed.update(queue_checks=20, queue_peak_workers=2)
+        self.report['installed_matrix'][-1]['queue_checks'] = 19
+        with self.assertRaisesRegex(ValueError, 'Installed queue verification is incomplete'):
+            self.verify(version='0.19.0')
+
     def test_queue_release_requires_installed_queue_evidence(self):
         self.browser_release()
         self.release['tag_name'] = 'v0.4.0'

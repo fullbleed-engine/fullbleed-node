@@ -56,12 +56,18 @@ export interface BatchRenderResult extends RenderResult {
 /** Compile once per request; HTML, CSS and record keys/values share the 4,000,000 UTF-8 byte limit. */
 export function renderPdfBatch(options: BatchRenderOptions): Promise<BatchRenderResult>;
 export interface RenderQueueOptions {
+  /** Require every job to use this mode. Omit to accept each job's choice (worker by default). */
+  isolation?: RenderOptions['isolation'];
   /** Maximum simultaneous renders in this queue. Default: 1. */
   concurrency?: number;
   /** Maximum waiting requests, excluding active renders. Default: 16; 0 rejects instead of waiting. */
   maxQueue?: number;
 }
 export interface RenderQueue {
+  /** Undefined when the caller can choose a mode per job. */
+  readonly isolation: RenderOptions['isolation'];
+  /** Project rows at submission, using the same admission limits and deadline as HTML and batch jobs. */
+  renderTablePdf<Row extends object>(rows: readonly Row[], options: TableRenderOptions<Row>): Promise<RenderResult>;
   /** Render in FIFO start order, or reject with QUEUE_FULL/QUEUE_CLOSED. Inputs are copied at admission. */
   renderPdf(options: RenderOptions): Promise<RenderResult>;
   /** Shares FIFO admission, concurrency, deadlines and cleanup with ordinary renders. */
