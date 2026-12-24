@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'examples/markdown/**'
+      - 'examples/notebook/**'
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/labels/**'
@@ -96,6 +97,11 @@ jobs:
           echo "$TYPST_SHA256  $RUNNER_TEMP/typst.tar.xz" | sha256sum --check
           tar -xJf "$RUNNER_TEMP/typst.tar.xz" -C "$RUNNER_TEMP" "$archive/typst"
           python examples/labels/verify.py --browser chrome --typst "$RUNNER_TEMP/$archive/typst" --samples
+      - name: Print saved Jupyter notebooks and reproduce the downloads in Node
+        run: |
+          node --test examples/notebook/notebook.test.mjs
+          python examples/notebook/prepare.py
+          python examples/notebook/verify.py --browser chrome --samples
       - name: Print JSON Resume files in Chrome and reproduce their PDFs in Node
         run: |
           node --test examples/resume/theme.test.mjs
@@ -114,6 +120,8 @@ jobs:
           python examples/button/check_button.py --browser webkit
           python examples/labels/verify.py --browser firefox
           python examples/labels/verify.py --browser webkit
+          python examples/notebook/verify.py --browser firefox
+          python examples/notebook/verify.py --browser webkit
           python examples/resume/verify.py --browser firefox
           python examples/resume/verify.py --browser webkit
           python examples/certificates/verify.py --browser firefox
