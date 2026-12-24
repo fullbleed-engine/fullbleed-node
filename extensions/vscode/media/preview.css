@@ -46,6 +46,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 }
 .primary:hover:enabled { background: var(--vscode-button-hoverBackground); }
 :focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+#styles { flex: 1 1 120px; min-width: 0; gap: 4px; flex-wrap: nowrap; }
+#stylesheet { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#unlink { font-size: 18px; padding-block: 0; }
+#html-hint { margin-top: 7px; color: var(--vscode-descriptionForeground); font-size: .92em; overflow-wrap: anywhere; }
 .assets { margin-top: 10px; gap: 5px; }
 .assets button { font-size: 0.92em; min-height: 24px; padding: 3px 8px; }
 #status { margin-left: auto; overflow-wrap: anywhere; }

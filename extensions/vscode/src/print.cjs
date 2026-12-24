@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 'use strict';
+const { prepareHtml } = require('./html.cjs');
 const { posix } = require('node:path');
 const { prepareMarkdown } = require('fullbleed/markdown');
 const { createRenderQueue } = require('fullbleed');
@@ -21,6 +22,7 @@ function plainText(text) {
 }
 
 function prepare(source, options) {
+  if (options.language === 'html') return prepareHtml(source, options);
   const { theme, paper } = layout(options.theme, options.paper);
   const { css = '', font, images = {} } = options;
   if (typeof css !== 'string' || Buffer.byteLength(css) > 32 * 1024) {
@@ -29,7 +31,7 @@ function prepare(source, options) {
   return prepareMarkdown(plainText(source), { theme, paper, css, font, images });
 }
 
-// Filenames originate exclusively in the file picker. Markdown does not decide
+// Filenames originate exclusively in the file picker. Document markup never decides
 // which files are opened. Keep subfolders for references like ./plots/june.png.
 function imageName(source, file) {
   let path = posix.basename(file.path);
@@ -85,7 +87,7 @@ function printer() {
 }
 
 function fileName(name) {
-  return (posix.basename(name).replace(/\.(?:markdown|mdown|mdx?|mkd)$/i, '') || 'document') + '.pdf';
+  return (posix.basename(name).replace(/\.(?:markdown|mdown|mdx?|mkd|html?)$/i, '') || 'document') + '.pdf';
 }
 
 function errorText(error) {

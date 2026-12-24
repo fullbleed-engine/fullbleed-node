@@ -19,16 +19,21 @@ function html(view, media, join) {
 <body>
 <header>
   <div class="row">
-    <label>Theme
+    <label id="theme-row">Theme
       <select id="theme">
         <option value="field">Field</option>
         <option value="studio">Studio</option>
         <option value="ink">Ink</option>
       </select>
     </label>
-    <label>Paper
+    <label id="paper-row">Paper
       <select id="paper"><option>A4</option><option>Letter</option></select>
     </label>
+    <div class="row" id="styles" hidden>
+      <button id="stylesheet" title="Choose an open CSS editor or another stylesheet">+ CSS</button>
+      <button id="unlink" title="Unlink stylesheet" aria-label="Unlink stylesheet" hidden>×</button>
+    </div>
+    <button id="copy" title="Copy an editable link to the Fullbleed playground" hidden>Copy link…</button>
     <button id="save" class="primary" disabled>Save PDF…</button>
   </div>
   <div class="row assets">
@@ -37,6 +42,7 @@ function html(view, media, join) {
     <button id="clear" hidden>Clear files</button>
     <span id="status" role="status">Preparing print preview…</span>
   </div>
+  <div id="html-hint" hidden>Use @page for paper size. Add CSS explicitly and refer to selected images as assets/name.png.</div>
   <div id="warning" role="alert" hidden></div>
 </header>
 <main tabindex="0" aria-label="Printed page. Use Page Up and Page Down to turn pages.">

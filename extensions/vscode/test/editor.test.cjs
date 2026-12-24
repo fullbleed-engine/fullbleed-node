@@ -15,6 +15,7 @@ function setup(t, render) {
     return { dispose: () => events.delete(name) };
   };
   const emit = (name, data) => events.get(name)?.(data);
+  const copied = [];
   const commits = [], renders = [], errors = [], messages = [], reads = [];
   const doc = { version: 1, languageId: 'markdown', uri: uri('/desk/note.md'), getText: () => '# Unsaved' };
   const view = {
@@ -44,6 +45,7 @@ function setup(t, render) {
     pages: 2, previews: [Buffer.from(label), Buffer.from('next')], pdf: Buffer.from(label), skippedImages: 0,
   });
   start({
+    env: { clipboard: { writeText: url => copied.push(url) } },
     commands: { registerCommand: (name, handler) => on(name)(handler) },
     window, workspace, ViewColumn: { Beside: 2 },
     Uri: { joinPath: (base, ...parts) => uri(posix.join(base.path, ...parts)) },
@@ -56,7 +58,7 @@ function setup(t, render) {
   });
   t.after(() => { for (const subscription of context.subscriptions) subscription.dispose(); });
   return {
-    commits, renders, errors, messages, reads, window, workspace, config, doc, view, emit,
+    commits, renders, copied, errors, messages, reads, window, workspace, config, doc, view, emit,
     latest: () => messages.at(-1),
     show: () => emit('fullbleed.previewMarkdown'), save: () => emit('fullbleed.exportMarkdown'),
     message: (type, data) => emit('message', { type, ...data }),
@@ -161,4 +163,130 @@ test('bad input drops cached bytes and a fresh layout can recover', async t => {
   app.edit('valid');
   await app.save();
   assert.deepEqual(app.commits, [['/desk/note.pdf', 'valid']]);
+});
+
+function htmlEditor(t) {
+  const app = setup(t);
+  app.doc.languageId = 'html';
+  app.doc.uri = uri('/desk/ticket.html');
+  app.doc.getText = () => '<h1>Untitled ticket</h1>';
+  const css = {
+    uri: uri('/desk/ticket.css'), version: 1, languageId: 'css',
+    getText: () => 'h1 { color: blue }',
+  };
+  app.workspace.textDocuments = [app.doc, css];
+  app.workspace.asRelativePath = target => target.path;
+  app.window.showQuickPick = async items => items[0];
+  return { ...app, css, html: () => app.emit('fullbleed.previewHtml'),
+    exportHtml: () => app.emit('fullbleed.exportHtml'),
+    restyle(text) {
+      css.getText = () => text;
+      css.version++;
+      app.emit('text', { document: css, contentChanges: [{}] });
+    } };
+}
+
+test('explicit CSS follows dirty text, invalidates saved results and detaches on close', async t => {
+  const app = htmlEditor(t);
+  await app.html();
+  assert.equal(app.latest().isHtml, true);
+  assert.equal(app.renders[0].options.css, '');
+  assert.doesNotMatch(app.view.html, /Untitled ticket/);
+  await app.message('stylesheet', { path: '/not/the/editor.css' });
+  assert.equal(app.latest().stylesheet, 'ticket.css');
+  assert.deepEqual(app.reads, []);
+  assert.equal(app.renders.at(-1).options.css, app.css.getText());
+  await app.message('layout', { theme: 'ink', paper: 'Letter' });
+  assert.equal(app.renders.length, 2);
+  app.restyle('h1 { color: green }');
+  assert.equal(app.latest().busy, true);
+  await app.exportHtml();
+  assert.equal(app.renders.at(-1).options.css, 'h1 { color: green }');
+  assert.equal(app.commits[0][0], '/desk/ticket.pdf');
+  app.window.showSaveDialog = ({ defaultUri }) => {
+    app.restyle('h1 { color: red }');
+    return defaultUri;
+  };
+  await app.exportHtml();
+  assert.equal(app.commits.length, 1);
+  assert.match(app.errors.at(-1), /changed/);
+  await app.message('unlink');
+  assert.equal(app.latest().stylesheet, '');
+  await app.message('stylesheet');
+  app.emit('close', app.css);
+  assert.equal(app.latest().stylesheet, '');
+  assert.equal(app.renders.at(-1).options.css, '');
+});
+
+test('copying source requires consent and a consistent HTML and CSS snapshot', async t => {
+  const app = htmlEditor(t);
+  await app.html();
+  await app.message('stylesheet');
+  await app.message('copy');
+  assert.deepEqual(app.copied, []);
+  const approval = (message, opts, answer) => {
+    assert.match(message, /comments/);
+    assert.ok(opts.modal);
+    return answer;
+  };
+  app.window.showWarningMessage = (...args) => {
+    app.restyle('p {}');
+    return approval(...args);
+  };
+  await app.message('copy');
+  assert.deepEqual(app.copied, []);
+  assert.match(app.errors.at(-1), /source changed/);
+  app.window.showWarningMessage = approval;
+  await app.message('copy');
+  const { playgroundLink } = require('../src/html.cjs');
+  assert.deepEqual(app.copied, [playgroundLink(app.doc.getText(), { css: 'p {}' })]);
+  await app.message('images');
+  await app.message('copy');
+  assert.equal(app.copied.length, 1);
+  assert.match(app.errors.at(-1), /local files/);
+});
+
+test('opening a link is review-only and direct export tracks the paired CSS', async t => {
+  const { playgroundLink } = require('../src/html.cjs');
+  const app = htmlEditor(t);
+  const opened = [];
+  app.workspace.openTextDocument = async ({ language, content }) => {
+    const doc = language === 'css' ? app.css : app.doc;
+    doc.getText = () => content;
+    doc.isUntitled = true;
+    return doc;
+  };
+  app.window.showTextDocument = async (document, options) => {
+    assert.equal(options.preview, false);
+    opened.push(document);
+    app.window.activeTextEditor = { document };
+  };
+  const paste = async value => {
+    app.window.showInputBox = async () => value;
+    await app.emit('fullbleed.openPlayground');
+  };
+  await paste(undefined);
+  await paste('https://example.com/');
+  assert.equal(app.errors.length, 1);
+  assert.deepEqual(opened, []);
+  await paste(playgroundLink('<p>Private</p>', { css: 'p { color: red }' }));
+  assert.deepEqual(opened, [app.css, app.doc]);
+  assert.deepEqual(app.renders, []);
+  assert.deepEqual(app.reads, []);
+  app.window.showSaveDialog = () => { app.restyle('p { color: grey }'); return uri('/x.pdf'); };
+  await app.exportHtml();
+  assert.deepEqual(app.commits, []);
+  assert.match(app.errors.at(-1), /changed/);
+  assert.equal(app.renders[0].options.css, 'p { color: red }');
+  app.window.showSaveDialog = () => uri('/x.pdf');
+  await app.exportHtml();
+  assert.equal(app.commits.length, 1);
+  assert.equal(app.renders.at(-1).options.css, 'p { color: grey }');
+  await app.html();
+  assert.equal(app.latest().stylesheet, 'ticket.css');
+  await app.message('unlink');
+  assert.equal(app.renders.at(-1).options.css, '');
+  app.emit('dispose');
+  await app.exportHtml();
+  assert.equal(app.renders.at(-1).options.css, '');
 });

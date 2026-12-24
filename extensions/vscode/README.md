@@ -1,22 +1,42 @@
 # Fullbleed for VS Code
 
-Turn the current Markdown editor into a printable PDF. See line breaks, tables and page numbers beside your draft while you write. Save the PDF you previewed, including unsaved edits.
+Preview a PDF beside your HTML or Markdown as you type. Edit the print CSS in a second tab and watch the pages change. **Save PDF…** writes the previewed PDF, including unsaved edits.
 
-The extension bundles the Fullbleed WebAssembly engine and fonts. It runs in the VS Code extension host. A local desktop workspace needs no browser download, separate Node installation, account or PDF service.
+![The one-page After Hours admission ticket in the Fullbleed preview panel](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/ticket-preview-dark.png)
 
-## Try a one-page field guide
+## Install and print a ticket
 
-1. Download the **fullbleed-markdown-pdf.vsix** file from the [Fullbleed for VS Code 0.1.0 release](https://github.com/fullbleed-engine/fullbleed-node/releases/tag/vscode-v0.1.0). Check its SHA-256 against the release checksum.
-2. In desktop VS Code 1.101 or newer, open Extensions, choose **… → Install from VSIX…** and select the file. Review the publisher and source before installing. [VS Code installation guide](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix).
-3. Open the Command Palette and run **Fullbleed: Try the Markdown PDF Sample**. Edit the title, change Field to Studio, then choose **Save PDF…**.
+1. Download the [0.2.0 VSIX](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/fullbleed-markdown-pdf.vsix). Check the [SHA-256 sums](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/SHA256SUMS.txt) and review the source. The filename retains the original Markdown extension ID for upgrades.
+2. In desktop VS Code 1.101 or newer, open Extensions, choose **… → Install from VSIX…** and select the file.
+3. Run **Fullbleed: Try the HTML PDF Sample** in the Command Palette. Change **After Hours** to **Moonlight** in the HTML tab. In the CSS tab replace `#ffb38d` with `#ffdb75`. Save the PDF from the preview.
 
-For an existing file, open a Markdown editor and run **Fullbleed: Preview Markdown as PDF**, or use the preview button in the editor title bar. Choose **Fit page** to inspect the whole sheet. Focus the page and use Page Up and Page Down to move between sheets. You can also run **Fullbleed: Export Markdown to PDF…** directly.
+[Original ticket](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/ticket.pdf) · [Edited ticket](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/moonlight.pdf) · [Try it in the browser](https://docs.fullbleed.dev/guides/playground-walkthrough/#share-a-ticket)
 
-[See the Field PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.1.0/field.pdf) · [Preview the controls](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.1.0/preview-dark.png)
+The WebAssembly engine and fonts run in the VS Code extension host. You can work offline after installation in a local desktop workspace. A remote workspace can run the extension on the remote host.
 
-## Control the printed page
+## Use your own HTML and CSS
 
-The preview keeps its own choices until you close it or preview another document. Export from the same editor uses those choices. New previews and direct exports use these VS Code settings.
+Open an HTML editor and run **Fullbleed: Preview HTML as PDF**. Use an inline `<style>` or choose **+ CSS** to follow an open editor, select a file or start a new stylesheet. Control paper size and margins in CSS.
+
+```css
+@page { size: A5; margin: 12mm; }
+h1 { font: 28pt "DM Serif Display"; color: #063d42; }
+```
+
+The pair stays linked while both editors remain open. Use **×** to detach the stylesheet. **Fullbleed: Export HTML to PDF…** also works from the HTML editor. Fullbleed lays out static print content. It does not run page scripts, fetch external stylesheets or search your folders for files.
+
+## Move an example between VS Code and the playground
+
+- From the HTML preview, choose **Copy link…** and confirm. Open the link in a browser to review the source and render it.
+- From the [playground](https://docs.fullbleed.dev/playground/), choose **Share → Copy link**. In VS Code run **Fullbleed: Open Playground Link…** and paste it. Review the two new unsaved tabs before running **Fullbleed: Preview HTML as PDF** from the HTML tab.
+
+**Anyone with the link can read the HTML and CSS**, including comments and embedded data. Remove private information first. Links can stay in clipboard and browser history. Each link holds a snapshot of up to 48 KiB of encoded JSON in a URL of at most 8,000 characters. Clear selected images and fonts first, or share the finished PDF instead.
+
+## Print Markdown
+
+Run **Fullbleed: Try the Markdown PDF Sample** and switch the [field guide](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/field.pdf) from Field to Studio. For your own Markdown, run **Fullbleed: Preview Markdown as PDF** or **Fullbleed: Export Markdown to PDF…**. Choose **Fit page** to inspect the sheet. Focus the page and press Page Up or Page Down to turn pages.
+
+Theme and paper choices last for the current preview. New Markdown previews and direct exports use these VS Code settings.
 
 ```json
 {
@@ -26,14 +46,15 @@ The preview keeps its own choices until you close it or preview another document
 }
 ```
 
-Choose `field` for serif headings, `studio` for blue accents or `ink` for black and white. Paper can be `A4` or `Letter`. Print CSS comes after the theme. An `@page` rule can override the paper menu. Restricted Mode ignores custom CSS.
+Choose `field` for serif headings, `studio` for blue accents or `ink` for black and white. Paper can be `A4` or `Letter`. Print CSS comes after the theme. An `@page` rule can override the paper menu. Restricted Mode ignores the `fullbleed.printCss` setting.
 
 ## Bring your own files
 
-- For `![Sales](charts/sales.png)` in a saved document, select `charts/sales.png` with **+ Images**. In an untitled editor use just the filename. Use **+ Body font** for a TTF or OTF file you have permission to embed.
-- The renderer reads file bytes from your explicit selection. Markdown image paths and URLs never trigger file reads or downloads. Unmatched images print as text with a warning. Links print their labels. Raw HTML prints as text.
-- Files are kept in memory for the current preview. Select a file again after editing it, or choose **Clear files**. Rendering runs on the extension host, which may be remote in a remote workspace. The extension has no telemetry.
-- Use up to 200 KiB of Markdown, 32 KiB of additional CSS, 12 images and one font (20 MiB of files total), and 50 output pages. A render has a one-minute timeout. Preview images help with visual layout. They do not describe the PDF to a screen reader. This is ordinary PDF output.
+- For HTML with `<img src="assets/logo.png">`, choose **+ Images** and select `logo.png`. A saved HTML file can also use `assets/charts/sales.png` for a selected `charts/sales.png` relative to the document.
+- For Markdown with `![Sales](charts/sales.png)` in a saved document, select `charts/sales.png` with **+ Images**. In an untitled editor use just the filename. Use **+ Body font** for a TTF or OTF file you have permission to embed.
+- The renderer reads file bytes from your explicit selection. Markdown image paths and URLs never trigger file reads or downloads. In Markdown, unmatched images print as text with a warning, links print their labels and raw HTML prints as text.
+- Files are kept in memory for the current preview. Select a file again after editing it, or choose **Clear files**. The extension has no telemetry.
+- Use up to 200 KiB of HTML or Markdown, 32 KiB of additional CSS, 12 images and one font (20 MiB of files total), and 50 output pages. A render has a one-minute timeout. Preview images help with visual layout. They do not describe the PDF to a screen reader. This is ordinary PDF output.
 
 ## Build and check the extension
 
@@ -46,7 +67,7 @@ npm run package
 npm run test:host
 ```
 
-The host test runs the installed sample and preview commands, then uses simulated dialog answers to export to the test profile. To check light and dark panel layouts in Chrome with a simulated VS Code bridge, install the test requirements and run the checks below.
+The host test runs the installed sample and preview commands, then imports a ticket into two unsaved editors and uses simulated dialog answers to export to the test profile. To check light and dark panel layouts in Chrome with a simulated VS Code bridge, install the test requirements and run the checks below.
 
 ```sh
 python -m pip install -r ../../tools/browser-requirements.txt
@@ -54,4 +75,4 @@ python test/check-ui.py
 python test/verify.py
 ```
 
-The package is written to `output/fullbleed-markdown-pdf.vsix`. It pins the released [fullbleed npm package](https://www.npmjs.com/package/fullbleed/v/0.12.0). Its license, font licenses and parser notices are included in the VSIX. [Report an issue with a small synthetic document](https://github.com/fullbleed-engine/fullbleed-node/issues).
+The package is written to `output/fullbleed-markdown-pdf.vsix`. It pins the released [fullbleed npm package](https://www.npmjs.com/package/fullbleed/v/0.19.0). Its license, font licenses and parser notices are included in the VSIX. [Report an issue with a small synthetic document](https://github.com/fullbleed-engine/fullbleed-node/issues).

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Verify the package, installed-host report, PDF text and actual page sizes."""
 from hashlib import sha256
+import base64
 import json
+import zlib
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -42,6 +44,27 @@ installed = json.loads((out / 'installed.json').read_bytes())
 assert installed['extension'] == package['version']
 assert installed['dialogs'] == ['warning', 'save']
 assert installed['edited']['skippedImages'] == 1
+assert installed['htmlSample'] == installed['htmlPreview'] == {'pages': 1, 'skippedImages': 0}
+for name, heading in [('ticket', 'After Hours'), ('moonlight', 'Moonlight')]:
+    pdf = out / (name + '.pdf')
+    assert pdf.read_bytes() == (out / ('installed-' + name + '.pdf')).read_bytes()
+    ticket, = PdfReader(pdf).pages
+    assert heading in ticket.extract_text() and 'NORTH PIER' in ticket.extract_text()
+    assert tuple(map(float, ticket.mediabox[2:])) == (420, 180)
+    with Image.open(out / (name + '.png')) as preview:
+        assert preview.size == (630, 270)
+        stub = preview.convert('RGB').getpixel((609, 245))
+        expected = (255, 179, 141) if name == 'ticket' else (255, 219, 117)
+        assert all(abs(a-b) <= 2 for a, b in zip(stub, expected)), stub
+    link = (out / (name + '.url.txt')).read_text('utf8')
+    prefix = 'https://docs.fullbleed.dev/playground/#code-v1-'
+    assert link.startswith(prefix) and len(link) <= 8000
+    decoded = json.loads(zlib.decompress(base64.urlsafe_b64decode(link[len(prefix):] + '===')))
+    assert decoded == [(out / (name + ext)).read_text('utf8') for ext in ('.html', '.css')]
+image_page, = PdfReader(out / 'html-image.pdf').pages
+assert len(image_page.images) == 1
+assert any('DMSerifDisplay-Regular' in str(font.get_object()['/BaseFont'])
+           for font in image_page['/Resources']['/Font'].values())
 pages = PdfReader(out / 'edited.pdf').pages
 assert len(pages) == installed['edited']['pages'] > 1
 assert 'More notes from the trail.' in pages[-1].extract_text()
