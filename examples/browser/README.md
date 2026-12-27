@@ -13,6 +13,10 @@ npm ci
 npm run dev
 ```
 
+Upgrading an older checkout? If the previous copy command created
+`public/fullbleed/`, move that directory outside `public/` before starting
+Vite. Keep a backup of any custom files. Fresh checkouts need no copy step.
+
 Open the localhost URL printed by Vite. The first preview loads the engine and
 fonts from that server. Each render runs in a fresh Web Worker; the starter does
 not upload document inputs to a PDF service. Nothing persists after a reload.
@@ -62,9 +66,10 @@ npm run preview
 
 Deploy the whole `dist/` directory to a static host over HTTPS. It needs no Node
 server. The build uses relative URLs and supports a nested deployment path.
-The asset-copy step verifies and copies the installed client, worker, engine,
-fonts, build manifest, and notices. Keep those files together when deploying;
-repeat the build after a package upgrade.
+The [Vite plugin](https://github.com/fullbleed-engine/fullbleed-node/blob/v0.20.0/docs/vite.md)
+serves the worker and fonts during development. It includes the verified runtime
+and licenses in the production build. Keep them together and rebuild after
+a package upgrade.
 
 Browsers need Web Workers, WebAssembly, and Web Crypto. Local development works
 on localhost; production needs HTTPS. The starter renders one job at a time,
@@ -76,8 +81,8 @@ explains CSP, custom assets, structured errors, and browser worker lifecycle lim
 
 ## Versions and verification
 
-The lockfile pins Fullbleed npm 0.8.4 / engine 2.5.40 and Vite 8.3.2.
-The browser SDK is covered by the [versioned release evidence](https://github.com/fullbleed-engine/fullbleed-node/releases/tag/v0.8.4).
+The lockfile pins Fullbleed npm 0.20.0 / engine 2.5.51 and Vite 8.3.2.
+The browser SDK is covered by the [versioned release evidence](https://github.com/fullbleed-engine/fullbleed-node/releases/tag/v0.20.0).
 The repository's starter check builds this app, serves it below `/nested/demo/`,
 downloads actual PDFs, checks their text and page size, exercises editing and
 cancellation, and captures desktop/mobile screenshots. Playwright WebKit is not

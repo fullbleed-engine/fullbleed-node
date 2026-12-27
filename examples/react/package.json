@@ -7,14 +7,13 @@
     "node": "^22.13.0 || >=23.5.0"
   },
   "scripts": {
-    "assets": "fullbleed-browser-assets public/fullbleed",
-    "dev": "npm run assets && vite --host 127.0.0.1",
+    "dev": "vite --host 127.0.0.1",
     "check": "tsc --noEmit",
-    "build": "npm run check && npm run assets && vite build",
+    "build": "npm run check && vite build",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
-    "fullbleed": "0.8.4",
+    "fullbleed": "0.20.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
