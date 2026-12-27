@@ -7,6 +7,7 @@ Python, Rust compiler, or system fonts.
 
 [Open the invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
+[Add a PDF download to Vite](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md) ·
 [Preview HTML and Markdown in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode) ·
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
@@ -322,6 +323,19 @@ a print stylesheet by ID. Keep private data outside the selected element. [Hosti
 
 ### With a bundler
 
+Using Vite 7 or 8? Add the plugin to your existing Vite config. It serves
+the worker, WebAssembly and fonts in development and includes them in the
+production client build. [Make a downloadable event ticket](docs/vite.md).
+
+```js
+import { fullbleed } from 'fullbleed/vite';
+
+export default { plugins: [fullbleed()] };
+```
+
+For sites under a path like `/shop/`, set the renderer's `assetBaseUrl` to
+`import.meta.env.BASE_URL + 'fullbleed/'`.
+
 For React, use the [React and TypeScript starter](examples/react) with a
 component-authored invoice, automatic previews, editable data, cancellation and
 a reusable preview hook. Its dedicated print TSX files use Fullbleed's JSX runtime.
@@ -329,8 +343,7 @@ a reusable preview hook. Its dedicated print TSX files use Fullbleed's JSX runti
 Start with the [complete browser application](examples/browser): editable HTML/CSS,
 invoice and report designs, previews, cancellation, and PDF downloads.
 
-
-Copy the browser runtime into your application's static directory:
+If you aren't using the plugin, copy the runtime into the static directory.
 
 ```sh
 npx fullbleed-browser-assets public/fullbleed

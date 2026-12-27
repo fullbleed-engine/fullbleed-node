@@ -128,13 +128,19 @@ The [React and TypeScript starter](../examples/react) adds form-driven automatic
 previews and a reusable hook that cancels stale work and releases output URLs
 when inputs change or the component unmounts.
 
+## Using Vite
+
+With Vite 7 or 8, [add the Fullbleed plugin and build an event ticket](vite.md).
+The plugin serves the runtime in development and emits it into your production
+build. Skip the manual copy below when using the plugin.
+
 ## Copy the runtime into your site
 
 Install the package in your web project, then copy its browser files into the
 directory your application serves as static files:
 
 ```sh
-npm install --save-exact fullbleed@0.9.1
+npm install --save-exact fullbleed
 npx fullbleed-browser-assets public/fullbleed
 ```
 
