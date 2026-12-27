@@ -15,6 +15,10 @@ npm ci
 npm run dev
 ```
 
+Upgrading an older checkout? If the previous copy command created
+`public/fullbleed/`, move that directory outside `public/` before starting
+Vite. Keep a backup of any custom files. Fresh checkouts need no copy step.
+
 The lockfile includes Vite's WebAssembly bundler and a compatible runtime so
 the same project also starts in StackBlitz. Keep `package-lock.json` and the
 scoped runtime override when copying this starter. These are development
@@ -54,8 +58,9 @@ See [supported print CSS](https://docs.fullbleed.dev/css-coverage/) for layout f
 ## Reuse the hook
 
 Copy `src/usePdfPreview.ts` and the `src/documents/` directory into your client application, install
-`fullbleed@0.8.4`, and copy the runtime with
-`npx fullbleed-browser-assets public/fullbleed`. Keep the document input stable
+`fullbleed@0.20.0`, and add `fullbleed()` from `fullbleed/vite` to the plugins
+in your Vite config. [Setup guide for Vite](https://github.com/fullbleed-engine/fullbleed-node/blob/v0.20.0/docs/vite.md).
+Keep the document input stable
 with `useMemo` so ordinary component updates do not schedule another render:
 
 ```tsx
@@ -123,15 +128,16 @@ npm run preview
 ```
 
 Deploy the entire `dist/` directory to a static HTTPS host. Relative asset paths
-support nested deployment URLs. The asset-copy step verifies the installed
-client, worker, engine, fonts, build manifest, and notices; deploy them together.
+support nested deployment URLs. The plugin serves browser assets during development
+and includes the verified worker, engine, fonts and notices in the production build.
+Keep those files together when deploying.
 The deployed site needs no Node server. HTTPS or localhost, Web Workers,
 WebAssembly, and Web Crypto are required.
 
 ## Versions and verification
 
-The lockfile pins Fullbleed 0.8.4 / engine 2.5.40, React 19.3.0, TypeScript 7.0.2,
-and Vite 8.3.2. No Fullbleed engine or package release is needed for this example.
+The lockfile pins Fullbleed 0.20.0 / engine 2.5.51, React 19.3.0, TypeScript 7.0.2,
+and Vite 8.3.2.
 
 The repository's `React starter` workflow builds the locked project and checks
 real PDF downloads with an independent reader. Six component cases cover the

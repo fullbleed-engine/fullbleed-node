@@ -1,5 +1,3 @@
-/* Match the pinned renderer's URL so the page and worker can share the cached font. */
-@font-face{font-family:Inter;src:url('/fullbleed/fonts/Inter-Variable.ttf?v=0.3.1') format('truetype');font-weight:100 900;font-display:swap}
 .project-link{display:inline-block;margin-top:18px;font-size:13px;font-weight:650;text-underline-offset:4px}
 .controls .paid-toggle{margin-top:16px}
 .item-editor{border-top:1px solid #bdc7bd;border-bottom:1px solid #bdc7bd;padding:13px 0;margin:20px 0}
