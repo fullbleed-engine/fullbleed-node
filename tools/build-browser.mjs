@@ -66,7 +66,10 @@ export async function buildBrowser(root, manifest) {
     'client.js': 'dist/browser/client.js', 'worker.js': 'dist/browser/worker.js',
     'engine.wasm': 'dist/engine.wasm', 'THIRD_PARTY_NOTICES.txt': 'dist/THIRD_PARTY_NOTICES.txt', 'LICENSE.txt': 'LICENSE',
   };
-  for (const name of Object.keys(manifest.files).filter(name => name.startsWith('assets/fonts/'))) sources[name.slice('assets/'.length)] = name;
+  for (const name of Object.keys(manifest.files)) {
+    if (name.startsWith('assets/fonts/')) sources[name.slice('assets/'.length)] = name;
+    if (name.startsWith('dist/preview-font-notices/')) sources[name.slice('dist/'.length)] = name;
+  }
   const files = {};
   for (const [name, source] of Object.entries(sources)) {
     const data = await readFile(join(root, source));

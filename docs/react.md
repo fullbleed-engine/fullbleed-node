@@ -28,8 +28,9 @@ and [check which styles print](tailwind.md#what-prints).
 ## Download from an existing React app
 
 In a project with React and React DOM 18.2 or 19, install Fullbleed 0.14.0 or
-newer. Use Node.js 22+ for package tools. For Vite, Next.js and other apps
-that serve `public/` from the site root, run
+newer. Use Node.js 22+ for package tools. With Vite 7 or 8, you can
+[add the plugin](vite.md) to handle browser assets automatically. For manual
+setup in Next.js, Vite or another app serving `public/` at the root, run
 
 ```sh
 npm install fullbleed

@@ -948,6 +948,12 @@ def verify_tarball(data, info, report):
                     'Radial evidence does not identify the actual packaged WASM bytes')
             verify_engine_reuse_evidence(report, build, package)
     require(all(item['tarball_sha256'] == sha for item in report['installed_matrix']), 'Matrix tested another tarball')
+    if tuple(map(int, info['version'].split('.'))) >= (0, 20, 0):
+        require({'src/vite.js', 'src/vite.d.ts', 'src/browser-assets.cjs'}.issubset(names),
+                'Vite integration files are missing')
+        require(package['exports'].get('./vite') == {'types': './src/vite.d.ts', 'default': './src/vite.js'}
+                and package['peerDependenciesMeta']['vite']['optional'] is True,
+                'Vite must be an optional integration')
     if tuple(map(int, info['version'].split('.'))) >= (0, 3, 0):
         require({'dist/browser/client.js', 'dist/browser/worker.js', 'dist/browser/asset-manifest.json', 'src/browser.d.ts', 'src/copy-browser-assets.cjs'}.issubset(names),
                 'Browser package files are missing')
