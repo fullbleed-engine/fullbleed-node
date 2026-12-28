@@ -96,3 +96,11 @@ test('reject missing files, empty text, partial UTF-8 and binary content', async
     await assert.rejects(loadMarkdown(README), /UTF-8/);
   }
 });
+
+test('preserve math across a shared section, independently of Mermaid', () => {
+  const { link, badge } = printLinks(base, README, 'field', 'A4', 'lab', true, true);
+  assert.match(badge, /&diagrams=mermaid&math=tex&section=lab/);
+  assert.deepEqual(fromHash(new URL(link).hash),
+    { file: README, theme: 'field', paper: 'A4', diagrams: true, math: true, section: 'lab' });
+  assert.equal(fromHash('#github=sample/demo&math=other').math, undefined);
+});

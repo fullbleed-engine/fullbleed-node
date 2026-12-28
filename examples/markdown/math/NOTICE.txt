@@ -1,0 +1,15 @@
+Fullbleed Markdown equation converter
+Source and locked build instructions
+https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown/math
+
+This file combines and minifies the following packages for offline use.
+MathJax and its TeX SVG font (Apache License 2.0)
+Copyright MathJax Consortium
+https://www.npmjs.com/package/@mathjax/src/v/4.1.3
+https://www.npmjs.com/package/@mathjax/mathjax-tex-font/v/4.1.3
+
+Markdown parsing plugins (MIT)
+https://www.npmjs.com/package/@mdit/helper/v/1.2.1
+https://www.npmjs.com/package/@mdit/plugin-tex/v/1.3.0
+
+The corresponding license texts follow in that order.

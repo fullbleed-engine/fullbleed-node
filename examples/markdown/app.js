@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { createRenderer, version, engineVersion } from './fullbleed/client.js';
 import { storeZip } from './zip-store.js';
-import project, { diagrams as diagramProject, diagramSample } from './project.js';
+import project, { diagrams as diagramProject, diagramSample, math as mathProject } from './project.js';
 import { example, fromHash, githubFile, loadMarkdown, printLinks } from './github.mjs';
 import { sample, overrides, stylesheet } from './print.js';
 
 const $ = id => document.getElementById(id);
 const md = $('markdown'), custom = $('custom'), theme = $('theme'), paper = $('paper');
-const diagrams = $('diagrams');
+const diagrams = $('diagrams'), math = $('typeset');
+for (const item of document.querySelectorAll('[data-math]')) item.hidden = !mathProject;
 for (const item of document.querySelectorAll('[data-diagrams]')) item.hidden = !diagramProject;
 const encoder = new TextEncoder();
 const KiB = 1024, MiB = 1024 * KiB;
@@ -86,8 +87,8 @@ function parse(source, signal, outline = false) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./parse.js', import.meta.url), { type: 'module' });
     const abort = () => done(null, 'Cancelled.');
-    const draw = !outline && diagrams.checked;
-    const timeout = setTimeout(() => done(null, 'Parsing took too long. Try a shorter document.'), draw ? 20_000 : 5000);
+    const draw = !outline && diagrams.checked, typeset = !outline && math.checked;
+    const timeout = setTimeout(() => done(null, 'Parsing took too long. Try a shorter document.'), draw || typeset ? 20_000 : 5000);
     function done(value, error) {
       clearTimeout(timeout);
       worker.terminate();
@@ -98,7 +99,7 @@ function parse(source, signal, outline = false) {
     signal.addEventListener('abort', abort, { once: true });
     worker.onmessage = ({ data }) => done(data, data.error);
     worker.onerror = () => done(null, 'Cannot load the Markdown converter. Check the connection and retry.');
-    worker.postMessage({ source, outline, diagrams: draw, pictures: pictures.map(({ name, path }) => ({ name, path })) });
+    worker.postMessage({ source, outline, diagrams: draw, math: typeset, pictures: pictures.map(({ name, path }) => ({ name, path })) });
   });
 }
 
@@ -161,7 +162,7 @@ function schedule(delay = 550, changed = true) {
   timer = setTimeout(() => render(current), delay);
 }
 
-function replaceSource(text, name, modified, shared, draw = shared?.diagrams) {
+function replaceSource(text, name, modified, shared, draw = shared?.diagrams, typeset = shared?.math) {
   if (dirty && !confirm('Replace your edits, images, and font? Save a copy first if you need them.')) return;
   activeFile++;
   md.value = text;
@@ -172,6 +173,7 @@ function replaceSource(text, name, modified, shared, draw = shared?.diagrams) {
   theme.value = shared?.theme ?? 'field';
   paper.value = shared?.paper ?? 'A4';
   diagrams.checked = Boolean(diagramProject && draw);
+  math.checked = Boolean(mathProject && typeset);
   showRepository(shared);
   page = 0;
   dirty = modified;
@@ -240,15 +242,38 @@ async function openFile(input) {
   }
 }
 
-function exportProject() {
+async function exportProject() {
   if (!output) return;
+  const current = output;
+  let converter;
+  if (math.checked) {
+    // Verify the executable included in the ZIP against this build. The
+    // user may edit or switch files while the browser reads the module.
+    $('export').disabled = true;
+    try {
+      const response = await fetch(new URL('./math.mjs', import.meta.url), {
+        integrity: mathProject.integrity, redirect: 'error', credentials: 'omit',
+      });
+      if (!response.ok) throw new Error();
+      converter = new Uint8Array(await response.arrayBuffer());
+    } catch {
+      if (current === output) notice('Could not verify the math converter. Check your connection and retry.');
+      return;
+    } finally {
+      if (current === output) $('export').disabled = false;
+    }
+    if (current !== output) return;
+  }
   const assets = pictures.filter(p => output.used.includes(p.path));
   const metadata = { pictures: assets.map(({ name, path }) => ({ name, path })), font: font?.name ?? null };
   if (diagrams.checked) metadata.diagrams = true;
+  if (converter) metadata.math = true;
   const text = { ...project, ...(diagrams.checked ? diagramProject : {}),
     'document.md': md.value, 'print.css': renderCSS(),
     'assets.json': JSON.stringify(metadata, null, 2) + '\n' };
+  if (converter) text['START.md'] += '\n' + mathProject.start;
   const entries = Object.entries(text).map(([name, value]) => ({ name, bytes: encoder.encode(value) }));
+  if (converter) entries.push({ name: 'math.mjs', bytes: converter });
   for (const p of assets) entries.push({ name: p.path, bytes: p.bytes });
   if (font) entries.push({ name: font.name, bytes: font.data });
   save(storeZip(entries), 'application/zip', fileBase() + '-project.zip');
@@ -268,6 +293,19 @@ $('save').onclick = () => md.hidden ? save(renderCSS(), 'text/css', fileBase() +
   : save(md.value, 'text/markdown', fileBase() + '.md');
 $('clear').onclick = () => { replaceSource('', 'untitled.md', false); md.focus(); };
 $('sample').onclick = () => { replaceSource(sample, 'estuary.md', false); $('workspace').scrollIntoView(); };
+function loadMath() {
+  if (mathProject && replaceSource(mathProject.sample, 'pendulum.md', false, undefined, false, true)) {
+    screen(false);
+    window.scrollTo(0, 0);
+  }
+}
+$('math-sample').onclick = loadMath;
+$('math-link').onclick = event => {
+  if (location.hash === '#math') {
+    event.preventDefault();
+    loadMath();
+  }
+};
 function loadDiagram() {
   if (diagramProject && replaceSource(diagramSample, 'dispatch.md', false, undefined, true)) {
     screen(false);
@@ -299,7 +337,7 @@ $('action').onclick = () => {
 $('download').onclick = () => { if (output) save(output.pdf, 'application/pdf', fileBase() + '.pdf'); };
 $('export').onclick = exportProject;
 md.oninput = custom.oninput = () => schedule();
-theme.onchange = paper.onchange = diagrams.onchange = () => { shareStatus(); schedule(0); };
+theme.onchange = paper.onchange = math.onchange = diagrams.onchange = () => { shareStatus(); schedule(0); };
 window.addEventListener('beforeunload', event => {
   if (dirty) { event.preventDefault(); event.returnValue = true; }
 });
@@ -343,13 +381,13 @@ function selectImport(document) {
 }
 
 section.onchange = () => {
-  const next = { ...imported, theme: theme.value, paper: paper.value, diagrams: diagrams.checked, section: section.value };
+  const next = { ...imported, theme: theme.value, paper: paper.value, diagrams: diagrams.checked, math: math.checked, section: section.value };
   if (!selectImport(next)) section.value = imported.section ?? '';
 };
 
 async function copyPrintLink(kind) {
   if (!imported) return;
-  const value = printLinks(location.href, imported.file, theme.value, paper.value, imported.section, diagrams.checked)[kind];
+  const value = printLinks(location.href, imported.file, theme.value, paper.value, imported.section, diagrams.checked, math.checked)[kind];
   const file = imported;
   try {
     await navigator.clipboard.writeText(value);
@@ -378,7 +416,8 @@ function describeSource() {
   try {
     const file = githubFile(source.value);
     const heading = preset?.section ? ' · Section ' + preset.section : '';
-    githubMessage(file.label + heading + (diagramProject && preset?.diagrams ? ' · Mermaid enabled' : ''));
+    githubMessage(file.label + heading + (diagramProject && preset?.diagrams ? ' · Mermaid enabled' : '')
+      + (mathProject && preset?.math ? ' · TeX enabled' : ''));
   }
   catch (error) { githubMessage(error.message, true); }
 }
@@ -456,6 +495,7 @@ $('github-form').onsubmit = async event => {
 
 function followPrintLink() {
   if (location.hash === '#mermaid') return loadDiagram();
+  if (location.hash === '#math') return loadMath();
   if (!location.hash.startsWith('#github=')) return;
   const hash = location.hash;
   history.replaceState(null, '', location.pathname + location.search);
@@ -465,5 +505,7 @@ function followPrintLink() {
 window.addEventListener('hashchange', followPrintLink);
 
 $('version').textContent = version + ' · Engine ' + engineVersion;
-if (!diagramProject || location.hash !== '#mermaid') replaceSource(sample, filename, false);
+if (!(diagramProject && location.hash === '#mermaid') && !(mathProject && location.hash === '#math')) {
+  replaceSource(sample, filename, false);
+}
 followPrintLink();

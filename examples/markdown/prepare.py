@@ -1,11 +1,12 @@
 """Assemble the static Markdown example using two checksum-pinned browser distributions.
 
-The default build uses Python 3.11+ and its standard library. With --diagrams,
+The default build uses Python 3.11+ and its standard library. With --diagrams or --math,
 install the pinned build dependencies first (see README.md).
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import subprocess
@@ -17,7 +18,7 @@ from pinned import PACKAGES, fetch, member
 ROOT = Path(__file__).resolve().parent
 
 
-def assemble(out: Path, *, diagrams: bool = False) -> None:
+def assemble(out: Path, *, diagrams: bool = False, math: bool = False) -> None:
     if out.exists() and any(out.iterdir()):
         raise ValueError("Choose an empty output directory")
     entries = {}
@@ -66,8 +67,20 @@ def assemble(out: Path, *, diagrams: bool = False) -> None:
             *((plugin / "node_modules" / path).read_bytes() for path in (
                 "beautiful-mermaid/LICENSE", "entities/LICENSE", "xmlchars/LICENSE", "elkjs/LICENSE.md"))
         ])
+    equations = None
+    if math:
+        plugin = ROOT / "math"
+        payload = subprocess.check_output(["node", "bundle.mjs"], cwd=plugin)
+        entries["math.mjs"] = payload
+        entries["math-notices.txt"] = subprocess.check_output(["node", "bundle.mjs", "--notices"], cwd=plugin)
+        equations = {
+            "sample": (plugin / "sample.md").read_text(encoding="utf-8"),
+            "start": (plugin / "START.md").read_text(encoding="utf-8"),
+            "integrity": "sha384-" + base64.b64encode(hashlib.sha384(payload).digest()).decode(),
+        }
     entries["project.js"] = ("export default " + json.dumps(sources) + ";\n"
                              "export const diagramSample = " + json.dumps(sample) + ";\n"
+                             "export const math = " + json.dumps(equations) + ";\n"
                              "export const diagrams = " + json.dumps(extra) + ";\n").encode()
 
     for name, data in entries.items():
@@ -85,5 +98,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "output/site")
     parser.add_argument("--diagrams", action="store_true", help="Include the optional Mermaid converter")
+    parser.add_argument("--math", action="store_true", help="Include the optional TeX converter")
     args = parser.parse_args()
-    assemble(args.out.resolve(), diagrams=args.diagrams)
+    assemble(args.out.resolve(), diagrams=args.diagrams, math=args.math)

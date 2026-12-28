@@ -5,6 +5,34 @@ project. [Try a printable field guide from GitHub](https://fullbleed-engine.gith
 same host. Documents and attachments are processed in workers on your device.
 This example uses Fullbleed 0.12.1 (engine 2.5.51) and markdown-it 15.1.0.
 
+## Print equations from Markdown
+
+[Try the pendulum experiment](https://fullbleed-engine.github.io/fullbleed-node/#math).
+Select **TeX math** for your own file. Use `$...$` in a sentence, `$$...$$`
+on a separate line, or a fenced block marked `math`. Keep examples of source
+code in backticks. Escape a literal dollar sign as `\$`.
+
+```markdown
+A pendulum of length $L$ has period $T$.
+
+$$
+T = 2\pi \sqrt{\frac{L}{g}}
+$$
+```
+
+**Export project** saves editable Markdown and the same MathJax converter
+used by the browser. With Node.js 22 or later, run `npm install --ignore-scripts`
+in the extracted folder, then `npm run render`. Change `L` to `2L` in the
+fraction in `document.md` and run the second command again.
+
+The editor loads the [converter](math/math.mjs) on demand. It supports a
+subset of TeX and AMS commands with the bundled TeX glyphs. Equations
+print as vector outlines. Describe important results in the surrounding
+text for readers who need a text alternative. Split long expressions into
+blocks. Limit a file to 80 equations and each expression to 1,024 characters.
+The editor stops on unsupported commands and limits oversized geometry.
+This option is specific to the editor and the project it exports.
+
 ## Print Mermaid diagrams
 
 [Open the dispatch guide](https://fullbleed-engine.github.io/fullbleed-node/#mermaid)
@@ -38,8 +66,8 @@ The standard Fullbleed Markdown command still prints fenced code as text.
 1. Visit [the editor](https://fullbleed-engine.github.io/fullbleed-node/) and choose **From GitHub**.
 2. Enter `owner/repo` for its top-level `README.md` or paste a public GitHub link
    to a `.md` or `.markdown` file. Select **Open file**.
-3. Pick a design, paper size and an optional section. Enable **Mermaid diagrams**
-   to include that setting in the link. A section includes its
+3. Pick a design, paper size and an optional section. Turn on **Mermaid diagrams**
+   or **TeX math** to include those settings in the link. A section includes its
    subheadings. The first 500 headings outside code, quotes and lists are
    available. A long manual can have a separate print link for each chapter.
 4. Use **Copy print link** to share a link or **Copy README badge** to put
@@ -67,15 +95,16 @@ python prepare.py
 python serve.py
 ```
 
-To include Mermaid as on the public site, use these commands in a fresh
-checkout instead. Node.js 22 or newer provides npm. The first command
+To include Mermaid and TeX math as on the public site, use a fresh
+checkout. Node.js 22 or newer provides npm. The first command
 installs esbuild from the repository root.
 
 ```sh
 npm ci --prefix ../.. --ignore-scripts
 npm ci --prefix diagrams --ignore-scripts
-node --test diagrams/diagrams.test.mjs
-python prepare.py --diagrams
+npm ci --prefix math --ignore-scripts
+node --test github.test.mjs diagrams/diagrams.test.mjs math/math.test.mjs
+python prepare.py --diagrams --math
 python serve.py
 ```
 
@@ -117,10 +146,10 @@ With Chrome, Node.js 22 or newer, and the Python packages from
 `--out` for a new evidence folder, or `--url` to test a published copy at its
 HTTPS directory URL. Tests use synthetic documents. They check browser requests,
 PDF text and dimensions, local assets, mobile layout, and PDF bytes after
-running three exported projects using checksum-pinned packages. With diagrams
-enabled, the checks also compare an exported diagram project with its browser
-PDF before and after changing a label. They verify the optional bundle stays
-unloaded for plain Markdown. The public
+running three exported projects using checksum-pinned packages. When enabled,
+the checks also compare the browser and Node PDFs before and after editing
+an equation or diagram. They check that plain Markdown loads neither
+optional converter. The public
 file is simulated in this test, including a nested heading and a remote image.
 
 The [Pages workflow](../../.github/workflows/markdown-pages.yml) publishes only

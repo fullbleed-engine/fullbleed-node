@@ -64,10 +64,11 @@ jobs:
           npm ci --prefix examples/recharts --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/pdf-lib --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/markdown/diagrams --ignore-scripts --no-audit --no-fund
-      - name: Check public Markdown links, file handling and Mermaid diagrams
-        run: node --test examples/markdown/github.test.mjs examples/markdown/diagrams/diagrams.test.mjs
+          npm ci --prefix examples/markdown/math --ignore-scripts --no-audit --no-fund
+      - name: Check public Markdown links, files, equations and Mermaid diagrams
+        run: node --test examples/markdown/github.test.mjs examples/markdown/diagrams/diagrams.test.mjs examples/markdown/math/math.test.mjs
       - name: Assemble static files from verified browser distributions
-        run: python examples/markdown/prepare.py --diagrams
+        run: python examples/markdown/prepare.py --diagrams --math
       - name: Add the photo editor and verify the sample images
         run: python examples/photos/prepare.py
       - name: Test table parsing and assemble the CSV editor

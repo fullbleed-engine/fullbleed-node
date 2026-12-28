@@ -10,11 +10,13 @@ self.onmessage = async ({ data }) => {
       self.postMessage(outline(md.parse(data.source, {})));
     } else {
       const plugin = data.diagrams ? (await import('./diagrams.js')).mermaidFences : undefined;
-      self.postMessage(documentHtml(MarkdownIt, data.source, data.pictures, plugin));
+      const math = data.math ? (await import('./math.mjs')).equations : undefined;
+      self.postMessage(documentHtml(MarkdownIt, data.source, data.pictures, plugin, math));
     }
   } catch (error) {
-    const message = data.diagrams ? 'Could not prepare the diagrams. Check the connection or turn off Mermaid.'
+    const message = data.diagrams || data.math
+      ? 'Could not load the converter. Check your connection or turn off optional formats.'
       : 'Could not parse this Markdown. Check the file or try a smaller section.';
-    self.postMessage({ error: error.message?.startsWith('Mermaid at line ') ? error.message : message });
+    self.postMessage({ error: /^(Mermaid at line |Equation \d+\.)/.test(error.message) ? error.message : message });
   }
 };
