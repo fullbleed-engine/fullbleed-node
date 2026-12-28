@@ -22,7 +22,12 @@ alignment. Text reflows to fit the paper. [What gets copied](https://github.com/
 and download both PDFs. The [offline starter](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/searchable-pdf.zip)
 keeps your element, paper size and margins for common settings.
 
-**Have a spreadsheet?** Save it as UTF-8 CSV or TSV with a header row.
+**Have an Excel workbook?** [Open an XLSX file locally](https://fullbleed-engine.github.io/fullbleed-node/xlsx/),
+choose a worksheet and the columns to print, then download the PDF and a Node.js
+project. [Reuse your layout](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/xlsx)
+when the next workbook arrives.
+
+**Printing CSV or TSV?** Start with a UTF-8 file with a header row.
 Use Node.js 22 or newer. The first command prints every column to `orders.pdf`.
 The second makes a separate pick list with just two fields, in the order you specify.
 
