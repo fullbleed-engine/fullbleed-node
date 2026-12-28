@@ -109,6 +109,11 @@ or choose **From GitHub** to open your own public README. Pick a section and
 use [**Copy README badge**](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#add-a-print-pdf-badge-to-a-public-github-project)
 to give readers a printable copy.
 
+[Print a physics handout with equations](https://fullbleed-engine.github.io/fullbleed-node/#math).
+Choose **TeX math** to print inline expressions like `$x^2$` and fractions
+like `$$\frac{a}{b}$$` on their own line. The editor exports the Markdown
+and its local converter so you can [edit and run the project with Node.js](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#print-equations-from-markdown).
+
 [Print a Mermaid flowchart and sequence diagram](https://fullbleed-engine.github.io/fullbleed-node/#mermaid).
 Edit the code blocks and choose **Download PDF**, or **Export project** to
 rebuild the diagrams from Markdown in Node.js. This option belongs to the

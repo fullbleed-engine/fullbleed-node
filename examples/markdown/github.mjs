@@ -62,6 +62,7 @@ export function fromHash(hash) {
   const params = new URLSearchParams(options.join('&'));
   const selection = { file: githubFile(path), ...settings(params.get('theme'), params.get('paper')) };
   if (params.get('diagrams') === 'mermaid') selection.diagrams = true;
+  if (params.get('math') === 'tex') selection.math = true;
   if (params.has('section')) {
     const id = params.get('section');
     if (!/^[\p{Letter}\p{Number}_-]{1,250}$/u.test(id)) throw new Error(invalid);
@@ -70,10 +71,11 @@ export function fromHash(hash) {
   return selection;
 }
 
-export function printLinks(base, file, theme, paper, section, diagrams = false) {
+export function printLinks(base, file, theme, paper, section, diagrams = false, math = false) {
   const root = new URL('./', base).href;
   const options = new URLSearchParams(settings(theme, paper));
   if (diagrams) options.set('diagrams', 'mermaid');
+  if (math) options.set('math', 'tex');
   if (section) options.set('section', section);
   const link = root + '#github=' + file.handle + '&' + options;
   return { link, badge: '[![Print PDF with Fullbleed](' + root + 'print-pdf.svg)](' + link + ')' };

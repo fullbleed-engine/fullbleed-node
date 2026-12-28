@@ -62,7 +62,7 @@ def package_files(location, packages=PACKAGES):
     assert (location / "node_modules" / wasi / "dist/index.js").is_file()
 
 
-def check_project(node, archive, pdf, expected, directory, changed=None):
+def check_project(node, archive, pdf, expected, directory, changed=None, replacement=None):
     with ZipFile(archive) as z:
         assert z.testzip() is None and set(z.namelist()) == expected
         for script in ("render.mjs", "document.mjs"):
@@ -73,14 +73,14 @@ def check_project(node, archive, pdf, expected, directory, changed=None):
             with target.open("xb") as destination:
                 destination.write(z.read(name))
         config = json.loads(z.read("package.json"))
-        if changed:
+        if "diagrams.mjs" in expected:
             for name in ("package.json", "package-lock.json", "diagrams.mjs"):
                 assert z.read(name) == (ROOT / "diagrams" / name).read_text(encoding="utf-8").encode()
             assert json.loads(z.read("assets.json"))["diagrams"] is True
             assert z.read("document.md") == (ROOT / "diagrams/sample.md").read_text(encoding="utf-8").encode()
         else:
             assert config["dependencies"] == {name: pins[0] for name, pins in PACKAGES.items()}
-    if changed:
+    if "diagrams.mjs" in expected:
         subprocess.run([shutil.which("npm"), "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
                        check=True, cwd=directory, timeout=120)
     else:
@@ -89,7 +89,9 @@ def check_project(node, archive, pdf, expected, directory, changed=None):
     assert (directory / "document.pdf").read_bytes() == pdf.read_bytes(), "Node and browser PDF bytes differ"
     if changed:
         source = directory / "document.md"
-        source.write_bytes(source.read_bytes().replace(b"C[Pack]", b"C[Ship]"))
+        before, after = replacement
+        assert source.read_bytes().count(before) == 1
+        source.write_bytes(source.read_bytes().replace(before, after))
         subprocess.run([node, "render.mjs"], check=True, cwd=directory, timeout=90)
         assert (directory / "document.pdf").read_bytes() == changed.read_bytes() != pdf.read_bytes()
 
@@ -162,6 +164,7 @@ def check(args):
         return page
 
     diagrams = (site / "diagrams.js").is_file()
+    math = (site / "math.mjs").is_file()
     letter, a4 = (612, 792), (595, 842)
     common = {"START.md", "LICENSE", "package.json", "render.mjs", "document.mjs", "document.md",
               "print.css", "assets.json"}
@@ -170,6 +173,7 @@ def check(args):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome", headless=True)
         page = new_tab(browser, 1370, 945)
+        assert page.is_visible("#typeset") == math and "math.mjs" not in requests
         assert page.is_visible("#diagrams") == diagrams and "diagrams.js" not in requests
         page.screenshot(path=out / "desktop.png")
         download(page, "download", sample_pdf.name)
@@ -414,6 +418,41 @@ After the selected section.
             via.click("#copy-badge")
             via.wait_for_selector('#share-status:has-text("Badge copied")')
             assert "&diagrams=mermaid&section=booking-a-pickup)" in via.evaluate("navigator.clipboard.readText()")
+        if math:
+            assert "math.mjs" not in requests
+            lab = new_tab(browser, 1370, 945, "#math")
+            assert lab.is_checked("#typeset") and not lab.is_checked("#diagrams") and "math.mjs" in requests
+            assert lab.evaluate("scrollY === 0")
+            lab.screenshot(path=out / "math.png")
+            original = download(lab, "download", "pendulum.pdf")
+            contents = text(original, a4, 1)
+            assert "The pendulum clock" in contents and "Set the clock" in contents and "\\sqrt" not in contents
+            # Require visible vector paths. A missing equation is also absent
+            # from text extraction, so text alone cannot catch blank output.
+            pdf_page = PdfReader(original).pages[0]
+            assert not pdf_page.images
+            assert sum(op == b"c" for _, op in pdf_page.get_contents().operations) > 500
+            math_project = download(lab, "export", "pendulum.zip")
+            with ZipFile(math_project) as archive:
+                assert json.loads(archive.read("assets.json"))["math"] is True
+                assert archive.read("math.mjs") == (site / "math.mjs").read_bytes()
+            replacement = (r"\frac{L}{g}", r"\frac{2L}{g}")
+            lab.fill("#markdown", lab.input_value("#markdown").replace(*replacement))
+            ready(lab)
+            revised = download(lab, "download", "pendulum-edit.pdf")
+            lab.fill("#markdown", r"$$\frac{1}$$")
+            lab.wait_for_selector("#status[data-kind=error]")
+            assert "Equation 1." in lab.text_content("#status")
+            assert lab.is_disabled("#download") and lab.is_disabled("#export")
+            lab.uncheck("#typeset")
+            ready(lab)
+            assert "\\frac" in text(download(lab, "download", "plain-math.pdf"), a4, 1)
+            phone = new_tab(browser, 320, 820)
+            phone.click("#math-sample")
+            ready(phone)
+            phone.wait_for_selector("#page:visible")
+            assert download(phone, "download", "math-phone.pdf").read_bytes() == original.read_bytes()
+            phone.screenshot(path=out / "math-phone.png")
         public.close()
         print("Verified opt-in GitHub import, section links, badge, downloads and edit recovery", flush=True)
         browser.close()
@@ -425,9 +464,14 @@ After the selected section.
     if diagrams:
         with tempfile.TemporaryDirectory(prefix="fullbleed-diagrams-") as folder:
             check_project(args.node, diagram_project, dispatch, common | {"package-lock.json", "diagrams.mjs"},
-                          Path(folder), changed)
+                          Path(folder), changed, (b"C[Pack]", b"C[Ship]"))
         print("Verified diagram export and edited PDF in Chrome and Node", flush=True)
-    record = {"diagramProjectAndEdit": diagrams, "url": args.url or "local", "pages": pages, "observedGets": sorted(requests),
+    if math:
+        with tempfile.TemporaryDirectory(prefix="fullbleed-math-") as folder:
+            check_project(args.node, math_project, original, common | {"math.mjs"}, Path(folder),
+                          revised, tuple(s.encode() for s in replacement))
+        print("Verified equation export and edited PDF in Chrome and Node", flush=True)
+    record = {"mathProjectAndEdit": math, "diagramProjectAndEdit": diagrams, "url": args.url or "local", "pages": pages, "observedGets": sorted(requests),
               "unexpectedRequests": unexpected, "browserErrors": errors, "nodeMatchesBothPdfs": True,
               "github": {"mockedRequests": imports, "exportMatches": True, "link": link, "badge": badge},
               "evidence": {f.name: sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.is_file()}}

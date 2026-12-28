@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://raw.githubusercontent.com; style-src 'self'; img-src 'self' blob:; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Markdown to PDF with custom CSS and fonts · Fullbleed</title>
-  <meta name="description" content="Open a public GitHub README, a local file or pasted Markdown, pick a print design, and download a PDF in your browser. Add a local font, edit CSS or take the project into Node.js. No document upload.">
+  <title>Markdown to PDF with math, diagrams and print CSS · Fullbleed</title>
+  <meta name="description" content="Turn Markdown into a PDF in your browser. Print a GitHub README, TeX equations and Mermaid diagrams. Export the source and run it locally with Node.js.">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
@@ -83,9 +83,15 @@
               <button id="remove-font" class="plain" hidden>Remove font</button>
               <button class="plain" id="clear">New</button>
             </div>
-            <div id="diagram-tools" data-diagrams hidden>
-              <label><input type="checkbox" id="diagrams">Mermaid diagrams</label>
-              <button class="plain" id="diagram-sample">Try example</button>
+            <div class="formats">
+              <div data-diagrams hidden>
+                <label><input type="checkbox" id="diagrams">Mermaid diagrams</label>
+                <button class="plain" id="diagram-sample" aria-label="Try a diagram">Example</button>
+              </div>
+              <div data-math hidden>
+                <label><input type="checkbox" id="typeset">TeX math</label>
+                <button class="plain" id="math-sample" aria-label="Try an equation">Example</button>
+              </div>
             </div>
             <div class="meta"><span id="filename"></span><span id="words"></span></div>
           </div>
@@ -141,6 +147,14 @@
         <div><h3>Automate the next one</h3><p><strong>Export project</strong> saves your Markdown, print CSS, referenced images, selected font and a Node.js script. Extract the ZIP, then run <code>npm install --ignore-scripts</code> and <code>npm run render</code> with Node.js 22 or later.</p>
           <a href="https://docs.fullbleed.dev/getting-started/node/">Node.js guide ↗</a> · <a href="https://docs.fullbleed.dev/guides/markdown-pdf/">Python guide ↗</a></div>
       </div>
+      <div data-math hidden>
+        <h3>Print Markdown equations as a PDF</h3>
+        <p>Turn on <strong>TeX math</strong> to typeset <code>$x^2$</code> in a sentence or
+          <code>$$\frac{a}{b}$$</code> on its own line. A code block marked <code>math</code> also works.
+          <a id="math-link" href="#math">Try a pendulum experiment</a>.
+          Equations print as vector shapes. Export the project to keep the editable TeX.
+          Use up to 80 equations, each within 1,024 characters. Some commands and symbols are unsupported.</p>
+      </div>
       <div data-diagrams hidden>
         <h3>Print Mermaid diagrams from Markdown</h3>
         <p>Turn on <strong>Mermaid diagrams</strong> for code blocks marked <code>mermaid</code>.
@@ -159,6 +173,7 @@
     <a href="fullbleed/LICENSE.txt">License</a>
     <a href="fullbleed/THIRD_PARTY_NOTICES.txt">Notices</a>
     <a href="parser-license.txt">Markdown parser</a>
+    <a data-math hidden href="math-notices.txt">Math licenses</a>
     <a data-diagrams hidden href="diagram-notices.txt">Diagram licenses</a>
     <a href="./recharts/" target="_blank" rel="noopener">Export a React chart</a>
     <a href="./pdf-lib/" target="_blank" rel="noopener">Add HTML to an existing PDF</a>

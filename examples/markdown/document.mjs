@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Shared by the web worker and exported Node projects. Markdown never enters the page DOM.
-export function documentHtml(MarkdownIt, source, pictures, plugin) {
+export function documentHtml(MarkdownIt, source, pictures, ...plugins) {
   const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
-  if (plugin) md.use(plugin);
+  for (const plugin of plugins) if (plugin) md.use(plugin);
   const files = new Map(pictures.map(({ name, path }) => [name, path]));
   const used = new Set();
   let skipped = 0;
