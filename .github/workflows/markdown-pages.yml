@@ -7,6 +7,7 @@ on:
       - 'examples/notebook/**'
       - 'examples/photos/**'
       - 'examples/csv/**'
+      - 'examples/xlsx/**'
       - 'examples/labels/**'
       - 'examples/certificates/**'
       - 'examples/resume/**'
@@ -57,6 +58,7 @@ jobs:
       - name: Install the pinned editor build tools
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/recharts --ignore-scripts --no-audit --no-fund
@@ -84,6 +86,12 @@ jobs:
           python examples/photos/verify.py
       - name: Check spreadsheet downloads and rerun both exported reports with fresh data
         run: python examples/csv/verify.py
+      - name: Print Excel sheets and replay the selected values in Node
+        run: |
+          python -m pip install --only-binary=:all: XlsxWriter==3.2.9
+          node --test examples/xlsx/workbook.test.mjs
+          python examples/xlsx/prepare.py
+          python examples/xlsx/verify.py --browser chrome --samples
       - name: Assemble the label editor and check both stock sizes
         run: |
           python examples/labels/assemble.py
@@ -118,6 +126,8 @@ jobs:
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+          python examples/xlsx/verify.py --browser firefox
+          python examples/xlsx/verify.py --browser webkit
           python examples/labels/verify.py --browser firefox
           python examples/labels/verify.py --browser webkit
           python examples/notebook/verify.py --browser firefox

@@ -1,6 +1,11 @@
 # Export a JavaScript table to PDF
 
-Starting from a file? [Print CSV and TSV](cli.md#print-csv-and-tsv) in the terminal
+For an Excel file, [choose a sheet and print columns](https://fullbleed-engine.github.io/fullbleed-node/xlsx/).
+The [XLSX example](../examples/xlsx/) uses SheetJS to read the workbook and
+`prepareTable` to format its displayed values. Download the project to run it with
+`node render.mjs next.xlsx next.pdf`.
+
+For delimited text, [print CSV and TSV](cli.md#print-csv-and-tsv) in the terminal
 or use `prepareCsv` with `renderPdf` in a browser or Node.js.
 
 Turn the rows you already use in an application into a paged report. Select
