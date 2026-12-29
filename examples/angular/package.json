@@ -1,0 +1,31 @@
+{
+  "name": "fullbleed-angular-pass",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets public/fullbleed && ng build",
+    "start": "fullbleed-browser-assets public/fullbleed && ng serve --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/common": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "fullbleed": "0.21.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@emnapi/core": "1.11.3",
+    "@emnapi/runtime": "1.11.3",
+    "typescript": "6.0.3"
+  }
+}

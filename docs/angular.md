@@ -5,6 +5,16 @@ takes a template reference. It snapshots the rendered text and markup when someo
 clicks the button, so bindings, `@if` and `@for` work without a second HTML template.
 The browser worker creates the PDF on the device. You host the worker and its files.
 
+[Try the workshop pass](https://fullbleed-engine.github.io/fullbleed-node/angular/) ·
+[Get the Angular project](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.21.0/angular-pass.zip) ·
+[Open the sample PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.21.0/pass.pdf)
+
+![A workshop pass for a botanical inks session](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.21.0/pass.png)
+
+The [workshop example](../examples/angular/) imports the same `pass.css` for the
+screen and the worker. Look at `src/app.html` for the printable region and
+`src/main.ts` for the selected session, guest name and filename.
+
 ## 1. Serve the worker with your app
 
 From an Angular CLI app that publishes `public/` at its base URL, run the following commands.

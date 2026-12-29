@@ -19,7 +19,9 @@ and check **Use the page’s styles**. Add `data-fullbleed-copy-styles` to the
 in React. The PDF keeps selected colors, type sizes, borders, padding and flex
 alignment. Text reflows to fit the paper. [What gets copied](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#reuse-the-pages-styles)
 
-**Using Angular?** Import `FullbleedDownload` from `fullbleed/angular`, give your
+**Using Angular?** [Edit a workshop pass](https://fullbleed-engine.github.io/fullbleed-node/angular/)
+or [download the Angular CLI project](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.21.0/angular-pass.zip).
+Import `FullbleedDownload` from `fullbleed/angular`, give your
 receipt a template reference such as `#receipt` and add a download button next to it.
 [Set up the worker and print styles](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md).
 
