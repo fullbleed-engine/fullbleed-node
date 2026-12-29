@@ -20,6 +20,7 @@ on:
       - 'examples/mui/**'
       - 'examples/recharts/**'
       - 'examples/pdf-lib/**'
+      - 'examples/compare/**'
       - 'examples/button/**'
       - 'examples/html2pdf/**'
       - 'examples/react-print/**'
@@ -69,6 +70,7 @@ jobs:
           npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/recharts --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/pdf-lib --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/compare --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/markdown/diagrams --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/markdown/math --ignore-scripts --no-audit --no-fund
       - name: Check public Markdown links, files, equations and Mermaid diagrams
@@ -172,6 +174,11 @@ jobs:
         run: |
           npm run build --prefix examples/pdf-lib -- --hosted
           python examples/pdf-lib/verify.py
+      - name: Compare local PDFs and verify Fullbleed reports in three browsers
+        run: |
+          npm test --prefix examples/compare
+          npm run build --prefix examples/compare -- --hosted
+          python examples/compare/verify.py
       - name: Print Tailwind HTML in three browsers and compare the CLI downloads
         run: |
           python examples/tailwind/build.py

@@ -81,6 +81,10 @@ Use `renderElement` from the same module when you only want the bytes.
 
 ## Examples by task
 
+[Compare two PDFs](https://fullbleed-engine.github.io/fullbleed-node/compare/) in
+your browser. Highlight changes, check a print stylesheet against an approved
+PDF and download a visual report. [Run the example locally](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/compare).
+
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
 [Angular templates](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md) ·
 [Preview HTML and Markdown in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode)
