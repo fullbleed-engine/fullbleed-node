@@ -1,0 +1,48 @@
+import { downloadPdf, renderElement, renderPdf, getNoticesUrl, FullbleedError, version } from 'fullbleed/download';
+
+const order = document.querySelector('#order');
+const status = document.querySelector('#status');
+const css = '@page { size: 112mm 70mm; margin: 8mm; } h1 { font-family: "DM Serif Display"; }';
+const options = { fileName: 'order.pdf', copyStyles: true, css, previewDpi: 72 };
+
+window.check = { version, notices: getNoticesUrl(), async run(mode) {
+  try {
+    if (mode === 'bytes') {
+      const result = await renderElement(order, { css });
+      return [result.pages, result.previews.length, result.pdf.slice(0, 5).join()];
+    }
+    if (mode === 'invalid') await downloadPdf(order, { fileName: '../sample.pdf' });
+    if (mode === 'cancel') {
+      const ac = new AbortController();
+      const job = downloadPdf(order, { ...options, signal: ac.signal });
+      ac.abort();
+      await job;
+    }
+    if (mode === 'stale') {
+      const job = downloadPdf(order, options);
+      order.querySelector('span').textContent = '2110';
+      await job;
+    }
+    if (mode === 'html') {
+      const result = await renderPdf({ html: '<p>A different order</p>', css });
+      return [result.pages, result.pdf.length];
+    }
+    return 'unexpectedly rendered';
+  } catch (e) {
+    return e instanceof FullbleedError ? e.code : 'unexpected error';
+  }
+} };
+document.querySelector('#save').addEventListener('click', async () => {
+  status.textContent = 'printing';
+  try {
+    const result = await downloadPdf(order, options);
+    status.textContent = String(result.pages);
+    const blob = new Blob([result.previews[0]], { type: 'image/png' });
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    document.body.append(img);
+  } catch (e) {
+    status.textContent = e.code;
+    console.warn(e.message);
+  }
+});

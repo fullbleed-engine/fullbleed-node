@@ -1,5 +1,9 @@
 # Add a PDF download to a Vite app
 
+Printing one element with Vite or webpack? [Use `fullbleed/download`](download.md)
+to include the assets automatically. Use the external worker below for
+batch rendering or when your site disallows `blob:` workers.
+
 A Vite application needs the rendering worker, WebAssembly and fonts on the
 same origin as the page. The optional `fullbleed/vite` plugin serves them in
 development and puts them in the production build with their license notices.

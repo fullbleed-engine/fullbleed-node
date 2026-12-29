@@ -1,17 +1,102 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
-Turn CSV files, data tables, Markdown, HTML and CSS, components or JSX into PDFs and PNG
-previews. Fullbleed runs locally with a bundled Rust engine compiled to
-WebAssembly and four font faces. The MIT-licensed package needs no browser,
-Python, Rust compiler, or system fonts.
+Generate PDFs with selectable text and optional PNG previews from HTML and CSS,
+components, Markdown or data. Fullbleed runs locally with a bundled Rust engine
+compiled to WebAssembly and four font faces. MIT licensed.
 
-[Open the invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
+[Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
-[Print an Angular template](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md) ·
-[Add a PDF download to Vite](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md) ·
-[Preview HTML and Markdown in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode) ·
-[Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
+[Browser download](#download-an-element-as-a-pdf) ·
+[Examples](#examples-by-task) ·
+[API](#api) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
+
+## Install and render
+
+Use Node.js 22 or later.
+
+```bash
+npm install fullbleed
+```
+
+Save this as `invoice.mjs` and run `node invoice.mjs`.
+
+```javascript
+import { writeFile } from 'node:fs/promises';
+import { renderPdf } from 'fullbleed';
+
+const result = await renderPdf({
+  html: '<h1>Invoice NS-1042</h1><p>Consulting: USD 1,200.00</p>',
+  css: '@page { size: A4; margin: 20mm } h1 { color: #175c52 }',
+  previewDpi: 96,
+});
+await writeFile('invoice.pdf', result.pdf);
+await writeFile('invoice.png', result.previews[0]);
+```
+
+Open `invoice.pdf` or `invoice.png`. Inter is the default font. CommonJS
+supports `const { renderPdf } = require('fullbleed')`. TypeScript declarations
+are included. Use `npm install --save-exact fullbleed` to pin the installed
+version for your project.
+
+## Download an element as a PDF
+
+In a Vite 7 or 8 app or a webpack 5 build, add a button next to a receipt.
+
+```html
+<article id="receipt">
+  <h1>Order 1042</h1>
+  <p style="color: #175c52">Field journal · $18.00</p>
+  <p data-fullbleed-skip>Internal note</p>
+</article>
+<button id="save" type="button">Download PDF</button>
+```
+
+Import the helper in your client module. The bundler includes the engine,
+fonts and license notices automatically.
+
+```js
+import { downloadPdf } from 'fullbleed/download';
+
+document.querySelector('#save').addEventListener('click', async () => {
+  await downloadPdf(document.querySelector('#receipt'), {
+    fileName: 'order.pdf',
+    copyStyles: true,
+    css: '@page { size: A5; margin: 15mm }',
+  });
+});
+```
+
+The worker renders the selected content on this device. Text reflows to the
+paper size. `copyStyles` copies selected presentation styles. Use `css` for
+print rules and `data-fullbleed-skip` for screen-only sections.
+Use `renderElement` from the same module when you only want the bytes.
+
+[Complete example and deployment requirements](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md) ·
+[Plain HTML](#use-it-in-a-browser) ·
+[External worker for stricter CSP](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md)
+
+## Examples by task
+
+[Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
+[Angular templates](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md) ·
+[Preview HTML and Markdown in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode)
+
+Use `fullbleed/browser` for [batches in a browser](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md) or
+[`fullbleed/cloudflare`](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cloudflare.md)
+in a Cloudflare Worker.
+
+Prefer components? [Compose documents with functions or JSX](#compose-documents-with-components)
+and export HTML with or without styles using `fullbleed/ui`.
+
+Try a complete project online: [JavaScript + Vite](https://docs.fullbleed.dev/assets/browser-starter/edit-online.html)
+or [React + TypeScript](https://docs.fullbleed.dev/assets/react-starter/edit-online.html).
+The React project starts with a typed component invoice and editable line items;
+the JavaScript project includes HTML/CSS templates. Preview the result and
+download a PDF. Each starter also includes a ZIP for local development.
+
+Using Vue? The [Vue and TypeScript starter](examples/vue) includes editable
+templates, automatic previews, downloads, and a reusable `usePdfPreview` composable.
 
 **Already styled your page?** [Try the receipt](https://fullbleed-engine.github.io/fullbleed-node/button/)
 and check **Use the page’s styles**. Add `data-fullbleed-copy-styles` to the
@@ -200,50 +285,6 @@ directory, render a second PDF with the original still available for comparison.
 npx fullbleed render fullbleed-demo/invoice.html --css fullbleed-demo/invoice.css -o revised.pdf
 ```
 
-## Install and render
-
-Install the package for a Node.js project.
-
-```bash
-npm install fullbleed
-```
-
-Save this as `invoice.mjs` and run `node invoice.mjs`.
-
-```javascript
-import { writeFile } from 'node:fs/promises';
-import { renderPdf } from 'fullbleed';
-
-const result = await renderPdf({
-  html: '<h1>Invoice NS-1042</h1><p>Consulting: USD 1,200.00</p>',
-  css: '@page { size: A4; margin: 20mm } h1 { color: #175c52 }',
-  previewDpi: 96,
-});
-await writeFile('invoice.pdf', result.pdf);
-await writeFile('invoice.png', result.previews[0]);
-```
-
-Open `invoice.pdf` or `invoice.png`. Inter is the default font. CommonJS
-supports `const { renderPdf } = require('fullbleed')`. TypeScript declarations
-are included. Use `npm install --save-exact fullbleed` to pin the installed
-version for your project.
-
-Use `fullbleed/browser` in a web application or
-[`fullbleed/cloudflare`](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/cloudflare.md)
-in a Cloudflare Worker.
-
-Prefer components? [Compose documents with functions or JSX](#compose-documents-with-components)
-and export HTML with or without styles using `fullbleed/ui`.
-
-Try a complete project online: [JavaScript + Vite](https://docs.fullbleed.dev/assets/browser-starter/edit-online.html)
-or [React + TypeScript](https://docs.fullbleed.dev/assets/react-starter/edit-online.html).
-The React project starts with a typed component invoice and editable line items;
-the JavaScript project includes HTML/CSS templates. Preview the result and
-download a PDF. Each starter also includes a ZIP for local development.
-
-Using Vue? The [Vue and TypeScript starter](examples/vue) includes editable
-templates, automatic previews, downloads, and a reusable `usePdfPreview` composable.
-
 ## Render PDFs in automation
 
 To keep a failed renderer from taking down the CLI, put it in a child process.
@@ -344,7 +385,9 @@ a print stylesheet by ID. Keep private data outside the selected element. [Hosti
 
 ### With a bundler
 
-Using Vite 7 or 8? Add the plugin to your existing Vite config. It serves
+For one element or an HTML string, [use `fullbleed/download`](#download-an-element-as-a-pdf).
+For batch rendering or a separate worker file, add `fullbleed/vite` to
+your existing Vite 7 or 8 config. It serves
 the worker, WebAssembly and fonts in development and includes them in the
 production client build. [Make a downloadable event ticket](docs/vite.md).
 
@@ -627,6 +670,10 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.22.0 adds [`fullbleed/download`](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md)
+for printing one element or rendering trusted HTML in Vite and webpack.
+The existing browser, framework and Node entry points remain available.
 
 Version 0.12.1 reports the worker’s exit status on `WORKER_FAILED`, including
 when the worker throws after sending a PDF. Check `error.exitCode` even when

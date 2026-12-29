@@ -1,5 +1,9 @@
 # Generate PDFs in a browser
 
+Printing one element with Vite or webpack? [Use `fullbleed/download`](download.md)
+to include the assets automatically. Use the external worker below for
+batch rendering or when your site disallows `blob:` workers.
+
 For a plain HTML page, [try the PDF button](https://fullbleed-engine.github.io/fullbleed-node/button/).
 [Download the ZIP](https://fullbleed-engine.github.io/fullbleed-node/button/fullbleed-button.zip)
 and copy `fullbleed.js` beside your page. It contains the engine and fonts.

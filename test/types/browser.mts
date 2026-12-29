@@ -33,3 +33,18 @@ renderer.renderPdfBatch({ html: '<p>{{account}}</p>', records: [{ account: { htm
 
 import { prepareMarkdown } from 'fullbleed/markdown';
 void renderer.renderPdf(prepareMarkdown('Notes', { paper: 'Letter', theme: 'studio' }).document);
+
+import { downloadPdf, renderElement, renderPdf as renderHtml, getNoticesUrl, type DownloadOptions } from 'fullbleed/download';
+
+const opts: DownloadOptions = { copyStyles: true, fileName: 'receipt.pdf', signal: new AbortController().signal };
+const receipt = document.createElement('article');
+const downloadBytes: Uint8Array = (await downloadPdf(receipt, opts)).pdf;
+const pageCount: number = (await renderElement(receipt, { previewDpi: 96 })).pages;
+await renderHtml({ html: '<p>Receipt</p>' });
+const credits: string = getNoticesUrl();
+// @ts-expect-error Select the actual element before printing.
+await downloadPdf('#receipt');
+// @ts-expect-error An element already supplies the markup.
+await renderElement(receipt, { html: '<p>Receipt</p>' });
+// @ts-expect-error Process isolation is a Node option.
+await renderHtml({ html: '<p>Receipt</p>', isolation: 'process' });

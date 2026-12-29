@@ -44,6 +44,14 @@ assert.deepEqual(await readFile(new URL('src/table.d.ts', root)), await readFile
 assert(manifest.files['dist/table.js'] && manifest.files['dist/table.cjs'] && manifest.files['dist/table.d.cts'], 'Missing table build outputs.');
 assert(manifest.files['dist/cloudflare.js'], 'Workers adapter must be recorded in the build');
 assert(manifest.files['dist/button.js'], 'Build the hosted PDF button before packing.');
+for (const file of ['dist/download.js', 'dist/download-dev.js', 'dist/download-notices.txt']) {
+  assert(manifest.files[file], `Build the download entry before packing: ${file}`);
+}
+const credits = await readFile(new URL('dist/download-notices.txt', root), 'utf8');
+assert(credits.includes(notices) && credits.includes('@bjorn3/browser_wasi_shim'));
+for (const file of ['LICENSE', ...Object.keys(manifest.files).filter(file => file.endsWith('-OFL.txt'))]) {
+  assert(credits.includes(await readFile(new URL(file, root), 'utf8')), `Download notices omit ${file}`);
+}
 const browser = JSON.parse(await readFile(new URL('dist/browser/asset-manifest.json', root), 'utf8'));
 assert.equal(browser.packageVersion, pkg.version);
 assert.equal(browser.engineVersion, pkg.fullbleed.engineVersion);

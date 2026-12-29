@@ -32,6 +32,8 @@ for (const name of ['src/ui.js', 'src/ui.cjs', 'src/ui.d.ts', 'dist/ui.js', 'dis
 for (const name of ['src/browser-assets.cjs', 'src/vite.js', 'src/vite.d.ts'])
   assert(names.includes(name), 'The Vite plugin must ship in the tarball: ' + name);
 assert(names.includes('src/render-queue.cjs'), 'The Node render queue must ship in the tarball.');
+for (const name of ['dist/download.js', 'dist/download-dev.js', 'dist/download-notices.txt', 'src/download.d.ts', 'src/download.js'])
+  assert(names.includes(name), 'Missing download entry point or assets: ' + name);
 for (const name of ['dist/angular.js', 'dist/angular.d.ts', 'src/element-job.js', 'src/element-job.d.ts'])
   assert(names.includes(name), 'Missing Angular entry point or shared helper: ' + name);
 for (const name of ['src/react.js', 'src/react.d.ts', 'src/element.js', 'src/react-server.cjs',
