@@ -952,6 +952,19 @@ def verify_tarball(data, info, report):
             for path in ['src/element-job.js', 'src/element-job.d.ts']:
                 require(path in names and archive.extractfile('package/' + path).read() ==
                         (Path(__file__).resolve().parents[1] / path).read_bytes(), 'Element snapshot source differs')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 22, 0):
+            require(package['exports'].get('./download') == {
+                'types': './src/download.d.ts', 'webpack': './dist/download.js',
+                'development': {'browser': './dist/download-dev.js'}, 'default': './dist/download.js',
+            }, 'Download entry point differs')
+            for path in ['dist/download.js', 'dist/download-dev.js', 'dist/download-notices.txt']:
+                require(path in names and path in build['files'], 'Missing browser download build output')
+                content = archive.extractfile('package/' + path).read()
+                require(build['files'][path] == {'bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest()},
+                        'Packaged download file differs from the build')
+            for path in ['src/download.js', 'src/download.d.ts']:
+                require(path in names and archive.extractfile('package/' + path).read() ==
+                        (Path(__file__).resolve().parents[1] / path).read_bytes(), 'Download source differs')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // The classic script embeds the worker code so a page on a different
 // origin can use it without hosting a worker or granting it page access.
-async function buildButton(root, define) {
+async function buildButton(root, define, fonts) {
   async function bundle(file, values) {
     const result = await build({
       absWorkingDir: root, entryPoints: ['examples/button/' + file], bundle: true, write: false,
@@ -28,7 +28,37 @@ async function buildButton(root, define) {
     '@bjorn3/browser_wasi_shim', await readFile(join(root, 'node_modules/@bjorn3/browser_wasi_shim/LICENSE-MIT'), 'utf8'),
     'See dist/THIRD_PARTY_NOTICES.txt and assets/fonts for the engine and font licenses.',
   ].join('\n').replaceAll('*/', '* /');
-  await writeFile(join(root, 'dist/button.js'), '/*!\n' + licenses + '\n*/\n' + script);
+  const header = '/*!\n' + licenses + '\n*/\n';
+  await writeFile(join(root, 'dist/button.js'), header + script);
+
+  const entry = await build({
+    absWorkingDir: root, entryPoints: ['src/download.js'], bundle: true, write: false,
+    format: 'esm', platform: 'browser', target: 'es2022', minify: true, charset: 'ascii',
+    legalComments: 'inline', metafile: true, define: { ...define, __BUTTON_WORKER__: JSON.stringify(worker) },
+  });
+  if (Object.values(entry.metafile.outputs).some(item => item.imports.length)) throw new Error('Unexpected download import.');
+  const code = entry.outputFiles[0].text;
+  const notices = licenses + '\n\n' + await readFile(join(root, 'dist/THIRD_PARTY_NOTICES.txt'), 'utf8');
+  await writeFile(join(root, 'dist/download-notices.txt'), notices);
+  const paths = {
+    'engine.wasm': './engine.wasm',
+    ...Object.fromEntries(fonts.map(name => ['fonts/' + name, '../assets/fonts/' + name])),
+    notices: './download-notices.txt',
+  };
+  // Static URL literals let webpack and Vite emit the original binaries. Vite 7
+  // optimizes dependencies into another directory in dev, so use its ?url
+  // loader in browser development. Both entries share the same worker and API.
+  for (const dev of [false, true]) {
+    const imports = [];
+    const fields = Object.entries(paths).map(([key, path], i) => {
+      if (dev) imports.push(`import asset${i} from ${JSON.stringify(path + '?url')};`);
+      const argument = dev ? `asset${i}` : JSON.stringify(path);
+      return `    ${JSON.stringify(key)}: new URL(${argument}, import.meta.url).href`;
+    });
+    const files = `function __DOWNLOAD_FILES__() {\n  return {\n${fields.join(',\n')}\n  };\n}\n`;
+    await writeFile(join(root, dev ? 'dist/download-dev.js' : 'dist/download.js'),
+      header + imports.join('\n') + '\n' + files + code);
+  }
 }
 
 export async function buildBrowser(root, manifest) {
@@ -61,7 +91,7 @@ export async function buildBrowser(root, manifest) {
       target: 'es2022', legalComments: 'inline', minify: false, metafile: true, define });
     if (Object.values(result.metafile.outputs).some(item => item.imports.length)) throw new Error('Browser assets must not import external runtime modules.');
   }
-  await buildButton(root, define);
+  await buildButton(root, define, manifest.fonts);
   const sources = {
     'client.js': 'dist/browser/client.js', 'worker.js': 'dist/browser/worker.js',
     'engine.wasm': 'dist/engine.wasm', 'THIRD_PARTY_NOTICES.txt': 'dist/THIRD_PARTY_NOTICES.txt', 'LICENSE.txt': 'LICENSE',
@@ -79,7 +109,8 @@ export async function buildBrowser(root, manifest) {
     engineVersion: manifest.engineVersion, engineFeatures: manifest.engineFeatures, files };
   await writeFile(join(output, 'asset-manifest.json'), JSON.stringify(publicManifest, null, 2) + '\n');
   const outputs = {};
-  for (const path of ['dist/ui.js', 'dist/jsx-runtime.js', 'dist/button.js', 'dist/table.js', 'dist/table.cjs', 'dist/table.d.cts']) {
+  for (const path of ['dist/ui.js', 'dist/jsx-runtime.js', 'dist/button.js', 'dist/download.js',
+    'dist/download-dev.js', 'dist/download-notices.txt', 'dist/table.js', 'dist/table.cjs', 'dist/table.d.cts']) {
     const bytes = await readFile(join(root, path));
     outputs[path] = { bytes: bytes.length, sha256: hash(bytes) };
   }

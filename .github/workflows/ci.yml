@@ -440,6 +440,11 @@ jobs:
       - run: python tools/check-button.py --browser ${{ matrix.browser }}
       - run: python tools/check-react.py --browser ${{ matrix.browser }}
       - run: python tools/check-vite.py --browser ${{ matrix.browser }}
+      - name: Verify PDF downloads from the installed tarball in Vite and webpack
+        run: |
+          npm ci --prefix test/download --ignore-scripts --no-audit --no-fund
+          npm install --prefix test/download --no-save --ignore-scripts --no-audit --no-fund "$PWD"/input/fullbleed-*.tgz
+          python tools/check-download.py --browser ${{ matrix.browser }}
       - name: Link the installed Angular directive, server render and download
         env:
           NG_CLI_ANALYTICS: 'false'
@@ -472,6 +477,7 @@ jobs:
             output/button-${{ matrix.browser }}/
             output/react-ticket-${{ matrix.browser }}/
             output/angular-${{ matrix.browser }}/
+            output/download-${{ matrix.browser }}/
             output/vite-ticket-${{ matrix.browser }}/
             output/page-styles/
             output/page-styles-browser-${{ matrix.browser }}/
