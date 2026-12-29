@@ -55,15 +55,20 @@ def check(page, url, output):
     expect(save).to_have_count(0)
     button('Toggle').click()
     button('Bad name').click()
+    expect(save).to_have_attribute('data-pdf-name', '../bad.pdf')
     save.click()
     expect(page.locator('span')).to_have_text('INVALID_INPUT')
     expect(page.locator('output')).to_contain_text('filename')
     button('Fix name').click()
+    # Wait for Angular's next render so the directive has received the new input.
+    # A physical click plus one same-task repeat exercises the busy guard.
+    expect(save).to_have_attribute('data-pdf-name', 'receipt.pdf')
+    save.evaluate("""button => button.addEventListener('click', () => button.click(), { once: true })""")
     with page.expect_download(timeout=35000) as done:
-        start_then('Save')
+        save.click()
+        expect(page.locator('span')).to_have_text('pages 1', timeout=35000)
     dest = output / 'receipt.pdf'
     done.value.save_as(dest)
-    expect(page.locator('span')).to_have_text('pages 1')
     expect(page.locator('output')).to_be_empty()
     expect(save).not_to_have_attribute('aria-busy', 'true')
     assert page.url == url and downloads == ['receipt.pdf'] and not errors, (downloads, errors)

@@ -14,7 +14,8 @@ import { FullbleedDownload, type FullbleedOptions } from 'fullbleed/angular';
       </article>
       @if (visible()) {
         <button #pdf="fullbleedDownload" [fullbleedDownload]="invoice"
-          [fullbleedOptions]="options()" (fullbleedReady)="result.set('pages ' + $event.pages)"
+          [fullbleedOptions]="options()" [attr.data-pdf-name]="options().fileName"
+          (fullbleedReady)="result.set('pages ' + $event.pages)"
           (fullbleedError)="result.set($event.code)">Save</button>
         <button type="button" (click)="pdf.cancel()">Cancel</button>
         <output>{{ pdf.error()?.message }}</output>
