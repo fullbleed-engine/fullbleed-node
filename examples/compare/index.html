@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Compare PDF files online and highlight changes | Fullbleed</title>
+  <meta name="description" content="See two PDFs side by side, highlight changes and download a visual comparison report. Try print CSS against an approved PDF. Your files stay in your browser.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Fullbleed">
+      <a class="wordmark" href="https://docs.fullbleed.dev/"><img src="./mark.svg" alt="" width="30" height="30">Fullbleed</a>
+      <span class="private"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4m-4 4v2"/></svg>Files stay in this tab</span>
+      <button class="link" id="learn">How it works</button>
+      <a href="compare-project.zip" download>Source ZIP ↓</a>
+    </nav>
+  </header>
+  <main>
+    <noscript>Enable JavaScript to compare PDF files locally.</noscript>
+    <div class="headline">
+      <h1>Compare PDFs</h1><span id="sample" hidden>Example</span>
+      <div class="actions">
+        <button class="link" id="example">Use example</button>
+        <button class="link" id="clear">Clear</button>
+        <button id="json" disabled>JSON</button>
+        <button id="report" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M4 15v5h16v-5"/></svg>Download report</button>
+      </div>
+    </div>
+    <div class="inputs">
+      <section class="slot" aria-label="Original">
+        <div class="badge">A</div>
+        <div class="file"><h2>Original <span></span></h2><p>Drop a PDF here</p></div>
+        <button class="pick" aria-label="Choose original PDF">Choose PDF</button>
+        <input type="file" hidden accept=".pdf,application/pdf" aria-label="Original PDF">
+      </section>
+      <section class="slot" aria-label="Revision">
+        <div class="badge">B</div>
+        <div class="file"><h2>Revision <span></span></h2><p>Drop a PDF here</p></div>
+        <button class="pick" aria-label="Choose revision PDF">Choose PDF</button>
+        <input type="file" hidden accept=".pdf,application/pdf" aria-label="Revision PDF">
+        <button class="link" id="edit">Edit HTML</button>
+        <button class="link" id="save" hidden>Download revision</button>
+      </section>
+    </div>
+    <div class="status">
+      <strong id="message" role="status">Opening the three-page example…</strong>
+      <label>Tolerance
+        <select id="tolerance" aria-label="Pixel tolerance">
+          <option value="0">Strict · 0</option>
+          <option value="16" selected>Standard · 16</option>
+          <option value="48">Relaxed · 48</option>
+        </select>
+      </label>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <article id="workspace" hidden>
+      <aside aria-label="Compared pages"><ol id="pages"></ol></aside>
+      <section class="viewer" aria-label="Comparison">
+        <div class="toolbar">
+          <div id="modes" role="group" aria-label="View">
+            <button data-mode="changes" aria-pressed="true">Changes</button>
+            <button data-mode="side" aria-pressed="false">Side by side</button>
+            <button data-mode="wipe" aria-pressed="false">Wipe</button>
+          </div>
+          <span id="area"></span>
+          <select id="zoom" aria-label="Zoom">
+            <option value="1">Fit width</option><option value="1.5">150%</option>
+            <option value="2">200%</option><option value="3">300%</option>
+          </select>
+        </div>
+        <div id="scroll" tabindex="0" role="region" aria-label="Document preview">
+          <div id="paper"></div>
+        </div>
+        <div class="caption">
+          <strong id="pageNumber"></strong><span id="sizes"></span>
+          <span id="legend"><i></i>Lighter in B <i></i>Darker in B</span>
+        </div>
+        <div id="detail" hidden>
+          <div id="steps">
+            <button id="prev" aria-label="Previous area">‹</button>
+            <span id="position" role="status"></span>
+            <button id="next" aria-label="Next area">›</button>
+          </div>
+          <figure><figcaption>A · Original</figcaption><div id="before"></div></figure>
+          <figure><figcaption>B · Revision</figcaption><div id="after"></div></figure>
+        </div>
+      </section>
+    </article>
+    <div id="empty" hidden>Choose two PDFs above or start with the example.</div>
+    <footer>
+      <span>25 pages and 20 MiB per file · Visual check at 108 dpi</span>
+      <a href="https://docs.fullbleed.dev/guides/pdf-regression-ci/">Test PDFs in CI ↗</a>
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/compare">GitHub ↗</a>
+    </footer>
+  </main>
+  <dialog id="help" aria-labelledby="how">
+    <button class="close" aria-label="Close help">×</button><h2 id="how">How it works</h2>
+    <p>Choose two PDFs or drop them onto A and B. Try the example first. The quantity and total change on page 1, and the delivery date changes on page 3.</p>
+    <p>PDF.js paints each pair on white at 108 dpi, aligned by page number and top left corner. An inserted page can shift every pair that follows. Changes to page size and blank pages count too.</p>
+    <p>A pixel changes if any RGB channel differs by more than the tolerance (0–255). Nearby changes are grouped into areas. Pink marks lighter pixels in B. Teal marks darker pixels and changes with equal brightness.</p>
+    <p>Use the arrows below <b>Changes</b> to inspect each area at a larger scale. Use <b>Wipe</b> to slide between files. Choose <b>Edit HTML</b> to render a revision with Fullbleed. All processing runs here. Clear removes the files and results from the tool.</p>
+    <p>The PDF report contains document previews. JSON includes filenames, dimensions and pixel bounds. Review downloads before sharing them. Check links, text, tags and reading order separately.</p>
+    <p>Use unlocked PDFs of up to 25 pages and 20 MiB each. Large canvases stop the comparison. Rendering can vary across browsers.</p>
+    <a href="pdfjs-LICENSE.txt">PDF.js license</a> · <a href="fullbleed/THIRD_PARTY_NOTICES.txt">Fullbleed notices</a>
+  </dialog>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <button class="close" aria-label="Close editor">×</button><h2 id="edit-title">Edit HTML</h2>
+    <p>Use static HTML and print CSS to create a new revision. The example starts with the estimate. Paste your own source to replace it. Fullbleed uses bundled fonts and self-contained assets.</p>
+    <div class="fields">
+      <label>HTML<textarea id="html" spellcheck="false" autocapitalize="off"></textarea></label>
+      <label>CSS<textarea id="css" spellcheck="false" autocapitalize="off"></textarea></label>
+    </div>
+    <p id="editError" role="alert" hidden></p>
+    <div class="end">
+      <button class="link" id="reset">Load example code</button>
+      <button id="render" class="primary">Render revision</button>
+    </div>
+  </dialog>
+</body>
+</html>
