@@ -3,6 +3,8 @@ name: Browser PDF editors
 on:
   pull_request:
     paths:
+      - 'examples/angular/**'
+      - 'tools/check-angular-pass.py'
       - 'examples/markdown/**'
       - 'examples/notebook/**'
       - 'examples/photos/**'
@@ -58,6 +60,7 @@ jobs:
       - name: Install the pinned editor build tools
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/angular --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
@@ -137,6 +140,10 @@ jobs:
           python examples/resume/verify.py --browser webkit
           python examples/certificates/verify.py --browser firefox
           python examples/certificates/verify.py --browser webkit
+      - name: Print Angular workshop passes from the Pages subdirectory in three browsers
+        run: |
+          npm run build --prefix examples/angular -- --base-href /fullbleed-node/angular/
+          python tools/check-angular-pass.py
       - name: Compare HTML exports and test the searchable PDF starter online and offline
         run: |
           python examples/html2pdf/prepare.py

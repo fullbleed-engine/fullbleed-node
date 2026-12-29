@@ -1,0 +1,61 @@
+<header>
+  <a href="https://fullbleed.dev/" aria-label="Fullbleed home" class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">
+      <path d="M0 4h4V0h2v6H0zm20-4h2v4h4v2h-6zM0 20h6v6H4v-4H0zm20 0h6v2h-4v4h-2zM8 8h10v10H8z"/>
+    </svg>Fullbleed
+  </a>
+  <a href="https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md">Angular guide <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <section class="editor" aria-labelledby="title">
+    <div class="eyebrow"><span></span>Angular PDF example</div>
+    <h1 id="title">Make a workshop pass.</h1>
+    <p class="intro">Edit the guest and session, then save the pass as a 4 × 6 inch PDF. Everything renders in this tab.</p>
+    <label for="guest">Guest name</label>
+    <input #name id="guest" autocomplete="off" maxlength="26" [value]="guest()"
+           (input)="guest.set(name.value); saved.set(false)">
+    <label for="session">Workshop</label>
+    <select #choice id="session" [value]="slot()" (change)="slot.set(+choice.value); saved.set(false)">
+      @for (item of sessions; track item.id; let i = $index) {
+        <option [value]="i">{{ item.name }} · {{ item.date }}</option>
+      }
+    </select>
+    <button type="button" class="save" #pdf="fullbleedDownload"
+            [fullbleedDownload]="pass" [fullbleedOptions]="options()"
+            [disabled]="!guest().trim() || pdf.loading()" (fullbleedReady)="saved.set(true)"
+            (fullbleedError)="saved.set(false)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+      </svg>{{ pdf.loading() ? 'Creating PDF…' : 'Download PDF' }}
+    </button>
+    <div class="message" role="status">
+      @if (pdf.loading()) {
+        <button type="button" (click)="pdf.cancel()">Cancel download</button>
+      } @else if (!guest().trim()) { Enter a guest name to continue. }
+      @else if (pdf.error(); as error) { {{ error.message }} }
+      @else if (saved()) { PDF ready. Check your downloads. }
+    </div>
+    <a class="source" href="https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.21.0/angular-pass.zip">Get the Angular project <span>ZIP ↓</span></a>
+  </section>
+
+  <div class="stage">
+    <article #pass class="pass" aria-label="Workshop pass preview">
+      <div class="mast"><strong>Fieldwork</strong><span>WORKSHOP SERIES</span></div>
+      <img [src]="art" alt="" width="384" height="160">
+      <div class="ticket">
+        <div class="series">SESSION {{ session().id }} &nbsp;/&nbsp; SPRING 2027</div>
+        <h2>{{ session().name }}</h2>
+        <div class="when">
+          <div><small>DATE</small>{{ session().date }}</div>
+          <div><small>START</small>{{ session().time }}</div>
+          <div><small>ROOM</small>Studio A</div>
+        </div>
+        <div class="guest" [style.font-size.px]="nameSize()">
+          <small>GUEST</small>{{ guest().trim() || 'Guest name' }}
+        </div>
+      </div>
+      <div class="stub"><strong>ADMIT ONE</strong><span>FW–27–{{ session().id }}–018</span></div>
+    </article>
+  </div>
+</main>
+<footer>Sample event <span>·</span> Search the PDF for the guest name to check the printed text.</footer>
