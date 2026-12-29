@@ -1,0 +1,22 @@
+@page { size: A5; margin: 14mm 13mm }
+body { font-family: Inter; margin: 0; color: #153e34; font-size: 11pt }
+h1, h2, p { margin: 0 }
+table { width: 100%; border-collapse: collapse; table-layout: fixed }
+th, td { padding: 0; vertical-align: top; text-align: left }
+th, .label, .top { font-size: 8pt; font-weight: bold }
+.top td { padding-top: 3mm; border-top: 3pt solid #153e34 }
+.right { text-align: right }
+h1 { font: normal 44pt/1.1 "DM Serif Display"; margin: 8mm 0 1mm }
+h1 span { color: #dc632d }
+.issue, .foot { color: #46675a; font-size: 9pt }
+.people { margin: 12mm 0 8mm }
+.people th { width: 50% }
+.people td { padding: 2mm 3mm 0 0; font-size: 12pt; overflow-wrap: anywhere }
+th, .label { color: #4d695e }
+h2 { margin: 2mm 0 8mm; font-size: 16pt; font-weight: bold; overflow-wrap: anywhere }
+.cost th { padding: 3mm 0; border-top: 1pt solid #b9ccc1; border-bottom: 1pt solid #b9ccc1 }
+.cost td { padding: 4mm 0; font-size: 11pt }
+.total { background: #153e34; color: white; padding: 5mm 6mm; margin-top: 6mm; border-left: 4pt solid #ed844d }
+.total p:first-child { font-size: 10pt; color: #dfede4 }
+.total p:last-child { font-size: 24pt; font-weight: bold; margin-top: 1mm }
+.foot { margin-top: 7mm }

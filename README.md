@@ -41,6 +41,9 @@ version for your project.
 
 ## Download an element as a PDF
 
+[Try the estimate maker](https://fullbleed-engine.github.io/fullbleed-node/estimate/) ·
+[Get the Vite starter](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.22.0/estimate-starter.zip)
+
 In a Vite 7 or 8 app or a webpack 5 build, add a button next to a receipt.
 
 ```html

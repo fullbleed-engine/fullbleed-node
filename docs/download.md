@@ -4,6 +4,15 @@ Pick an element, give the file a name, and call `downloadPdf`. Fullbleed lays
 out the text again at paper width. Readers can select an order number or
 search for a product name. The document stays in the browser.
 
+[Make a project estimate](https://fullbleed-engine.github.io/fullbleed-node/estimate/) ·
+[Download its Vite source](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.22.0/estimate-starter.zip) ·
+[Open the sample PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.22.0/estimate.pdf)
+
+The [estimate maker](../examples/estimate/) fills a template with text,
+shows a PNG preview of the actual page, cancels work after edits and saves
+the PDF. Edit `estimate.css` to restyle the printed sheet independently
+of the editor.
+
 ## Try it in two files
 
 In an empty folder with Node.js 22.12+ or 24, run these commands.
