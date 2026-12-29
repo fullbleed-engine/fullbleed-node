@@ -36,6 +36,8 @@ assert.deepEqual(await readFile(new URL('src/markdown.d.ts', root)), await readF
 for (const file of ['markdown.js', 'markdown.cjs', 'markdown.d.cts', 'MARKDOWN_NOTICES.txt']) {
   assert(manifest.files['dist/' + file], 'Missing Markdown build output: ' + file);
 }
+assert(manifest.files['dist/angular.js'] && manifest.files['dist/angular.d.ts'], 'Missing Angular entry point.');
+assert.match(await readFile(new URL('dist/angular.js', root), 'utf8'), /ɵɵngDeclareDirective\(/, 'Publish partial Angular declarations.');
 assert(manifest.files['dist/ui.js'], 'Browser component module must be recorded in the build');
 assert(manifest.files['dist/jsx-runtime.js'], 'Browser JSX runtime must be recorded in the build');
 assert.deepEqual(await readFile(new URL('src/table.d.ts', root)), await readFile(new URL('dist/table.d.cts', root)));

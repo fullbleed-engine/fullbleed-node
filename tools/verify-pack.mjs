@@ -32,6 +32,8 @@ for (const name of ['src/ui.js', 'src/ui.cjs', 'src/ui.d.ts', 'dist/ui.js', 'dis
 for (const name of ['src/browser-assets.cjs', 'src/vite.js', 'src/vite.d.ts'])
   assert(names.includes(name), 'The Vite plugin must ship in the tarball: ' + name);
 assert(names.includes('src/render-queue.cjs'), 'The Node render queue must ship in the tarball.');
+for (const name of ['dist/angular.js', 'dist/angular.d.ts', 'src/element-job.js', 'src/element-job.d.ts'])
+  assert(names.includes(name), 'Missing Angular entry point or shared helper: ' + name);
 for (const name of ['src/react.js', 'src/react.d.ts', 'src/element.js', 'src/react-server.cjs',
   'src/react-server.js', 'src/react-server.d.ts', 'dist/react-server.d.cts'])
   assert(names.includes(name), 'Missing React entry point: ' + name);
@@ -71,8 +73,8 @@ assert.deepEqual(Object.keys(tree.dependencies), ['fullbleed']);
 const consumerLock = JSON.parse(await readFile(join(install, 'package-lock.json'), 'utf8'));
 assert.deepEqual(Object.keys(consumerLock.packages).sort(),
   ['', 'node_modules/@bjorn3/browser_wasi_shim', 'node_modules/fullbleed']);
-const { react, 'react-dom': reactDom, vite, ...requiredDependencies } = tree.dependencies.fullbleed.dependencies;
-for (const peer of [react, reactDom, vite]) if (peer !== undefined) assert.deepEqual(peer, {});
+const { '@angular/core': angular, react, 'react-dom': reactDom, vite, ...requiredDependencies } = tree.dependencies.fullbleed.dependencies;
+for (const peer of [angular, react, reactDom, vite]) if (peer !== undefined) assert.deepEqual(peer, {});
 assert.deepEqual(Object.keys(requiredDependencies), ['@bjorn3/browser_wasi_shim']);
 assert(!tree.dependencies.fullbleed.dependencies['@bjorn3/browser_wasi_shim'].dependencies);
 for (const name of names) assert.deepEqual(await readFile(join(install, 'node_modules/fullbleed', name)), await readFile(join(root, name)), name + ': installed bytes differ from verified source/build');

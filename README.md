@@ -7,6 +7,7 @@ Python, Rust compiler, or system fonts.
 
 [Open the invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
+[Print an Angular template](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md) ·
 [Add a PDF download to Vite](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md) ·
 [Preview HTML and Markdown in VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode) ·
 [Node.js guide](https://docs.fullbleed.dev/getting-started/node/) ·
@@ -17,6 +18,14 @@ and check **Use the page’s styles**. Add `data-fullbleed-copy-styles` to the
 [HTML button](#use-it-in-a-browser) or use `<PdfDownloadButton targetRef={ref} copyStyles />`
 in React. The PDF keeps selected colors, type sizes, borders, padding and flex
 alignment. Text reflows to fit the paper. [What gets copied](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#reuse-the-pages-styles)
+
+**Using Angular?** Import `FullbleedDownload` from `fullbleed/angular`, give your
+receipt a template reference such as `#receipt` and add a download button next to it.
+[Set up the worker and print styles](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/angular.md).
+
+```html
+<button type="button" [fullbleedDownload]="receipt">Download PDF</button>
+```
 
 **Using html2pdf.js?** [Search two exports of the same HTML](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/)
 and download both PDFs. The [offline starter](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/searchable-pdf.zip)
@@ -730,13 +739,14 @@ with independent text, color, and Chrome print expectations.
 ## Build and verify from source
 
 For JavaScript-only changes, contributors can reuse the checksum-pinned published
-engine with Node.js 22+ and Python 3.11+. This verifies the unchanged Rust inputs,
+engine with Node.js 22.12+ or 24 and Python 3.11+. This verifies the unchanged Rust inputs,
 fonts, package and engine bytes, then rebuilds the JavaScript bundles. The independent
 PDF checks use the test-only readers below. Package users need neither Python nor
 a compiler. See [engine reuse and native builds](docs/engine-reuse.md).
 
 ```bash
 npm ci --ignore-scripts
+npm ci --prefix angular --ignore-scripts
 python tools/prepare-engine-baseline.py --native-evidence
 npm run build:reuse -- --baseline-dir target/published-engine-baseline/baseline --tarball target/published-engine-baseline/fullbleed-0.9.5.tgz
 npm test

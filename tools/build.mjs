@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
+import { buildAngular } from './build-angular.mjs';
 import { buildBrowser } from './build-browser.mjs';
 import { buildTailwind } from './build-tailwind.mjs';
 import { buildMarkdown } from './build-markdown.mjs';
@@ -77,6 +78,7 @@ const manifest = {
 Object.assign(manifest.files, await buildBrowser(root, manifest));
 Object.assign(manifest.files, await buildCloudflare(root, manifest));
 Object.assign(manifest.files, await buildMarkdown(root));
+Object.assign(manifest.files, await buildAngular(root));
 Object.assign(manifest.files, await buildTailwind(root));
 await writeFile(join(dist, 'build.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(JSON.stringify({ ok: true, engine: core.version, wasm: files['dist/engine.wasm'] }));
