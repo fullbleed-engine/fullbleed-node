@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "experimentalDecorators": true,
+    "strict": true,
+    "skipLibCheck": false,
+    "types": [],
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "../dist",
+    "paths": {
+      "fullbleed/browser": [
+        "../src/browser.d.ts"
+      ]
+    },
+    "newLine": "lf"
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true,
+    "strictInjectionParameters": true
+  },
+  "files": [
+    "angular.ts"
+  ]
+}

@@ -938,6 +938,20 @@ def verify_tarball(data, info, report):
                         (Path(__file__).resolve().parents[1] / path).read_bytes(), 'Table source differs')
             require(archive.extractfile('package/src/table.d.ts').read() ==
                     archive.extractfile('package/dist/table.d.cts').read(), 'Table types differ')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 21, 0):
+            require(package['exports'].get('./angular') == {
+                'types': './dist/angular.d.ts', 'default': './dist/angular.js',
+            } and package['peerDependenciesMeta']['@angular/core']['optional'] is True
+                    and '@angular/core' in package['peerDependencies']
+                    and '@angular/core' not in package['dependencies'], 'Angular must be an optional integration')
+            for path in ['dist/angular.js', 'dist/angular.d.ts']:
+                require(path in names and path in build['files'], 'Missing Angular build output')
+                content = archive.extractfile('package/' + path).read()
+                require(build['files'][path] == {'bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest()},
+                        'Packaged Angular file differs from the build')
+            for path in ['src/element-job.js', 'src/element-job.d.ts']:
+                require(path in names and archive.extractfile('package/' + path).read() ==
+                        (Path(__file__).resolve().parents[1] / path).read_bytes(), 'Element snapshot source differs')
         require(package['name'] == 'fullbleed' and package['version'] == info['version'], 'Archived package differs')
         require(package['repository']['url'] == f'https://github.com/{REPO}.git', 'Repository differs')
         require(package['fullbleed']['engineVersion'] == report['engine_version'], 'Engine differs')

@@ -35,6 +35,7 @@ jobs:
           toolchain: '1.97.0'
           targets: wasm32-wasip1
           components: rustfmt
+      - run: npm ci --prefix angular --ignore-scripts --no-audit --no-fund
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: cargo fmt --manifest-path engine/Cargo.toml --check
         if: github.event_name == 'workflow_dispatch' && inputs.rebuild_engine
@@ -439,6 +440,15 @@ jobs:
       - run: python tools/check-button.py --browser ${{ matrix.browser }}
       - run: python tools/check-react.py --browser ${{ matrix.browser }}
       - run: python tools/check-vite.py --browser ${{ matrix.browser }}
+      - name: Link the installed Angular directive, server render and download
+        env:
+          NG_CLI_ANALYTICS: 'false'
+        run: |
+          npm ci --prefix test/angular --ignore-scripts --no-audit --no-fund
+          npm install --prefix test/angular --no-save --ignore-scripts --no-audit --no-fund "$PWD"/input/fullbleed-*.tgz
+          node test/angular/ssr.mjs
+          npm run build --prefix test/angular
+          python tools/check-angular.py --browser ${{ matrix.browser }}
       - run: python tools/check-html-export.py --browser ${{ matrix.browser }} --label ci
       - run: python tools/check-page-styles-browser.py --browser ${{ matrix.browser }}
       - run: python tools/verify-engine-regressions.py output/browser-${{ matrix.browser }}-ci --browser
@@ -461,6 +471,7 @@ jobs:
             output/html-export-${{ matrix.browser }}-ci/
             output/button-${{ matrix.browser }}/
             output/react-ticket-${{ matrix.browser }}/
+            output/angular-${{ matrix.browser }}/
             output/vite-ticket-${{ matrix.browser }}/
             output/page-styles/
             output/page-styles-browser-${{ matrix.browser }}/

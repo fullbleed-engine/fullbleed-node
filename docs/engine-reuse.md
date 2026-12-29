@@ -6,6 +6,7 @@ still runs the complete installed-package and browser matrices.
 
 ```bash
 npm ci --ignore-scripts
+npm ci --prefix angular --ignore-scripts
 python tools/prepare-engine-baseline.py --native-evidence
 npm run build:reuse -- --baseline-dir target/published-engine-baseline/baseline --tarball target/published-engine-baseline/fullbleed-0.9.5.tgz
 npm test
@@ -14,7 +15,7 @@ npm run verify:native -- --native-baseline target/published-engine-baseline/nati
 npm run verify:pack
 ```
 
-Use Node 22+ and Python 3.11+. A Git checkout containing the pinned source commit
+Use Node 22.12+ or 24 and Python 3.11+. A Git checkout containing the pinned source commit
 is required; a shallow checkout can fetch that commit or its history first.
 The preparer downloads public release assets and compares their checksums with
 `tools/engine-baseline.json`. The npm integrity value must identify the same tarball.

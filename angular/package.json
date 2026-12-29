@@ -1,0 +1,13 @@
+{
+  "name": "fullbleed-angular-compiler",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@angular/compiler": "20.3.36",
+    "@angular/compiler-cli": "20.3.36",
+    "@angular/core": "20.3.36",
+    "rxjs": "7.8.2",
+    "typescript": "5.9.3",
+    "tslib": "2.9.1"
+  }
+}
