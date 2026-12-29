@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free estimate maker · Download a PDF | Fullbleed</title>
+  <meta name="description" content="Make a project estimate with your own studio, client and hourly rate. Preview and download a searchable PDF in your browser. No signup. Includes a Vite example.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://docs.fullbleed.dev/"><img src="./mark.svg" alt="" width="32" height="32"> Fullbleed</a>
+    <nav aria-label="Developer resources">
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md">Guide</a>
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.22.0/estimate-starter.zip">Source ZIP <span aria-hidden="true">↓</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="heading">
+      <p class="eyebrow">Studio tools <span>/</span> 01</p>
+      <h1 id="heading">Project estimate</h1>
+      <p class="lede">Set your rate and hours. Get a one-page PDF to send to your client.</p>
+      <form>
+        <div class="row">
+          <label>Your name or studio<input required id="studio" maxlength="30" value="Fern &amp; Field"></label>
+          <label>Client<input required id="client" maxlength="30" value="Grove Editions"></label>
+        </div>
+        <label>Project<input required id="project" maxlength="42" value="Botanical field guide"></label>
+        <div class="row">
+          <label>Estimate no.<input required id="reference" maxlength="12" value="EST-042"></label>
+          <label>Issue date<input required type="date" id="issue" min="1900-01-01" max="9999-12-31" value="2026-12-01"></label>
+        </div>
+        <div class="row">
+          <label>Hours<input required type="number" id="hours" inputmode="numeric" min="1" max="999" step="1" value="18"></label>
+          <label>Hourly rate (USD)<input required type="number" id="rate" inputmode="decimal" min="0.01" max="9999.99" step="0.01" value="120"></label>
+        </div>
+        <div class="actions">
+          <button class="save" type="submit" disabled>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+            Download PDF
+          </button>
+          <button class="reset" type="button">Reset</button>
+        </div>
+        <p id="status" role="status">Preparing preview…</p>
+        <noscript>Turn on JavaScript to create a PDF.</noscript>
+      </form>
+    </section>
+
+    <section class="proof" aria-label="PDF preview">
+      <div class="meta"><span>Print preview</span><span>A5 &nbsp;/&nbsp; PDF</span></div>
+      <div class="sheet"><img id="preview" alt="Preview of the project estimate" hidden></div>
+      <p class="amount">Estimated total <strong id="amount"></strong></p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made in your browser with <a href="https://www.npmjs.com/package/fullbleed">fullbleed/download</a>.</span>
+    <a id="credits">Open source licenses</a>
+  </footer>
+
+  <template id="estimate">
+    <article>
+      <table class="top"><tr><td>PROJECT ESTIMATE</td><td class="right" data-field="reference"></td></tr></table>
+      <h1>Estimate<span>.</span></h1>
+      <p class="issue" data-field="issue"></p>
+      <table class="people">
+        <tr><th>FROM</th><th>PREPARED FOR</th></tr>
+        <tr><td data-field="studio"></td><td data-field="client"></td></tr>
+      </table>
+      <p class="label">PROJECT</p>
+      <h2 data-field="project"></h2>
+      <table class="cost">
+        <tr><th>HOURS</th><th>RATE / HR</th><th class="right">AMOUNT</th></tr>
+        <tr><td data-field="hours"></td><td data-field="rate"></td><td class="right" data-field="total"></td></tr>
+      </table>
+      <div class="total"><p>Estimated total · USD</p><p data-field="total"></p></div>
+      <p class="foot">Estimate only. Any change in scope may affect the final cost.</p>
+    </article>
+  </template>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

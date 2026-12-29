@@ -3,6 +3,8 @@ name: Browser PDF editors
 on:
   pull_request:
     paths:
+      - 'examples/estimate/**'
+      - 'tools/check-estimate.py'
       - 'examples/angular/**'
       - 'tools/check-angular-pass.py'
       - 'examples/markdown/**'
@@ -61,6 +63,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/angular --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/estimate --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
@@ -140,6 +143,10 @@ jobs:
           python examples/resume/verify.py --browser webkit
           python examples/certificates/verify.py --browser firefox
           python examples/certificates/verify.py --browser webkit
+      - name: Edit and download estimates from the Pages subdirectory in three browsers
+        run: |
+          npm run build --prefix examples/estimate -- --base /fullbleed-node/estimate/
+          python tools/check-estimate.py
       - name: Print Angular workshop passes from the Pages subdirectory in three browsers
         run: |
           npm run build --prefix examples/angular -- --base-href /fullbleed-node/angular/
