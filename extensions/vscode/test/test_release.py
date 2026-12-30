@@ -4,9 +4,10 @@ from hashlib import sha256
 from io import BytesIO
 import json
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from release import FILE, REPO, ROOT, verify
+from release import FILE, REPO, ROOT, api, verify
 
 HEAD = 'a' * 40
 RUN = 'actions/runs/104'
@@ -43,6 +44,14 @@ class PublishTest(unittest.TestCase):
         result = self.responses[path]
         self.assertEqual(isinstance(result, bytes), binary)
         return result
+
+    @patch('release.subprocess.check_output', return_value=b'content')
+    def test_download_headers(self, command):
+        for path, headers in [('actions/artifacts/15/zip', []),
+                              ('releases/assets/81', ['-H', 'Accept: application/octet-stream'])]:
+            with self.subTest(path=path):
+                self.assertEqual(api(path, True), b'content')
+                command.assert_called_with(['gh', 'api', f'repos/{REPO}/{path}', *headers], timeout=120)
 
     def test_package(self):
         self.assertEqual(verify('104', HEAD, self.get), self.vsix)

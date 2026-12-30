@@ -21,7 +21,9 @@ def require(ok, message):
 
 def api(path, binary=False):
     args = ['gh', 'api', f'repos/{REPO}/{path}']
-    if binary:
+    # Actions archive downloads already return a ZIP. Only the release asset
+    # endpoint needs this media type to return file bytes instead of JSON.
+    if binary and path.startswith('releases/assets/'):
         args.extend(['-H', 'Accept: application/octet-stream'])
     data = subprocess.check_output(args, timeout=120)
     return data if binary else json.loads(data)
