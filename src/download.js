@@ -27,8 +27,8 @@ export async function renderPdf(options) {
 function capture(element, options) {
   if (!options || typeof options !== 'object' || Array.isArray(options)) invalid('Pass an options object.');
   if (Object.hasOwn(options, 'html')) invalid('Use renderPdf({ html }) to print an HTML string.');
-  const { copyStyles, ...rest } = options;
-  return { ...rest, ...prepareElement(element, { copyStyles, css: rest.css, assets: rest.assets }) };
+  const { copyStyles, copyCanvas, ...rest } = options;
+  return { ...rest, ...prepareElement(element, { copyStyles, copyCanvas, css: rest.css, assets: rest.assets }) };
 }
 
 export async function renderElement(element, options = {}) {

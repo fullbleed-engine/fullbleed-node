@@ -34,6 +34,7 @@ def check(page, url, output):
 
     save = button('Save')
     expect(save).to_be_visible()
+    page.locator('canvas').evaluate("c => c.getContext('2d').fillRect(0, 0, c.width, c.height)")
     assert not any('/fullbleed/' in address for address in requests)
 
     # Trigger a second action in the same task, before the worker can answer.
@@ -78,6 +79,8 @@ def check(page, url, output):
     reader = PdfReader(dest)
     assert len(reader.pages) == 1
     sheet = reader.pages[0]
+    image, = sheet.images
+    assert image.image.size == (84, 14)
     assert (sheet.mediabox.width, sheet.mediabox.height) == (288, 432)
     text = ' '.join(sheet.extract_text().split())
     assert text == 'Invoice 53 Paid in full', text

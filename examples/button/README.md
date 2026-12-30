@@ -66,8 +66,12 @@ and flex alignment from a mounted element. The text reflows for print.
   applies its own [print layout and CSS support](https://docs.fullbleed.dev/css-coverage/).
 - **Screen CSS can hide text that still prints.** Remove sensitive content
   from the document or mark it `data-fullbleed-skip`. Hidden attributes,
-  buttons, inputs, selects, textareas, scripts, iframes, canvas and videos
+  buttons, inputs, selects, textareas, scripts, iframes and videos
   are omitted. Keep private data out of HTML sent to a visitor.
+- Canvases are skipped by default. With the npm classic script from
+  version 0.25.0 or later, set `data-fullbleed-copy-canvas` on the button
+  to include [finished charts](../../docs/browser.md#export-a-chartjs-dashboard).
+  For a script built from this source, use the same attribute.
 - Use inline SVG or embedded PNG or JPEG images. The renderer makes no web
   requests for images or fonts. Page scripts and the browser can still load
   resources referenced by a live page. Use templates you trust.

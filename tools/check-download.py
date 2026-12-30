@@ -63,6 +63,7 @@ def check(browser, mode, url, dest):
         assert run('cancel') == 'ABORTED'
         assert run('stale') == 'DOCUMENT_CHANGED'
         assert run('editor-stale') == 'DOCUMENT_CHANGED'
+        assert run('canvas-stale') == 'DOCUMENT_CHANGED'
         assert not downloads
         assert run('bytes') == [1, 0, '37,80,68,70,45']
         html = run('html')
@@ -100,7 +101,17 @@ def check(browser, mode, url, dest):
         assert 'Proof 2514' in sheet.extract_text()
         assert abs(sheet.mediabox.width - 612) < .1 and abs(sheet.mediabox.height - 792) < .1
         assert len(downloads) == 2 and not errors and not external, (errors, external)
-        return {'pdf': digest(pdf.read_bytes()), 'preview': digest(png)}
+        with page.expect_download(timeout=30_000) as received:
+            assert run('canvas') == 1
+        chart = dest / (mode + '-chart.pdf')
+        assert received.value.suggested_filename == 'chart.pdf'
+        received.value.save_as(chart)
+        sheet, = PdfReader(chart).pages
+        image, = sheet.images
+        assert image.image.size == (208, 48) and image.image.convert('RGB').getpixel((80, 20)) == (28, 142, 129)
+        assert 'Printed on demand' in sheet.extract_text()
+        assert len(downloads) == 3 and not errors and not external, (errors, external)
+        return {'pdf': digest(pdf.read_bytes()), 'preview': digest(png), 'chart': digest(chart.read_bytes())}
     finally:
         if errors:
             print(errors)

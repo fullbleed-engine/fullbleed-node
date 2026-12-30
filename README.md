@@ -7,6 +7,7 @@ compiled to WebAssembly and four font faces. MIT licensed.
 [Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
 [Browser download](#download-an-element-as-a-pdf) ·
+[Chart.js](#export-a-chartjs-dashboard) ·
 [Examples](#examples-by-task) ·
 [API](#api) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
@@ -78,6 +79,27 @@ Use `renderElement` from the same module when you only want the bytes.
 [Complete example and deployment requirements](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md) ·
 [Plain HTML](#use-it-in-a-browser) ·
 [External worker for stricter CSP](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md)
+
+## Export a Chart.js dashboard
+
+Include canvas charts in a report with selectable headings and totals.
+Wait for the charts to finish drawing, then call this from a download button.
+
+```js
+import { downloadPdf } from 'fullbleed/download';
+
+await downloadPdf(document.querySelector('#dashboard'), {
+  fileName: 'dashboard.pdf',
+  copyCanvas: true,
+  css: '@page { size: A4; margin: 18mm } .plot { width: 100% }',
+});
+```
+
+Canvas pixels are opt-in. Each chart becomes a PNG. Put searchable data in
+the surrounding HTML. For React, use `<PdfDownloadButton targetRef={report} copyCanvas />`.
+For plain HTML, add `data-fullbleed-copy-canvas` to the npm script's print button.
+
+[Chart.js example, Angular options and size limits](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#export-a-chartjs-dashboard)
 
 ## Export Tiptap to PDF
 
@@ -747,6 +769,9 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.25.0 adds [canvas export](#export-a-chartjs-dashboard) for
+browser downloads, React and Angular. Canvas capture is off by default.
 
 Version 0.24.0 prints Tiptap editor content and saved JSON in the browser
 and Node.js. [Export a draft](#export-tiptap-to-pdf) with headings, lists,

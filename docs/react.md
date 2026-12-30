@@ -98,12 +98,14 @@ to prevent clicks. Use `onClick` and `event.preventDefault()` to skip a download
   printable subtree. Fullbleed does not fetch image URLs.
 - Keep controls outside the ref. Browser serialization skips `hidden`,
   `data-fullbleed-skip`, scripts, stylesheets, form controls, embedded frames,
-  canvas and media. Show the values to print as text. Never rely on CSS or
+  and media. Show the values to print as text. Never rely on CSS or
   `aria-hidden` to exclude confidential content. Always leave
   sensitive data out of the subtree. Use an HTML element within the page,
   not `body` or the document root.
-- For a live webpage capture or a canvas chart, use a browser capture or
-  supply a static image of the chart.
+- Canvases are omitted by default. Use `<PdfDownloadButton targetRef={content} copyCanvas />`
+  or `usePdf(content, { copyCanvas: true })` for [finished charts](browser.md#export-a-chartjs-dashboard).
+  Each chart prints as a PNG. Keep searchable totals in HTML alongside it.
+  Wait for any animation to finish before downloading.
 
 ### Custom controls and previews
 

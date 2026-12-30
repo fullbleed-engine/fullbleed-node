@@ -10,6 +10,8 @@ export interface FullbleedOptions extends Omit<BrowserRenderOptions, 'html' | 's
   fileName?: string;
   /** Copy selected computed styles before applying print CSS. Defaults to false. */
   copyStyles?: boolean;
+  /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
+  copyCanvas?: boolean;
 }
 
 /** Print a mounted element from a button. No DOM or worker access during SSR. */

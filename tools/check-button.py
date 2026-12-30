@@ -142,6 +142,83 @@ def check_styles(page, button, out):
     return hashlib.sha256(dest.read_bytes()).hexdigest()
 
 
+def check_canvas(page, button, out, remote_image):
+    # The source is high DPI. Keep its pixels and use its CSS size on paper.
+    page.evaluate("""async remote => {
+      const report = document.createElement('article');
+      report.id = 'dashboard';
+      report.innerHTML = '<p>Score 58</p><canvas class="plot" id="bars" aria-label="Bars" ' +
+          'style="width:120px;height:36px" width="240" height="72">Fallback</canvas>' +
+          '<div data-fullbleed-skip><canvas width="0"></canvas></div>' +
+          '<canvas hidden width="0"></canvas><div style="display:none"><canvas width="0"></canvas></div>';
+      document.body.append(report);
+      const plot = report.querySelector('canvas');
+      const ctx = plot.getContext('2d');
+      ctx.fillStyle = '#1c8e81';
+      ctx.fillRect(0, 0, plot.width, plot.height);
+      const before = report.outerHTML;
+      const snapshot = Fullbleed.prepareElement;
+      if (/canvas|Fallback|png/.test(snapshot(report).html + snapshot(report, {copyStyles:true}).html)) {
+        throw Error('Canvas export must be opt-in');
+      }
+      const options = {copyCanvas:true};
+      const sample = snapshot(report, options);
+      const result = document.createElement('template');
+      result.innerHTML = sample.html;
+      const img = result.content.querySelector('img.plot#bars');
+      if (report.outerHTML !== before || sample.css || !img || img.alt !== 'Bars' ||
+          img.getAttribute('width') !== '120' || img.src !== plot.toDataURL() ||
+          result.content.querySelectorAll('img').length !== 1 || /canvas|Fallback/.test(sample.html)) {
+        throw Error('Unexpected canvas snapshot');
+      }
+      function rejects(el, opt) {
+        try { snapshot(el, opt); throw Error('Should reject the invalid canvas'); }
+        catch (error) { if (error.code !== 'INVALID_INPUT') throw error; }
+      }
+      rejects(report, {copyCanvas:'false'});
+      rejects(report.cloneNode(true), options);
+      const test = document.createElement('canvas');
+      document.body.append(test);
+      test.width = 0;
+      rejects(test, options);
+      test.width = 3000;
+      test.height = 3000;
+      rejects(test, options);
+      test.width = test.height = 16;
+      const untrusted = new Image();
+      untrusted.src = remote;
+      await untrusted.decode();
+      test.getContext('2d').drawImage(untrusted, 0, 0);
+      rejects(test, options);
+      test.remove();
+      const trigger = document.querySelector('button[data-fullbleed]');
+      trigger.dataset.fullbleed = report.id;
+      trigger.dataset.fullbleedCopyCanvas = '';
+      trigger.dataset.fullbleedFile = 'dashboard.pdf';
+      trigger.click();
+      // Change just the pixels, leaving the DOM intact.
+      ctx.clearRect(0, 0, 12, 12);
+    }""", remote_image)
+    expect(page.get_by_role('status')).to_contain_text('document changed', timeout=60000)
+    with page.expect_download() as event:
+        button.click()
+    assert event.value.suggested_filename == 'dashboard.pdf'
+    dest = out / 'dashboard.pdf'
+    event.value.save_as(dest)
+    sheet, = PdfReader(dest).pages
+    assert 'Score 58' in sheet.extract_text() and 'Fallback' not in sheet.extract_text()
+    image, = sheet.images
+    assert image.image.size == (240, 72)
+    with pdfium.PdfDocument(dest) as pdf:
+        png = pdf[0].render(scale=2).to_pil().convert('RGB')
+        png.save(dest.with_suffix('.png'))
+        pixels = png.getcolors(png.width * png.height)
+        painted = sum(n for n, (r, g, b) in pixels if r < 50 and 120 < g < 160 and 110 < b < 150)
+        # A 120 x 36 CSS-pixel chart is 180 x 54 pixels at 144 dpi.
+        assert 9100 < painted < 10200, painted
+    return hashlib.sha256(dest.read_bytes()).hexdigest()
+
+
 def check(browser, package, out):
     build = json.loads((package / 'dist/build.json').read_text('utf8'))
     version = json.loads((ROOT / 'package.json').read_text('utf8'))['version']
@@ -196,11 +273,16 @@ def check(browser, package, out):
             assert not errors and len(downloads) == 1, (errors, downloads)
             styled = check_styles(page, page.locator('button[data-fullbleed]'), out)
             assert not errors and len(downloads) == 2, (errors, downloads)
+            receipt = verify(dest)
+            picture = {'/plot.png': ('image/png', dest.with_suffix('.png').read_bytes())}
+            with server(picture, []) as remote:
+                chart = check_canvas(page, page.locator('button[data-fullbleed]'), out, remote + '/plot.png')
+            assert not errors and len(downloads) == 3, (errors, downloads)
             assert [r[0] for r in pages] == ['/order']
             assert all(k in assets and not cookie and not ref for k, cookie, ref in requests)
             result = dict(styledPdfSha256=styled, browser=browser, browserVersion=engine.version, version=version,
                           integrity=integrity, bytes=len(script), assets=sorted(assets),
-                          pdfSha256=verify(dest), rejectedCorruptFont=True, ok=True)
+                          pdfSha256=receipt, chartSha256=chart, rejectedCorruptFont=True, ok=True)
             engine.close()
             return result
 
