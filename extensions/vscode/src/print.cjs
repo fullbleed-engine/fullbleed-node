@@ -21,14 +21,52 @@ function plainText(text) {
   return text;
 }
 
-function prepare(source, options) {
+// Match the render queue's cancellation contract during preprocessing too.
+function cancelled() {
+  return Object.assign(new Error('Printing was cancelled.'), { code: 'ABORTED' });
+}
+
+// Keep TeX parsing out of the extension host. Only the selected assets and
+// already-checked print settings cross this boundary. Never detach a preview's
+// buffers, as an edit may need them again.
+function typeset(source, settings, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) throw cancelled();
+    const { Worker } = require('node:worker_threads');
+    const worker = new Worker(require.resolve('./math-worker.cjs'), {
+      workerData: { source, settings }, execArgv: [],
+    });
+    const timer = setTimeout(() => finish(new Error(
+      'Typesetting took longer than 15 seconds. Simplify the equations or turn off TeX math.'
+    )), 15000);
+    let done = false;
+    function abort() { finish(cancelled()); }
+    function finish(error, value) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      void worker.terminate();
+      if (error) reject(error);
+      else resolve(value);
+    }
+    signal?.addEventListener('abort', abort, { once: true });
+    worker.once('message', ({ error, value }) => finish(error ? new Error(error) : null, value));
+    worker.once('error', finish);
+    worker.once('exit', () => finish(new Error('Typesetting stopped. Try the preview again.')));
+  });
+}
+
+function prepare(source, options, signal) {
   if (options.language === 'html') return prepareHtml(source, options);
   const { theme, paper } = layout(options.theme, options.paper);
   const { css = '', font, images = {} } = options;
   if (typeof css !== 'string' || Buffer.byteLength(css) > 32 * 1024) {
     throw new Error('Use up to 32 KiB in the Fullbleed print CSS setting.');
   }
-  return prepareMarkdown(plainText(source), { theme, paper, css, font, images });
+  const settings = { theme, paper, css, font, images };
+  const text = plainText(source);
+  return options.math === true ? typeset(text, settings, signal) : prepareMarkdown(text, settings);
 }
 
 // Filenames originate exclusively in the file picker. Document markup never decides
@@ -73,11 +111,17 @@ async function selectAssets(fs, current, source, files, kind) {
 }
 
 function printer() {
+  const shutdown = new AbortController();
   const queue = createRenderQueue({ concurrency: 1, maxQueue: 4 });
   return {
-    dispose: () => queue.close(),
+    dispose() {
+      shutdown.abort();
+      return queue.close();
+    },
     async render(source, options, signal, preview) {
-      const { document, skippedImages } = prepare(source, options);
+      signal = signal ? AbortSignal.any([signal, shutdown.signal]) : shutdown.signal;
+      const { document, skippedImages } = await prepare(source, options, signal);
+      if (signal.aborted) throw cancelled();
       const result = await queue.renderPdf({
         ...document, signal, maxPages, previewDpi: preview ? 108 : 0, timeoutMs: 60000,
       });

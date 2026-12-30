@@ -273,7 +273,11 @@ you import `fullbleed/markdown` or invoke the Markdown command.
 
 ### Print TeX in Markdown
 
-Save this as `physics.md`, or [download a complete worksheet](https://raw.githubusercontent.com/fullbleed-engine/fullbleed-node/main/examples/markdown/math/sample.md).
+In [VS Code](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/vscode#print-markdown-with-tex-equations),
+open **Fullbleed: Try the TeX PDF Sample** or check **TeX math** in the
+Markdown preview. Edit a formula and save the PDF from the preview.
+
+For the CLI, save this as `physics.md`, or [download a complete worksheet](https://raw.githubusercontent.com/fullbleed-engine/fullbleed-node/main/examples/markdown/math/sample.md).
 
 ```md
 # Time a pendulum

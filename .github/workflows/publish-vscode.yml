@@ -1,0 +1,81 @@
+name: Publish verified VS Code extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run:
+        description: 'Successful VS Code workflow run that built the public VSIX on main'
+        required: true
+        type: string
+      publish:
+        description: 'Publish this verified VSIX to the Visual Studio Marketplace'
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vscode-publication
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'fullbleed-engine/fullbleed-node' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha256: ${{ steps.release.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Match the public VSIX to the tested extension
+        id: release
+        working-directory: extensions/vscode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN: ${{ inputs.ci_run }}
+        run: python3 test/release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-vscode-release
+          path: extensions/vscode/verified/*.vsix
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: inputs.publish
+    environment: marketplace
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: extensions/vscode
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-vscode-release
+          path: extensions/vscode/verified
+      - name: Publish the unchanged VSIX with trusted publishing
+        env:
+          SHA256: ${{ needs.verify.outputs.sha256 }}
+        run: |
+          file=verified/fullbleed-markdown-pdf.vsix
+          printf '%s  %s\n' "$SHA256" "$file" | sha256sum --check --strict
+          ./node_modules/.bin/vsce publish --oidc --packagePath "$file"

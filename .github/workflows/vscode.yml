@@ -2,10 +2,10 @@ name: VS Code HTML and Markdown PDF
 
 on:
   pull_request:
-    paths: ['extensions/vscode/**', 'tools/browser-requirements.txt', '.github/workflows/vscode.yml']
+    paths: ['extensions/vscode/**', 'examples/markdown/math/sample.md', '.github/workflows/publish-vscode.yml', 'tools/browser-requirements.txt', '.github/workflows/vscode.yml']
   push:
     branches: [main]
-    paths: ['extensions/vscode/**', 'tools/browser-requirements.txt', '.github/workflows/vscode.yml']
+    paths: ['extensions/vscode/**', 'examples/markdown/math/sample.md', '.github/workflows/publish-vscode.yml', 'tools/browser-requirements.txt', '.github/workflows/vscode.yml']
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,7 @@ jobs:
           python -m pip install --only-binary=:all: -r ../../tools/browser-requirements.txt
           python test/check-ui.py
           python test/verify.py
+          python test/test_release.py
       - uses: actions/upload-artifact@v4
         with:
           name: fullbleed-vscode
@@ -54,3 +55,5 @@ jobs:
             extensions/vscode/output/ticket.html
             extensions/vscode/output/moonlight.html
             extensions/vscode/output/*.css
+            extensions/vscode/output/physics.md
+            extensions/vscode/output/swing.md

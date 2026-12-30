@@ -34,6 +34,19 @@ select {
   color: var(--vscode-dropdown-foreground);
   border-color: var(--vscode-dropdown-border, var(--vscode-contrastBorder, transparent));
 }
+#math-row:not([hidden]) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  min-height: 28px;
+  padding-inline: 3px;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 1em;
+  color: var(--vscode-foreground);
+}
+#math { margin: 0; width: 15px; height: 15px; accent-color: var(--vscode-button-background); }
 label select { min-width: 84px; font-size: 1.08em; }
 button:hover:enabled { background: var(--vscode-button-secondaryHoverBackground); }
 button:disabled { opacity: 0.5; cursor: default; }

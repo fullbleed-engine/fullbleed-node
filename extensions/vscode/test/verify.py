@@ -37,6 +37,10 @@ with ZipFile(vsix) as archive:
         assert json.loads(archive.read('extension/' + dep + 'package.json'))['version'] == lock[path]['version']
     build = json.loads(archive.read(runtime + 'dist/build.json'))
     assert build['packageVersion'] == package['dependencies']['fullbleed']
+    assert archive.read('extension/src/physics.md') == (out / 'physics.md').read_bytes()
+    for name in ['src/math-worker.cjs', 'node_modules/fullbleed/dist/markdown-math.mjs',
+                 'node_modules/fullbleed/dist/MARKDOWN_NOTICES.txt']:
+        assert 'extension/' + name in names, name
     for name, item in build['files'].items():
         assert sha256(archive.read(runtime + name)).hexdigest() == item['sha256'], name
 
@@ -61,6 +65,19 @@ for name, heading in [('ticket', 'After Hours'), ('moonlight', 'Moonlight')]:
     assert link.startswith(prefix) and len(link) <= 8000
     decoded = json.loads(zlib.decompress(base64.urlsafe_b64decode(link[len(prefix):] + '===')))
     assert decoded == [(out / (name + ext)).read_text('utf8') for ext in ('.html', '.css')]
+assert installed['mathSample'] == installed['mathRevision'] == {'pages': 1, 'skippedImages': 0}
+for name, title in [('physics', 'The pendulum clock'), ('swing', 'A clock in the workshop')]:
+    pdf = out / (name + '.pdf')
+    assert pdf.read_bytes() == (out / ('installed-' + name + '.pdf')).read_bytes()
+    page, = PdfReader(pdf).pages
+    text = page.extract_text()
+    assert title in text and '20.1 s' in text and 'Set the clock' in text
+    assert r'\frac' not in text and '$' not in text
+    assert not list(page.images), 'Math must not fall back to raster images'
+    with Image.open(out / (name + '.png')) as png:
+        assert png.width > 890 and png.height > 1260
+        png.verify()
+assert (out / 'physics.pdf').read_bytes() != (out / 'swing.pdf').read_bytes()
 image_page, = PdfReader(out / 'html-image.pdf').pages
 assert len(image_page.images) == 1
 assert any('DMSerifDisplay-Regular' in str(font.get_object()['/BaseFont'])
