@@ -75,6 +75,10 @@ the default print styles.
 
 ## Style the paper
 
+For a canvas chart, set `copyCanvas: true` in `fullbleedOptions` and wait for
+the chart to finish drawing. This includes the pixels as a PNG. By default,
+canvases are skipped. [Chart.js example and limits](browser.md#export-a-chartjs-dashboard)
+
 Pass normal print CSS in `fullbleedOptions.css`. Target the exported element or
 its descendants, including classes from `[class]` bindings. Style rules on the
 surrounding application stay outside the snapshot. For a closer match to screen

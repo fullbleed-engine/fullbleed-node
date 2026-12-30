@@ -6,8 +6,8 @@ export const tools = elementTools(message => { throw new FullbleedError('INVALID
 
 // Options objects and refs may be created inline. Compare committed inputs,
 // not the identity of the options bag. Treat supplied binary data as immutable.
-export function snapshot(element, { assetBaseUrl = '/fullbleed/', fileName = 'document.pdf', copyStyles, ...options }) {
-  const { html, css } = prepareElement(element, { assets: options.assets, css: options.css, copyStyles });
+export function snapshot(element, { assetBaseUrl = '/fullbleed/', fileName = 'document.pdf', copyStyles, copyCanvas, ...options }) {
+  const { html, css } = prepareElement(element, { assets: options.assets, css: options.css, copyStyles, copyCanvas });
   return { element, html, assetBaseUrl: String(assetBaseUrl), fileName, options: { ...options, css } };
 }
 

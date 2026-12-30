@@ -37,14 +37,42 @@ function declarations(style) {
   return css;
 }
 
+// Canvas backing pixels may be larger than the displayed chart on a high-DPI
+// screen. Keep the PNG at full resolution but let print CSS override its width.
+// Build a new inert image. Never carry over handlers, srcset or fallback nodes.
+function replaceCanvas(source, target, style, invalid) {
+  let png;
+  try {
+    png = source.toDataURL('image/png');
+  } catch {
+    invalid('Cannot read canvas pixels. Use an origin-clean canvas or mark it data-fullbleed-skip.');
+  }
+  if (!png.startsWith('data:image/png;base64,')) {
+    invalid('Cannot encode the canvas as PNG. Reduce its size or mark it data-fullbleed-skip.');
+  }
+  const image = target.ownerDocument.createElement('img');
+  for (const key of ['id', 'class', 'style']) {
+    if (target.hasAttribute(key)) image.setAttribute(key, target.getAttribute(key));
+  }
+  image.style.removeProperty('width');
+  image.style.removeProperty('height');
+  image.width = Math.max(1, Math.round(parseFloat(style.width) || source.width));
+  image.alt = source.getAttribute('aria-label') || '';
+  image.src = png;
+  target.replaceWith(image);
+}
+
 // Walk the live tree and its inert clone in lockstep. Do not read styles from
 // an omitted subtree or perform layout-affecting writes to the source.
-function copyPresentation(element, clone, omit, invalid) {
+function snapshotTree(element, clone, omit, invalid, copyStyles) {
   if (!element.isConnected || element.ownerDocument !== document || element instanceof HTMLTemplateElement) {
-    invalid('copyStyles requires a mounted HTML element in this document.');
+    invalid('Copying styles or canvases requires a mounted HTML element in this document.');
   }
   // Classes keep visually distinct cells distinct even on engine versions
   // that cache table styles by tag and class. Preserve all author classes.
+  // Bound the total raw pixel count before encoding. The existing 4 MB
+  // HTML + CSS limit also applies to the resulting inline PNGs.
+  let pixels = 0;
   const rules = new Map();
   const pending = [[element, clone]];
   while (pending.length) {
@@ -56,14 +84,21 @@ function copyPresentation(element, clone, omit, invalid) {
     const style = getComputedStyle(source);
     if (style.display === 'none' || style.visibility === 'hidden' ||
         style.visibility === 'collapse' || style.contentVisibility === 'hidden') {
-      if (source === element) invalid('Choose a visible element to copy styles from.');
+      if (source === element) invalid('Choose a visible element to print.');
       target.remove();
       continue;
     }
-    if (source instanceof HTMLElement) {
+    if (copyStyles && source instanceof HTMLElement) {
       const css = declarations(style);
       if (!rules.has(css)) rules.set(css, `fullbleed-print-${rules.size}`);
       target.classList.add(rules.get(css));
+    }
+    if (source instanceof HTMLCanvasElement) {
+      if (!source.width || !source.height) invalid('Give the canvas a nonzero width and height before printing.');
+      pixels += source.width * source.height;
+      if (pixels > 8_388_608) invalid('Reduce the total canvas size to 8,388,608 pixels or fewer.');
+      replaceCanvas(source, target, style, invalid);
+      continue;
     }
     let child = source.lastElementChild;
     let copy = target.lastElementChild;
@@ -81,9 +116,11 @@ function copyPresentation(element, clone, omit, invalid) {
 export function elementTools(invalid) {
   // Import directly into the inert template document so copying an image or a
   // custom element cannot cause a request or execute a component constructor.
-  const omit = '[hidden],[data-fullbleed-skip],[data-fullbleed-status],script,style,link,base,meta,iframe,embed,object,' +
-    'noscript,template,button,input,textarea,select,canvas,audio,video,source,track';
-  function prepareElement(element, { assets, css = '', copyStyles = false } = {}) {
+  const excluded = '[hidden],[data-fullbleed-skip],[data-fullbleed-status],script,style,link,base,meta,iframe,embed,object,' +
+    'noscript,template,button,input,textarea,select,audio,video,source,track';
+  function prepareElement(element, { assets, css = '', copyStyles = false, copyCanvas = false } = {}) {
+    if (typeof copyCanvas !== 'boolean') invalid('copyCanvas must be a boolean.');
+    const omit = copyCanvas ? excluded : excluded + ',canvas';
     if (typeof copyStyles !== 'boolean') invalid('copyStyles must be a boolean.');
     if (typeof css !== 'string') invalid('css must be a string.');
     if (typeof HTMLElement === 'undefined' || !(element instanceof HTMLElement) || element === document.documentElement ||
@@ -94,7 +131,7 @@ export function elementTools(invalid) {
     if (!isTemplate && element.matches(omit)) invalid('Choose a printable element.');
     const node = fragment.ownerDocument.importNode(isTemplate ? element.content : element, true);
     fragment.append(node);
-    if (copyStyles) css = copyPresentation(element, node, omit, invalid) + css;
+    if (copyStyles || copyCanvas) css = snapshotTree(element, node, omit, invalid, copyStyles) + css;
     else {
       for (const el of fragment.querySelectorAll(omit)) el.remove();
     }

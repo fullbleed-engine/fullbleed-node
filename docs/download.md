@@ -84,6 +84,14 @@ Run `npx vite`, open the local URL and select **Download PDF**. Open
 `order.pdf` and search for “Field journal”. The internal note stays on
 screen. Use `npx vite build` to create a deployable `dist/` directory.
 
+## Charts and canvases
+
+Add `copyCanvas: true` to `downloadPdf` or `renderElement` to include finished
+canvas drawings as PNGs. Chart labels drawn on a canvas become pixels. Keep
+important numbers in HTML alongside the chart for selectable text.
+
+[Print a Chart.js dashboard and handle live updates](browser.md#export-a-chartjs-dashboard)
+
 ## What prints
 
 - Start with a mounted HTML element, such as an article or table.

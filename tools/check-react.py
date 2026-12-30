@@ -115,7 +115,8 @@ def check_copied_styles(page, address, public, out):
     page.goto(address + 'styles.html')
     button = page.get_by_role('button', name='Download PDF')
     expect(button).to_be_enabled()
-    assert not button.evaluate("btn => btn.hasAttribute('copystyles')")
+    assert not button.evaluate("btn => btn.hasAttribute('copystyles') || btn.hasAttribute('copycanvas')")
+    page.locator('canvas').evaluate("c => c.getContext('2d').fillRect(0, 0, c.width, c.height)")
     button.evaluate("""btn => {
       btn.click();
       document.body.style.setProperty('--paper', '#41205c');
@@ -129,6 +130,9 @@ def check_copied_styles(page, address, public, out):
     page.wait_for_function('() => !!window.example')
     job = page.evaluate('window.example.job')
     assert 'Internal' not in job['html'] and 'rgb(65, 32, 92)' in job['css']
+    assert 'data:image/png;base64,' in job['html']
+    image, = PdfReader(path).pages[0].images
+    assert image.image.size == (72, 12)
     assert path.read_bytes() == bytes(page.evaluate('window.example.pdf'))
     text = PdfReader(path).pages[0].extract_text()
     assert 'Canvas print' in text and '$45.00' in text and 'Internal' not in text

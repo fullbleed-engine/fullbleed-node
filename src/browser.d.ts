@@ -38,6 +38,8 @@ export interface BrowserBatchRenderOptions extends BrowserRenderOptions, BatchOp
 export interface ElementOptions extends Pick<BrowserRenderOptions, 'assets' | 'css'> {
   /** Include selected computed styles from a mounted element. Defaults to false. */
   copyStyles?: boolean;
+  /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
+  copyCanvas?: boolean;
 }
 /** Snapshot an HTML element for renderPdf. Print CSS follows any copied rules. */
 export function prepareElement(element: HTMLElement, options?: ElementOptions):

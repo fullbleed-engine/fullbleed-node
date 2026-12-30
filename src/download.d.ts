@@ -6,6 +6,8 @@ export { FullbleedError, engineVersion, version } from './browser.js';
 export interface RenderElementOptions extends Omit<BrowserRenderOptions, 'html'> {
   /** Include selected presentation styles. Explicit print CSS comes last. Default false. */
   copyStyles?: boolean;
+  /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
+  copyCanvas?: boolean;
 }
 export interface DownloadOptions extends RenderElementOptions {
   /** A filename ending in .pdf, without a directory. Default document.pdf. */

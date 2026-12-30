@@ -88,6 +88,96 @@ Only save or send a snapshot if its contents can be shared.
   still print. A button checks the snapshot again before starting a download.
   If the theme changes during rendering, try again.
 
+## Export a Chart.js dashboard
+
+A canvas stores its drawing outside the HTML markup. Set `copyCanvas: true` on
+a mounted report to include its charts. The surrounding headings, totals and
+table cells remain text. The canvas itself becomes a PNG, including any axis
+labels drawn on it. Put the values in HTML too when people need to search,
+select or copy them.
+
+For a Vite or webpack app, install `fullbleed` and `chart.js`. Add this report
+to the page.
+
+```html
+<article id="summary">
+  <h1>Returns by shop</h1>
+  <canvas class="plot" width="480" height="200" aria-label="Returns by shop"></canvas>
+  <p>North 12 · South 18</p>
+</article>
+<button id="save" type="button">Download report</button>
+<output id="status" aria-live="polite"></output>
+```
+
+In the client module, draw the bars once and export the current report on click.
+
+```js
+import Chart from 'chart.js/auto';
+import { downloadPdf } from 'fullbleed/download';
+
+const report = document.querySelector('#summary');
+new Chart(report.querySelector('canvas'), {
+  type: 'bar',
+  data: {
+    labels: ['North', 'South'],
+    datasets: [{ label: 'Returns', data: [12, 18], backgroundColor: '#146756' }],
+  },
+  options: { responsive: false, animation: false, devicePixelRatio: 2 },
+});
+
+const button = document.querySelector('#save');
+const status = document.querySelector('#status');
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  status.textContent = 'Preparing PDF…';
+  try {
+    await downloadPdf(report, {
+      fileName: 'returns.pdf',
+      copyCanvas: true,
+      css: '@page { size: A4; margin: 20mm } .plot { width: 100% }',
+    });
+    status.textContent = 'Download requested.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+```
+
+For an existing chart, wait until the drawing settles. The example
+[disables animation](https://www.chartjs.org/docs/latest/configuration/animations.html)
+and uses [two backing pixels per CSS pixel on each axis](https://www.chartjs.org/docs/latest/configuration/device-pixel-ratio.html).
+A download takes a second snapshot before saving. If the pixels changed,
+pause updates and try again.
+
+### Use the same option elsewhere
+
+- **Plain HTML** — Add `data-fullbleed-copy-canvas` to a button that already
+  has `data-fullbleed="summary"` with the npm classic script from 0.25.0 or later.
+- **React** — Pass `copyCanvas` on `<PdfDownloadButton targetRef={reportRef} copyCanvas />`
+  or to `usePdf(reportRef, { copyCanvas: true })`.
+- **Angular** — Include `copyCanvas: true` in the `fullbleedOptions` input.
+- **Preview or server handoff** — Use `prepareElement(report, { copyCanvas: true })`
+  in a browser. Its HTML contains the actual chart data. Only share that HTML
+  with a server allowed to receive the report.
+
+### What gets copied
+
+Canvas capture is off by default. It works with live elements. Templates have
+no drawn pixels. The same hidden and skipped subtrees as in `copyStyles` are
+excluded. Mark a chart `data-fullbleed-skip` to omit it. Keep private content
+outside the report. Each chart keeps its ID, classes, label as image alt text,
+original bitmap resolution and displayed width. Use its class in print CSS
+to resize the image. A `canvas` selector will no longer match it.
+
+Use a finished 2D drawing. The browser must allow
+[PNG readback](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL).
+A cross-origin image without permission can prevent this. Fullbleed reports
+`INVALID_INPUT` for unreadable or zero-sized canvases. The combined budget
+is 8,388,608 backing pixels. Inline PNGs count toward the 4,000,000-byte
+HTML and CSS limit. Reduce the chart resolution if either limit is reached.
+
 ## Hosting the button
 
 For a smaller initial download, point the same button at the npm package's

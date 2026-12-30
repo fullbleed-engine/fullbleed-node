@@ -18,6 +18,21 @@ window.check = { version, notices: getNoticesUrl(), async run(mode) {
       if (mode === 'editor-stale') label = 'New text';
       return (await job).pages;
     }
+    if (mode === 'canvas' || mode === 'canvas-stale') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 208;
+      canvas.height = 48;
+      canvas.style.width = '104px';
+      order.append(canvas);
+      try {
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#1c8e81';
+        ctx.fillRect(0, 0, 208, 48);
+        const job = downloadPdf(order, { fileName: 'chart.pdf', css, copyCanvas: true });
+        if (mode === 'canvas-stale') ctx.clearRect(0, 0, 8, 8);
+        return (await job).pages;
+      } finally { canvas.remove(); }
+    }
     if (mode === 'bytes') {
       const result = await renderElement(order, { css });
       return [result.pages, result.previews.length, result.pdf.slice(0, 5).join()];

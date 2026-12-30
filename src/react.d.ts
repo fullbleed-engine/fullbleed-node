@@ -13,6 +13,8 @@ export interface PdfOptions extends PrintOptions {
   css?: string;
   /** Include selected computed styles from the mounted element. Defaults to false. */
   copyStyles?: boolean;
+  /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
+  copyCanvas?: boolean;
   /** Compile the bundled Tailwind theme on the selected markup before printing. */
   tailwind?: boolean;
 }
@@ -27,7 +29,7 @@ export interface PdfController {
 }
 export function usePdf(targetRef: Target, options?: PdfOptions): PdfController;
 export interface PdfDownloadButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'dangerouslySetInnerHTML'>,
-  Pick<PdfOptions, 'css' | 'copyStyles' | 'assetBaseUrl' | 'fileName' | 'tailwind'> {
+  Pick<PdfOptions, 'css' | 'copyStyles' | 'copyCanvas' | 'assetBaseUrl' | 'fileName' | 'tailwind'> {
   targetRef: Target;
   options?: PrintOptions;
   pending?: ReactNode;

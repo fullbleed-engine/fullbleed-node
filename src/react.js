@@ -77,10 +77,10 @@ export function usePdf(targetRef, options = {}) {
 }
 
 export function PdfDownloadButton({
-  targetRef, assetBaseUrl, fileName, css, copyStyles, tailwind, options, children = 'Download PDF',
+  targetRef, assetBaseUrl, fileName, css, copyStyles, copyCanvas, tailwind, options, children = 'Download PDF',
   pending = 'Preparing PDF…', onClick, disabled, ...props
 }) {
-  const { download, loading, error } = usePdf(targetRef, { ...options, assetBaseUrl, fileName, css, copyStyles, tailwind });
+  const { download, loading, error } = usePdf(targetRef, { ...options, assetBaseUrl, fileName, css, copyStyles, copyCanvas, tailwind });
   function print(event) {
     onClick?.(event);
     if (!event.defaultPrevented && !loading) void download();

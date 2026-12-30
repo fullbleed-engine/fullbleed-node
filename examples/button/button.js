@@ -23,8 +23,8 @@ async function renderPdf(options) {
   }
 }
 
-async function renderElement(element, { copyStyles, css, assets, ...options } = {}) {
-  return renderPdf({ ...options, ...prepareElement(element, { copyStyles, css, assets }) });
+async function renderElement(element, { copyStyles, copyCanvas, css, assets, ...options } = {}) {
+  return renderPdf({ ...options, ...prepareElement(element, { copyStyles, copyCanvas, css, assets }) });
 }
 
 function uniqueId(id) {
@@ -47,7 +47,8 @@ function snapshot(button) {
     css = style.textContent;
   }
   const copyStyles = button.hasAttribute('data-fullbleed-copy-styles');
-  return { ...prepareElement(element, { css, copyStyles }), name: filename(button.dataset.fullbleedFile ?? 'document.pdf') };
+  const copyCanvas = button.hasAttribute('data-fullbleed-copy-canvas');
+  return { ...prepareElement(element, { css, copyStyles, copyCanvas }), name: filename(button.dataset.fullbleedFile ?? 'document.pdf') };
 }
 
 const states = new WeakMap();
