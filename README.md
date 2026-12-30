@@ -125,6 +125,10 @@ receipt a template reference such as `#receipt` and add a download button next t
 and download both PDFs. The [offline starter](https://fullbleed-engine.github.io/fullbleed-node/html2pdf/searchable-pdf.zip)
 keeps your element, paper size and margins for common settings.
 
+**Have a Word draft?** [Turn a DOCX into a PDF in your browser](https://fullbleed-engine.github.io/fullbleed-node/docx/).
+Choose a print style, review the pages and [reuse the converter in Node.js](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/docx).
+Text and pictures reflow, so the layout can differ from Word.
+
 **Have an Excel workbook?** [Open an XLSX file locally](https://fullbleed-engine.github.io/fullbleed-node/xlsx/),
 choose a worksheet and the columns to print, then download the PDF and a Node.js
 project. [Reuse your layout](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/xlsx)

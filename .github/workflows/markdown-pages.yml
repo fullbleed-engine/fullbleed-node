@@ -11,6 +11,7 @@ on:
       - 'examples/notebook/**'
       - 'examples/photos/**'
       - 'examples/csv/**'
+      - 'examples/docx/**'
       - 'examples/xlsx/**'
       - 'examples/labels/**'
       - 'examples/certificates/**'
@@ -65,6 +66,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/angular --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/estimate --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/docx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
@@ -93,6 +95,11 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: fullbleed==2.5.53
           python examples/photos/verify.py
+      - name: Print Word drafts locally and reproduce DOCX downloads in Node
+        run: |
+          node --test examples/docx/docx.test.mjs
+          node examples/docx/build.mjs
+          python examples/docx/verify.py --browser chrome
       - name: Check spreadsheet downloads and rerun both exported reports with fresh data
         run: python examples/csv/verify.py
       - name: Print Excel sheets and replay the selected values in Node
@@ -135,6 +142,8 @@ jobs:
           python examples/button/check_button.py --browser chrome
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
+          python examples/docx/verify.py --browser firefox --skip-projects
+          python examples/docx/verify.py --browser webkit --skip-projects
           python examples/xlsx/verify.py --browser firefox
           python examples/xlsx/verify.py --browser webkit
           python examples/labels/verify.py --browser firefox
