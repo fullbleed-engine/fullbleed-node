@@ -40,6 +40,12 @@ with sync_playwright() as pw:
             postMessage: msg => window.sent.push(msg) });""")
         page.goto((out / 'panel.html').as_uri())
         assert page.evaluate('sent') == [{'type': 'ready'}], errors
+        # VS Code constrains all webview images, including the printed page.
+        page.evaluate('''() => {
+          const host = new CSSStyleSheet();
+          host.replaceSync('img { max-width: 100%; max-height: 100% }');
+          document.adoptedStyleSheets = [host];
+        }''')
         page.evaluate("""([bg, fg, muted, btn, hover, accent, panel, edge]) => {
           const vars = {
             'editor-background': bg, foreground: fg, descriptionForeground: muted,
@@ -57,7 +63,19 @@ with sync_playwright() as pw:
         update()
         page.wait_for_function("document.querySelector('img').naturalWidth > 0")
         assert page.locator('#save').evaluate('e => !e.disabled') and page.locator('#next').evaluate('e => e.disabled')
-        page.locator('#zoom').select_option('page')
+        for zoom in ('width', 'actual', 'detail', 'page'):
+            page.locator('#zoom').select_option(zoom)
+            width, height, source_w, source_h, area_w, area_h = page.locator('#page').evaluate('''img => {
+              const box = img.getBoundingClientRect(), area = img.parentElement;
+              const style = getComputedStyle(area);
+              return [box.width, box.height, img.naturalWidth, img.naturalHeight,
+                area.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+                area.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)];
+            }''')
+            assert abs(height - width * source_h / source_w) < 1, (zoom, width, height)
+            target = {'width': area_w, 'actual': source_w, 'detail': 1.5 * source_w,
+                      'page': min(source_w, area_w, area_h * source_w / source_h)}
+            assert abs(width - target[zoom]) < 1, (zoom, width, target[zoom])
         page.screenshot(path=out / ('preview-' + mode + '.png'))
         for width in [640, 375, 320, 260]:
             page.set_viewport_size({'width': width, 'height': 640})
