@@ -1,0 +1,148 @@
+/* SPDX-License-Identifier: MIT */
+* { box-sizing: border-box }
+:root {
+  font-family: system-ui, sans-serif;
+  background: #f6f7f2;
+  color: #192d2b;
+  --green: #136252;
+  --line: #d7dfd8;
+  --faint: #51625c;
+  --muted: #eef4ef;
+}
+body, h1, p { margin: 0 }
+a { color: inherit; text-underline-offset: 3px }
+button, select, a { -webkit-tap-highlight-color: transparent }
+button, select {
+  min-height: 35px; color: inherit; background: transparent; border: 0;
+  font: inherit; font-weight: 580; cursor: pointer; border-radius: 6px; padding: 0 10px;
+}
+button:disabled { opacity: .46; cursor: default }
+button:enabled:hover, button[aria-pressed="true"] { background: #daece0; color: #0b5347 }
+:focus-visible { outline: solid 3px #2755d6; outline-offset: 1px }
+.wrap { max-width: 1390px; width: 94%; margin: auto }
+header { background: white; border-bottom: 1px solid var(--line) }
+.mast, nav, .brand, .headline, .bar, .tools, .pager, .settings, .primary, footer {
+  display: flex; align-items: center;
+}
+.mast, .headline, footer { justify-content: space-between; gap: 12px }
+.mast { min-height: 65px }
+.brand { gap: 9px; font-size: 20px; font-weight: 790; letter-spacing: -.85px }
+nav { gap: 24px; font-size: 14px; font-weight: 590 }
+header a { text-decoration: none }
+header a:hover { text-decoration: underline }
+.starter, .save, select { background: white; border: 1px solid #c6d3c9; border-radius: 7px }
+.starter { padding: 8px 14px }
+.headline { padding: 27px 0 24px }
+.headline h1 { font-size: clamp(29px, 3vw, 42px); line-height: 1.12; letter-spacing: -.05em }
+.headline p { margin-top: 8px; font-size: 15px; color: var(--faint) }
+.privacy { font-weight: 520; font-size: 13px; color: var(--green) }
+.privacy::before { content: ""; display: inline-block; border-radius: 50%; width: 8px; height: 8px; margin-right: 8px; background: #299961 }
+.workspace { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: 21px }
+.workspace > * {
+  border: 1px solid #d0d9d3; background: white; min-width: 0;
+  box-shadow: 0 2px 4px #15342806; border-radius: 14px;
+}
+.tag { font-size: 11.5px; text-transform: uppercase; font-weight: 750; letter-spacing: .12em; margin-right: auto }
+.bar, .settings { padding: 12px 18px; min-height: 68px; gap: 10px; border-bottom: 1px solid var(--line); font-size: 14px }
+.bar { color: var(--green) }
+.tools { flex-wrap: wrap; gap: 2px; padding: 7px 15px; font-size: 13.5px; border-bottom: 1px solid var(--line); background: #fafbf8 }
+.tools button { min-width: 33px }
+.bold { font-size: 16px; font-weight: 800 }
+.italic { font: bold italic 18px Georgia, serif }
+.heading { font-size: 16px }
+.highlight { text-decoration: underline #efc74d 4px; text-underline-offset: 2px }
+.undo { margin-left: auto; color: var(--green) }
+.tiptap { padding: 25px clamp(18px, 2.6vw, 40px); font-size: 15px; line-height: 1.5; color: #263534; overflow-wrap: anywhere; min-height: 58vh }
+.tiptap:focus-visible { outline: none; box-shadow: inset 3px 0 var(--green) }
+.tiptap > :first-child { margin-top: 0 }
+.tiptap h1 { font: bold clamp(30px, 3vw, 40px)/1.14 Georgia, serif; color: #143f3b; letter-spacing: -.045em; margin: 0 0 10px }
+.tiptap h2 { margin: 20px 0 9px; font-size: 21px; letter-spacing: -.025em; color: #173c37 }
+.tiptap p { margin: 0 0 9px }
+.tiptap blockquote { margin: 17px 0; border-left: 3px solid var(--green); background: var(--muted); padding: 11px 15px }
+.tiptap img { display: block; width: 100%; margin-top: 14px }
+.tiptap pre { white-space: pre-wrap }
+.tiptap mark { color: inherit; background: #ffe890 }
+.tiptap table { width: 100%; table-layout: fixed; text-align: left; border-collapse: collapse; font-size: .93em }
+.tiptap th,.tiptap td { border: 1px solid #bacac2; padding: 6px 10px }
+.tiptap th { background: #e4efea }
+.tiptap :is(blockquote, th, td, li) p:last-child { margin-bottom: 0 }
+.tiptap ul[data-type="taskList"] { list-style: none; padding-left: 0; margin: 0 }
+.tiptap ul[data-type="taskList"] li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line) }
+.tiptap input { margin: 3px 0 0; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer }
+.tiptap [data-page-break] { margin: 25px 0 0; border-top: 2px dashed #98b3a6; font-size: 12px; color: var(--faint) }
+.tiptap [data-page-break]::before { content: "Page break" }
+.tiptap .ProseMirror-selectednode { outline: 2px solid #2755d6 }
+.tiptap .selectedCell { background: #e4eeff }
+.proof { position: sticky; top: 10px }
+.settings { gap: 14px; flex-wrap: wrap }
+.settings label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--faint) }
+select { font-size: 14px; color: #1b3531; padding: 0 6px; min-height: 39px }
+.primary { justify-content: center; gap: 8px; background: var(--green); color: white; min-height: 41px; margin-left: auto; padding: 0 15px; border-radius: 8px }
+.primary:enabled:hover { background: #0a493d; color: white }
+.bed {
+  background-color: #e1e8e2;
+  background-image: radial-gradient(#bacbbf 0.8px, transparent 0.8px);
+  background-size: 12px 12px; border-radius: 0 0 13px 13px; padding: 8px 22px 28px;
+}
+.pager { font-weight: 550; font-size: 13px; gap: 8px; padding-bottom: 8px; white-space: nowrap }
+.pager button { padding: 0; width: 28px; font-size: 23px }
+.sheet {
+  width: min(100%, max(350px, calc((100dvh - 178px) * .707)));
+  background: white; margin: auto; box-shadow: 0 2px 3px #102c2514, 0 7px 24px #18352421;
+  aspect-ratio: 210 / 297;
+}
+.Letter { aspect-ratio: 8.5 / 11 }
+.sheet img { width: 100%; display: block }
+[role=alert] { background: #fff1e4; color: #7b2803; margin: 0 0 10px; padding: 12px; overflow-wrap: anywhere }
+footer { flex-wrap: wrap; color: var(--faint); padding: 22px 0 34px; font-size: 13px }
+@media (max-width: 1140px) {
+  .settings { gap: 9px; padding-inline: 12px }
+  .settings label { flex-direction: column; align-items: start; gap: 2px; font-size: 12px }
+  .settings select { min-height: 32px }
+  .primary { margin-top: auto; min-height: 36px }
+}
+@media (max-width: 900px) {
+  .wrap { width: min(96%, 700px) }
+  .workspace { grid-template-columns: 1fr }
+  .tiptap { min-height: 250px }
+  .proof { position: static }
+  .privacy, .project { display: none }
+  .sheet { width: min(100%, 526px) }
+}
+@media (max-width: 570px) {
+  .wrap { width: 94% }
+  .brand { font-size: 17px; gap: 6px }
+  nav { gap: 9px; font-size: 13px }
+  nav a:first-child { display: none }
+  .starter { padding: 8px 10px }
+  .headline { padding: 18px 0 }
+  .bar { padding: 9px; gap: 4px; min-height: 54px; font-size: 13px }
+  .tag { font-size: 10px }
+  .tools { padding: 6px }
+  .tools button { padding: 0 7px }
+  .primary { padding: 0 9px; gap: 4px; font-size: 13px }
+  .settings, .pager { gap: 5px }
+  .bed { padding: 7px 11px 18px }
+  .tiptap { font-size: 14px }
+  .tiptap td, .tiptap th { padding: 5px }
+}
+@media (max-width: 405px) {
+  .settings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px }
+  .settings label { flex-direction: row }
+  .settings select { flex: 1 }
+  .primary { grid-column: span 2; margin: 0; min-height: 44px }
+  .pager .tag { letter-spacing: .035em }
+}
+.jump { display: none }
+.undo svg { display: block }
+@media (max-width: 900px) {
+  .headline { display: block }
+  .jump { display: inline-block; font-size: 14px; color: var(--green); font-weight: 650; padding-top: 9px }
+  footer .jump { width: 100% }
+  #preview, #editor { scroll-margin-top: 10px }
+}
+@media (max-width: 440px) {
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr) }
+  .tools button { margin: 0 }
+  .tools svg { margin: auto }
+}

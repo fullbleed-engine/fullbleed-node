@@ -1,0 +1,5 @@
+node_modules/
+dist/
+public/licenses.txt
+notes*.png
+notes*.pdf
