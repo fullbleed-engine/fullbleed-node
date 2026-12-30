@@ -83,6 +83,22 @@ class CliReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Markdown'):
                     release_check.verify_cli_evidence(self.report)
 
+    def test_math_requires_matching_cli_and_api_output_and_a_distinct_plain_pdf(self):
+        self.report['package_version'] = '0.23.0'
+        for row in self.report['installed_matrix']:
+            row['cli'].update(version='0.23.0', isolatedPdf=row['cli']['demoPdf'],
+                              markdown=[key * 64 for key in '1231'], csv=[key * 64 for key in '1223'])
+            row['table'] = dict(pdf='f' * 64, previews=[key * 64 for key in '1234'])
+        for hashes in ['', '112', '111', '123', '11x', '11', '1123']:
+            for row in self.report['installed_matrix']:
+                row['cli']['math'] = [v * 64 for v in hashes]
+            with self.subTest(hashes=hashes):
+                if hashes == '112':
+                    release_check.verify_cli_evidence(self.report)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Markdown math'):
+                        release_check.verify_cli_evidence(self.report)
+
     def test_cli_requires_the_same_demo_in_each_installation(self):
         for key, value in [('version', '0.9.6'), ('demoPdf', 'd' * 64), ('demoPng', 'x'),
                            ('renderMatches', False), ('projectMatches', False), ('browserAssets', False)]:

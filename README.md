@@ -1,7 +1,7 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
 Generate PDFs with selectable text and optional PNG previews from HTML and CSS,
-components, Markdown or data. Fullbleed runs locally with a bundled Rust engine
+components, Markdown with optional TeX equations or data. Fullbleed runs locally with a bundled Rust engine
 compiled to WebAssembly and four font faces. MIT licensed.
 
 [Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
@@ -212,10 +212,8 @@ or choose **From GitHub** to open your own public README. Pick a section and
 use [**Copy README badge**](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#add-a-print-pdf-badge-to-a-public-github-project)
 to give readers a printable copy.
 
-[Print a physics handout with equations](https://fullbleed-engine.github.io/fullbleed-node/#math).
-Choose **TeX math** to print inline expressions like `$x^2$` and fractions
-like `$$\frac{a}{b}$$` on their own line. The editor exports the Markdown
-and its local converter so you can [edit and run the project with Node.js](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/markdown#print-equations-from-markdown).
+For equations, [print TeX in Markdown](#print-tex-in-markdown) with
+`--math` or [try the physics handout in the browser](https://fullbleed-engine.github.io/fullbleed-node/#math).
 
 [Print a Mermaid flowchart and sequence diagram](https://fullbleed-engine.github.io/fullbleed-node/#mermaid).
 Edit the code blocks and choose **Download PDF**, or **Export project** to
@@ -272,6 +270,52 @@ Pass `paper`, `css`, `images` (relative names mapped to PNG or JPEG bytes)
 or `font` (a `{ name, data }` body font) in the same options object. You can
 also pass `document` to the browser renderer. The parser loads only when
 you import `fullbleed/markdown` or invoke the Markdown command.
+
+### Print TeX in Markdown
+
+Save this as `physics.md`, or [download a complete worksheet](https://raw.githubusercontent.com/fullbleed-engine/fullbleed-node/main/examples/markdown/math/sample.md).
+
+```md
+# Time a pendulum
+
+How long does it take a pendulum of length $L$ to swing out and back?
+
+$$
+T = 2\pi \sqrt{\frac{L}{g}}
+$$
+```
+
+Generate `physics.pdf` with Node.js 22 or newer.
+
+```sh
+npx fullbleed markdown physics.md --math
+```
+
+After `npm install fullbleed`, save this as `physics.mjs` next to the
+Markdown file and run `node physics.mjs`. It creates `worksheet.pdf`.
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { prepareMarkdownWithMath } from 'fullbleed/markdown';
+import { renderPdf } from 'fullbleed';
+
+const source = await readFile('physics.md', 'utf8');
+const { document } = await prepareMarkdownWithMath(source);
+const { pdf } = await renderPdf(document);
+await writeFile('worksheet.pdf', pdf, { flag: 'wx' });
+```
+
+Use `$...$` inline, `$$...$$` for display equations, or fenced blocks
+marked `math`. Keep literal dollars in code or escape them as `\$`.
+The async helper accepts the same options as `prepareMarkdown` and works
+in CommonJS and browser bundles. Both the flag and the helper load the
+bundled MathJax converter locally. Ordinary Markdown keeps its original
+dollar handling.
+
+The converter supports common TeX and AMS commands, up to 80 equations
+of 1,024 characters each. Oversized formulas and unsupported commands can
+stop conversion. Split wide expressions into smaller blocks. Equations
+print as vector outlines. Keep the Markdown to edit or copy the math.
 
 ## Try an editable invoice
 
@@ -677,6 +721,10 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.23.0 adds [Markdown equations](#print-tex-in-markdown) to the
+CLI and JavaScript API. The bundled converter includes Apache-2.0 and
+MIT notices in `dist/markdown-math.mjs`.
 
 Version 0.22.0 adds [`fullbleed/download`](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md)
 for printing one element or rendering trusted HTML in Vite and webpack.

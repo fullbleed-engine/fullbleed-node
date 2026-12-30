@@ -15,7 +15,7 @@ const help = `Fullbleed ${version} · HTML, Markdown and CSV to PDF · Node.js 2
   npx fullbleed render INPUT.html [--tailwind] [--css FILE] [-o OUTPUT.pdf]
   npx fullbleed render - -o OUTPUT.pdf
   npx fullbleed csv INPUT.csv [--column NAME] [--title TEXT] [--landscape]
-  npx fullbleed markdown INPUT.md [--theme field|studio|ink] [--paper A4|Letter]
+  npx fullbleed markdown INPUT.md [--math] [--theme field|studio|ink] [--paper A4|Letter]
 
 Demo creates fullbleed-demo by default, with a PDF, PNG, template and Node project.
 Write beside the input by default. Use - for stdin or stdout.
@@ -35,6 +35,7 @@ Write beside the input by default. Use - for stdin or stdout.
   --repeat-columns N  Carry this many leading columns into each group (default 1)
   --theme STYLE       Markdown or CSV theme (field, studio, ink). Default field
   --paper SIZE        Markdown or CSV paper (A4, Letter). Default A4
+  --math              Typeset Markdown $...$, $$...$$ and math fences as vectors
   --strict-images     Fail on unmapped Markdown images instead of printing labels
   --isolation MODE    Use a worker (default) or a separate process
   --max-pages N       Reject a PDF longer than N pages (default 1000)
@@ -45,6 +46,7 @@ Write beside the input by default. Use - for stdin or stdout.
 Examples
   npx fullbleed csv orders.csv --column Order --column Quantity -o pick-list.pdf
   npx fullbleed markdown README.md
+  npx fullbleed markdown physics.md --math
   npx fullbleed markdown notes.md --paper Letter --theme studio --asset plot.png=chart.png
   npx fullbleed render invoice.html --css print.css -o order.pdf
   npx fullbleed render ticket.html --tailwind
@@ -92,7 +94,7 @@ const paper = { theme: { type: 'string' }, paper: { type: 'string' } };
 const commands = {
   render: { kind: 'HTML', ext: /\.html?$/i, flags: { ...options, ...assets, tailwind: { type: 'boolean' } } },
   markdown: { kind: 'Markdown', ext: /\.(?:md|markdown)$/i,
-    flags: { ...options, ...assets, ...paper, 'strict-images': { type: 'boolean' } } },
+    flags: { ...options, ...assets, ...paper, math: { type: 'boolean' }, 'strict-images': { type: 'boolean' } } },
   csv: { kind: 'CSV', ext: /\.(?:csv|tsv)$/i, flags: {
     ...options, ...paper, column: { type: 'string', multiple: true }, delimiter: { type: 'string' },
     title: { type: 'string' }, landscape: { type: 'boolean' }, compact: { type: 'boolean' },
@@ -203,8 +205,9 @@ async function readInputs(request) {
     return { files, job: await prepareTailwind(job) };
   }
 
-  const { prepareMarkdown } = require('../dist/markdown.cjs');
-  const { document, skippedImages } = prepareMarkdown(source, {
+  const { prepareMarkdown, prepareMarkdownWithMath } = require('../dist/markdown.cjs');
+  const prepare = request.math ? prepareMarkdownWithMath : prepareMarkdown;
+  const { document, skippedImages } = await prepare(source, {
     theme: request.theme, paper: request.paper, css: styles, images: assets, font: fonts[0],
   });
   if (skippedImages) {

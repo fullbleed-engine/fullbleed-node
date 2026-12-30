@@ -50,8 +50,11 @@ renderPdfBatch({ html: '<p>{{account}}</p>' });
 // @ts-expect-error Batch data belongs to the batch API.
 renderPdf({ html: '<p>{{account}}</p>', records: [{ account: '1042' }] });
 
-import { prepareMarkdown } from 'fullbleed/markdown';
+import { prepareMarkdown, prepareMarkdownWithMath } from 'fullbleed/markdown';
 import { renderPdf as renderHandout } from 'fullbleed';
+void prepareMarkdownWithMath('Period $T$', { paper: 'A4' }).then(({ document }) => document.html);
+// @ts-expect-error Math conversion is asynchronous.
+prepareMarkdownWithMath('$x$').document;
 const prepared = prepareMarkdown('# Notes', { theme: 'ink', paper: 'A4', images: { 'a.jpg': new Uint8Array(1) } });
 const skipped: number = prepared.skippedImages;
 void renderHandout(prepared.document);

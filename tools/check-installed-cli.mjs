@@ -74,6 +74,23 @@ export async function checkInstalledCli(install, cache, packed) {
   }));
   assert.equal(markdown[0], markdown[3]);
   assert.equal(new Set(markdown).size, 3, 'Field, ink and studio must produce distinct output.');
+  // Exercise both README snippets from a clean, offline install. The published
+  // module must have its own converter even without development dependencies.
+  const equations = readme.split('### Print TeX in Markdown\n')[1];
+  const lesson = equations.split('```md\n')[1].split('```')[0];
+  await writeFile(join(install, 'physics.md'), lesson, { flag: 'wx' });
+  await writeFile(join(install, 'physics.mjs'), equations.split('```js\n')[1].split('\n```')[0], { flag: 'wx' });
+  example(['markdown', 'physics.md', '--math']);
+  run('markdown', 'physics.md', '-o', 'plain.pdf');
+  const physics = spawnSync(process.execPath, ['physics.mjs'], { cwd: install, encoding: 'utf8', timeout: 60000 });
+  assert.equal(physics.status, 0, physics.error?.message || physics.stderr);
+  const math = await Promise.all(['physics.pdf', 'worksheet.pdf', 'plain.pdf'].map(async name => {
+    const bytes = await readFile(join(install, name));
+    assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+    return hash(bytes);
+  }));
+  assert.equal(math[0], math[1], 'CLI and API must match for the same equations.');
+  assert.notEqual(math[0], math[2], 'Omitting --math must keep the source.');
   // The second example selects by heading. Changing the delimiter, order and
   // hidden values must preserve the PDF. Changing a visible value must not.
   const orders = 'Order,Item,Quantity,Cost\n0007,"Trays, blue",12,72.00\n0008,"Oak stand",5,95.00\n';
@@ -93,6 +110,6 @@ export async function checkInstalledCli(install, cache, packed) {
   }));
   assert.equal(csv[1], csv[2]);
   assert.equal(new Set(csv).size, 3);
-  return { version: packed.version, markdown, csv, demoPdf: hash(pdf), demoPng: hash(png), isolatedPdf: hash(checked),
+  return { version: packed.version, markdown, math, csv, demoPdf: hash(pdf), demoPng: hash(png), isolatedPdf: hash(checked),
     renderMatches: true, projectMatches: true, browserAssets: true };
 }

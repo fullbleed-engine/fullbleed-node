@@ -719,6 +719,12 @@ def verify_cli_evidence(report):
                     and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) for v in csv)
                     and csv[1] == csv[2] and len(set(csv)) == 3,
                     'CSV selection, reordered TSV or visible edit evidence is missing or inconsistent')
+        if tuple(map(int, report['package_version'].split('.'))) >= (0, 23, 0):
+            math = result.get('math')
+            require(isinstance(math, list) and len(math) == 3
+                    and all(isinstance(v, str) and re.fullmatch(r'[0-9a-f]{64}', v) for v in math)
+                    and math[0] == math[1] != math[2],
+                    'Markdown math must match the API and differ from plain output')
         first = first or result
         require(result == first, 'CLI output differs across installations')
 
@@ -902,6 +908,15 @@ def verify_tarball(data, info, report):
             types = (Path(__file__).resolve().parents[1] / 'src/markdown.d.ts').read_bytes()
             require(archive.extractfile('package/src/markdown.d.ts').read() == types ==
                     archive.extractfile('package/dist/markdown.d.cts').read(), 'Markdown types differ')
+        if tuple(map(int, info['version'].split('.'))) >= (0, 23, 0):
+            path = 'dist/markdown-math.mjs'
+            require(path in names and path in build['files'], 'Missing Markdown math converter')
+            content = archive.extractfile('package/' + path).read()
+            require(build['files'][path] == {'bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest()},
+                    'Packaged math converter differs from the build')
+            require(all(notice in content for notice in
+                        [b'MathJax Consortium', b'Apache License', b'Permission is hereby granted']),
+                    'Missing math converter license notices')
         if tuple(map(int, info['version'].split('.'))) >= (0, 13, 0):
             path = 'dist/button.js'
             require(path in names and path in build['files'], 'Missing browser button')
