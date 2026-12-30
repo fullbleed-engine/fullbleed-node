@@ -21,6 +21,7 @@ if (dependency.version !== pkg.dependencies.fullbleed ||
 await cp('dist', target, { recursive: true, force: false, errorOnExist: true })
 const files = [
   'README.md', 'LICENSE', '.gitignore', 'index.html', 'main.jsx', 'editor.mjs', 'style.css',
+  'draft.mjs', 'draft.test.mjs',
   'print.mjs', 'garden.json', 'public/garden.png', 'public/mark.svg',
   'package.json', 'package-lock.json', 'licenses.mjs',
 ]

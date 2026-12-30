@@ -81,7 +81,7 @@ Use `renderElement` from the same module when you only want the bytes.
 
 ## Export Tiptap to PDF
 
-[Edit a Tiptap document](https://fullbleed-engine.github.io/fullbleed-node/tiptap/) ·
+[Open Tiptap JSON or start writing](https://fullbleed-engine.github.io/fullbleed-node/tiptap/) ·
 [View the sample PDF](https://fullbleed-engine.github.io/fullbleed-node/tiptap/garden.pdf) ·
 [Get the React starter](https://fullbleed-engine.github.io/fullbleed-node/tiptap/tiptap-starter.zip)
 

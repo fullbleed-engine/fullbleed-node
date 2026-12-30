@@ -11,6 +11,11 @@ Fullbleed. The package has no runtime dependency on Tiptap.
 npm install fullbleed
 ```
 
+[Open a saved draft](https://fullbleed-engine.github.io/fullbleed-node/tiptap/) in the React starter.
+Select **Open JSON** for a file from `editor.getJSON()`, or **New** for a blank page.
+The [starter](../examples/tiptap/) checks its extension list, bundled picture and
+12-page limit before replacing your draft. Save your changes with **Save JSON**.
+
 ## Download from the editor
 
 This example uses a browser bundle built with Vite 7 or 8 or webpack 5.
