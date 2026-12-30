@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.23.0",
-  "description": "Generate PDFs from HTML, CSS, React, Angular, tables, CSV or Markdown with TeX math. Download a PDF from an element in Vite or webpack. Node.js, browser and Cloudflare Workers APIs, bundled fonts and a CLI.",
+  "version": "0.24.0",
+  "description": "Generate PDFs from HTML, CSS, React, Angular, Tiptap JSON, tables, CSV or Markdown with TeX math. Download a PDF from an element in Vite or webpack. Node.js, browser and Cloudflare Workers APIs, bundled fonts and a CLI.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -116,6 +116,16 @@
         "default": "./dist/table.cjs"
       }
     },
+    "./tiptap": {
+      "import": {
+        "types": "./src/tiptap.d.ts",
+        "default": "./dist/tiptap.js"
+      },
+      "require": {
+        "types": "./dist/tiptap.d.cts",
+        "default": "./dist/tiptap.cjs"
+      }
+    },
     "./tailwind": {
       "import": {
         "types": "./src/tailwind.d.ts",
@@ -220,7 +230,9 @@
     "vite",
     "vite-plugin",
     "angular",
-    "angular-pdf"
+    "angular-pdf",
+    "tiptap",
+    "tiptap-pdf"
   ],
   "publishConfig": {
     "access": "public"

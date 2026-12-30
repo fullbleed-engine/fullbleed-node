@@ -62,6 +62,7 @@ def check(browser, mode, url, dest):
         assert not early, early
         assert run('cancel') == 'ABORTED'
         assert run('stale') == 'DOCUMENT_CHANGED'
+        assert run('editor-stale') == 'DOCUMENT_CHANGED'
         assert not downloads
         assert run('bytes') == [1, 0, '37,80,68,70,45']
         html = run('html')
@@ -90,6 +91,15 @@ def check(browser, mode, url, dest):
         assert 'Order 2110' in text and 'Printed on demand' in text and 'Private' not in text, text
         assert any(urlsplit(r).path.endswith('.wasm') for r in early), early
         assert len(downloads) == 1 and not errors and not external, (errors, external)
+        with page.expect_download(timeout=30_000) as received:
+            assert run('editor') == 1
+        draft = dest / (mode + '-editor.pdf')
+        assert received.value.suggested_filename == 'draft.pdf'
+        received.value.save_as(draft)
+        sheet, = PdfReader(draft).pages
+        assert 'Proof 2514' in sheet.extract_text()
+        assert abs(sheet.mediabox.width - 612) < .1 and abs(sheet.mediabox.height - 792) < .1
+        assert len(downloads) == 2 and not errors and not external, (errors, external)
         return {'pdf': digest(pdf.read_bytes()), 'preview': digest(png)}
     finally:
         if errors:

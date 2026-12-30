@@ -39,6 +39,8 @@ for (const name of ['dist/angular.js', 'dist/angular.d.ts', 'src/element-job.js'
 for (const name of ['src/react.js', 'src/react.d.ts', 'src/element.js', 'src/react-server.cjs',
   'src/react-server.js', 'src/react-server.d.ts', 'dist/react-server.d.cts'])
   assert(names.includes(name), 'Missing React entry point: ' + name);
+for (const name of ['src/tiptap.js', 'src/tiptap.d.ts', 'dist/tiptap.js', 'dist/tiptap.cjs', 'dist/tiptap.d.cts'])
+  assert(names.includes(name), 'Missing Tiptap entry point: ' + name);
 for (const name of ['src/table.cjs', 'src/table.js', 'src/csv-reader.mjs', 'src/table.d.ts', 'dist/table.js', 'dist/table.cjs', 'dist/table.d.cts'])
   assert(names.includes(name), 'Missing table entry point: ' + name);
 for (const name of ['src/batch-report.cjs', 'src/batch.d.ts', 'dist/batch.d.cts'])
@@ -128,6 +130,16 @@ const tableDir = join(output, 'table');
 await mkdir(tableDir, { recursive: true });
 for (const file of ['table.pdf', ...table.previews.map((_, i) => 'table-' + (i + 1) + '.png')]) {
   await copyFile(join(install, file), join(tableDir, file));
+}
+
+await copyFile(join(root, 'tools/check-installed-tiptap.mjs'), join(install, 'check-tiptap.mjs'));
+const editorRun = spawnSync(process.execPath, ['check-tiptap.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 90000 });
+checkProcess('check-tiptap.mjs', editorRun);
+const tiptap = JSON.parse(editorRun.stdout);
+const editorDir = join(output, 'tiptap');
+await mkdir(editorDir, { recursive: true });
+for (const file of ['editor.pdf', 'editor-1.png', 'editor-2.png']) {
+  await copyFile(join(install, file), join(editorDir, file));
 }
 
 // Exercise both module formats and the real CLI from the offline install.
@@ -297,6 +309,6 @@ assert.equal(inline.stdout.trim().replaceAll('\r', ''), '1\n1');
 const report = { ok: true, node: process.version, platform: process.platform, package: packed.filename,
   tarballSha256: createHash('sha256').update(await readFile(tarball)).digest('hex'), files: names,
   freshCacheInstall: true, offlineInstallFromGeneratedLock: true, runtimePath: 'Node executable directory only', installDirectory: install.slice(output.length + 1),
-  inlineModule: true, tailwindSha256, table, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
+  inlineModule: true, tailwindSha256, table, tiptap, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
 await writeFile(join(output, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));

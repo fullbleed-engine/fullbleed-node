@@ -1,5 +1,7 @@
 import { downloadPdf, renderElement, renderPdf, getNoticesUrl, FullbleedError, version } from 'fullbleed/download';
 
+import { downloadTiptapPdf } from 'fullbleed/tiptap';
+
 const order = document.querySelector('#order');
 const status = document.querySelector('#status');
 const css = '@page { size: 112mm 70mm; margin: 8mm; } h1 { font-family: "DM Serif Display"; }';
@@ -7,6 +9,15 @@ const options = { fileName: 'order.pdf', copyStyles: true, css, previewDpi: 72 }
 
 window.check = { version, notices: getNoticesUrl(), async run(mode) {
   try {
+    if (mode === 'editor' || mode === 'editor-stale') {
+      let label = 'Proof 2514';
+      const editor = { getJSON: () => ({ type: 'doc', content: [
+        { type: 'paragraph', content: [{ type: 'text', text: label }] },
+      ] }) };
+      const job = downloadTiptapPdf(editor, { fileName: 'draft.pdf', paper: 'Letter' });
+      if (mode === 'editor-stale') label = 'New text';
+      return (await job).pages;
+    }
     if (mode === 'bytes') {
       const result = await renderElement(order, { css });
       return [result.pages, result.previews.length, result.pdf.slice(0, 5).join()];
