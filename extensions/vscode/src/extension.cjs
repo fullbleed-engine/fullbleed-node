@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 'use strict';
-const { posix } = require('node:path');
+const { join, posix } = require('node:path');
+const { readFile } = require('node:fs/promises');
 const { printer, errorText, fileName, layout, selectAssets } = require('./print.cjs');
 const { html } = require('./webview.cjs');
 const { playgroundLink, readPlaygroundLink } = require('./html.cjs');
@@ -25,6 +26,7 @@ function start(vscode, context, engine) {
     const config = workspace.getConfiguration('fullbleed', doc.uri);
     return {
       ...layout(config.get('theme', 'field'), config.get('paper', 'A4')),
+      math: config.get('math', false) === true,
       css: workspace.isTrusted ? config.get('printCss', '') : '',
     };
   }
@@ -88,11 +90,12 @@ function start(vscode, context, engine) {
     } finally { saving = false; }
   }
 
-  function create(doc) {
+  function create(doc, sampleMath) {
     let sheet = stylesheet(doc);
     const isHtml = doc.languageId === 'html';
     const sourceColumn = window.activeTextEditor?.viewColumn ?? ViewColumn.One;
     let options = defaults(doc);
+    if (sampleMath) options.math = true;
     const panel = window.createWebviewPanel(isHtml ? 'fullbleed.htmlPreview' : 'fullbleed.markdownPreview',
       'PDF · ' + posix.basename(doc.uri.path),
       { viewColumn: ViewColumn.Beside, preserveFocus: true },
@@ -111,7 +114,7 @@ function start(vscode, context, engine) {
       const skipped = result?.skippedImages;
       void view.postMessage({
         type: 'state', index, status, busy, theme: options.theme, paper: options.paper,
-        isHtml, stylesheet: sheet ? posix.basename(sheet.uri.path) : '',
+        isHtml, math: options.math === true, stylesheet: sheet ? posix.basename(sheet.uri.path) : '',
         images: Object.keys(options.images || {}).length, font: !!options.font,
         warning: skipped ? 'Printing ' + skipped + ' unmatched image reference(s) as text. ' +
           'Choose + Images to include local files.' : '',
@@ -257,6 +260,10 @@ function start(vscode, context, engine) {
             if (sheet && !picking) { pairs.delete(doc); sheet = undefined; refresh(); }
             return;
           case 'copy': return copyLink();
+          case 'math':
+            if (isHtml || typeof message.enabled !== 'boolean' || message.enabled === options.math) return;
+            options = { ...options, math: message.enabled };
+            return refresh();
           case 'layout':
             if (isHtml) return;
             options = { ...options, ...layout(message.theme, message.paper) };
@@ -283,7 +290,7 @@ function start(vscode, context, engine) {
       workspace.onDidChangeConfiguration(guard(event => {
         if (isHtml || !event.affectsConfiguration('fullbleed', doc.uri)) return;
         const config = defaults(doc);
-        for (const key of ['theme', 'paper']) {
+        for (const key of ['theme', 'paper', 'math']) {
           if (event.affectsConfiguration('fullbleed.' + key, doc.uri)) options[key] = config[key];
         }
         options.css = config.css;
@@ -314,12 +321,12 @@ function start(vscode, context, engine) {
     return doc;
   }
 
-  async function show(language) {
+  async function show(language, sampleMath = false) {
     const doc = active(language);
     if (current?.doc === doc) current.panel.reveal(undefined, true);
     else {
       current?.panel.dispose();
-      current = create(doc);
+      current = create(doc, sampleMath);
     }
     const result = await current.latest();
     if (result) return { pages: result.pages, skippedImages: result.skippedImages };
@@ -348,6 +355,12 @@ function start(vscode, context, engine) {
       if (!link) return;
       await openPair(readPlaygroundLink(link.trim()));
       void window.showInformationMessage('Review both editors, then run Fullbleed: Preview HTML as PDF from the HTML editor.');
+    })),
+    commands.registerCommand('fullbleed.sampleMath', guard(async () => {
+      const content = await readFile(join(__dirname, 'physics.md'), 'utf8');
+      const doc = await workspace.openTextDocument({ language: 'markdown', content });
+      await window.showTextDocument(doc, { preview: false });
+      if (window.activeTextEditor?.document === doc) return show('markdown', true);
     })),
     commands.registerCommand('fullbleed.sampleMarkdown', guard(async () => {
       const doc = await workspace.openTextDocument({ language: 'markdown', content: sample });

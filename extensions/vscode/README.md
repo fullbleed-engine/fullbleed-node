@@ -2,15 +2,17 @@
 
 Preview a PDF beside your HTML or Markdown as you type. Edit the print CSS in a second tab and watch the pages change. **Save PDF…** writes the previewed PDF, including unsaved edits.
 
-![The one-page After Hours admission ticket in the Fullbleed preview panel](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/ticket-preview-dark.png)
+[Try the TeX worksheet](#print-markdown-with-tex-equations) · [Use your own HTML and CSS](#use-your-own-html-and-css) · [Choose a Markdown theme](#print-markdown)
+
+![The one-page After Hours admission ticket in the Fullbleed preview panel](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/ticket-preview-dark.png)
 
 ## Install and print a ticket
 
-1. Download the [0.2.0 VSIX](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/fullbleed-markdown-pdf.vsix). Check the [SHA-256 sums](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/SHA256SUMS.txt) and review the source. The filename retains the original Markdown extension ID for upgrades.
+1. Download the [0.3.0 VSIX](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/fullbleed-markdown-pdf.vsix). Check the [SHA-256 sums](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/SHA256SUMS.txt) and review the source. The filename retains the original Markdown extension ID for upgrades.
 2. In desktop VS Code 1.101 or newer, open Extensions, choose **… → Install from VSIX…** and select the file.
 3. Run **Fullbleed: Try the HTML PDF Sample** in the Command Palette. Change **After Hours** to **Moonlight** in the HTML tab. In the CSS tab replace `#ffb38d` with `#ffdb75`. Save the PDF from the preview.
 
-[Original ticket](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/ticket.pdf) · [Edited ticket](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/moonlight.pdf) · [Try it in the browser](https://docs.fullbleed.dev/guides/playground-walkthrough/#share-a-ticket)
+[Original ticket](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/ticket.pdf) · [Edited ticket](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/moonlight.pdf) · [Try it in the browser](https://docs.fullbleed.dev/guides/playground-walkthrough/#share-a-ticket)
 
 The WebAssembly engine and fonts run in the VS Code extension host. You can work offline after installation in a local desktop workspace. A remote workspace can run the extension on the remote host.
 
@@ -34,7 +36,7 @@ The pair stays linked while both editors remain open. Use **×** to detach the s
 
 ## Print Markdown
 
-Run **Fullbleed: Try the Markdown PDF Sample** and switch the [field guide](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.2.0/field.pdf) from Field to Studio. For your own Markdown, run **Fullbleed: Preview Markdown as PDF** or **Fullbleed: Export Markdown to PDF…**. Choose **Fit page** to inspect the sheet. Focus the page and press Page Up or Page Down to turn pages.
+Run **Fullbleed: Try the Markdown PDF Sample** and switch the [field guide](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/field.pdf) from Field to Studio. For your own Markdown, run **Fullbleed: Preview Markdown as PDF** or **Fullbleed: Export Markdown to PDF…**. Choose **Fit page** to inspect the sheet. Focus the page and press Page Up or Page Down to turn pages.
 
 Theme and paper choices last for the current preview. New Markdown previews and direct exports use these VS Code settings.
 
@@ -42,11 +44,36 @@ Theme and paper choices last for the current preview. New Markdown previews and 
 {
   "fullbleed.theme": "field",
   "fullbleed.paper": "A4",
+  "fullbleed.math": false,
   "fullbleed.printCss": "h2 { color: #23568a }"
 }
 ```
 
 Choose `field` for serif headings, `studio` for blue accents or `ink` for black and white. Paper can be `A4` or `Letter`. Print CSS comes after the theme. An `@page` rule can override the paper menu. Restricted Mode ignores the `fullbleed.printCss` setting.
+
+## Print Markdown with TeX equations
+
+1. Run **Fullbleed: Try the TeX PDF Sample**. A pendulum experiment opens in an unsaved Markdown editor with **TeX math** checked.
+2. In the first display equation, change `\frac{L}{g}` to `\frac{2L}{g}`. Check how the numerator changes in the preview. Undo the edit to restore the original equation.
+3. Choose **Save PDF…**. Compare the result with the [reference PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/physics.pdf). The sample uses your theme, paper and CSS. The reference uses Field, A4 and no custom CSS.
+
+![Pendulum worksheet with inline symbols, two display equations and a table in the PDF preview](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/math-preview-light.png)
+
+In your own Markdown file, run **Fullbleed: Preview Markdown as PDF** and check **TeX math**. Use `$...$` for inline math, `$$...$$` for a display block, or a fenced code block marked `math`.
+
+```markdown
+A pendulum of length $L$ has period $T$.
+
+$$
+T = 2\pi \sqrt{\frac{L}{g}}
+$$
+```
+
+**TeX math** starts off for ordinary Markdown. Set `"fullbleed.math": true` to enable it for new previews and direct exports. Export uses the open preview’s choices for that document. The sample turns math on for one preview without changing your settings. HTML previews use their own markup.
+
+The installed package includes MathJax, its TeX font and the printer. No TeX installation or network request is needed. Use common TeX and AMS commands, up to 80 expressions per file and 1,024 characters per expression. If the preview reports an equation number, fix the expression before saving. Use backticks for code and `\$` for a literal dollar sign.
+
+Equations print as vector outlines. Keep the Markdown for copying formulas and describe key results in words. [Download the Markdown](https://github.com/fullbleed-engine/fullbleed-node/releases/download/vscode-v0.3.0/physics.md) or [edit the same example in your browser](https://fullbleed-engine.github.io/fullbleed-node/#math).
 
 ## Bring your own files
 
@@ -67,7 +94,7 @@ npm run package
 npm run test:host
 ```
 
-The host test runs the installed sample and preview commands, then imports a ticket into two unsaved editors and uses simulated dialog answers to export to the test profile. To check light and dark panel layouts in Chrome with a simulated VS Code bridge, install the test requirements and run the checks below.
+The host test runs the installed sample and preview commands. It saves an edited ticket and an edited TeX worksheet from unsaved editors, substituting dialog responses for the test profile. To check light and dark panel layouts in Chrome with a simulated VS Code bridge, install the test requirements and run the checks below.
 
 ```sh
 python -m pip install -r ../../tools/browser-requirements.txt
@@ -75,4 +102,4 @@ python test/check-ui.py
 python test/verify.py
 ```
 
-The package is written to `output/fullbleed-markdown-pdf.vsix`. It pins the released [fullbleed npm package](https://www.npmjs.com/package/fullbleed/v/0.19.0). Its license, font licenses and parser notices are included in the VSIX. [Report an issue with a small synthetic document](https://github.com/fullbleed-engine/fullbleed-node/issues).
+The package is written to `output/fullbleed-markdown-pdf.vsix`. It pins the released [fullbleed npm package](https://www.npmjs.com/package/fullbleed/v/0.23.0). Its license, font licenses and parser notices are included in the VSIX. [Report an issue with a small synthetic document](https://github.com/fullbleed-engine/fullbleed-node/issues).

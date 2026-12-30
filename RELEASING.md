@@ -42,3 +42,30 @@ it uses no stored npm token. See [npm's trusted publishing documentation](https:
 The checks establish package behavior for the retained fixtures. They do not
 establish PDF standards certification, general browser parity, or arbitrary
 document performance guarantees.
+
+## VS Code extension
+
+The extension has its own version in `extensions/vscode/package.json` and its
+lockfile. Pin a published Fullbleed package. Follow the [local checks](extensions/vscode/README.md)
+and run `python test/test_release.py` in the extension directory after verifying
+the installed package. Confirm the VS Code and Node workflows passed on the PR
+and again on the merge commit.
+
+Use the `fullbleed-vscode` artifact from the successful **VS Code HTML and
+Markdown PDF** push on `main`. Test its VSIX in clean profiles, including
+the oldest supported editor. Compare the actual PDF bytes from both hosts.
+Release it on that commit under `vscode-v<extension version>`, keeping the npm
+release as the default GitHub release. Preserve the VSIX filename, checksums,
+reports, sample sources, PDFs and preview images linked in the extension README.
+
+Run **Publish verified VS Code extension** on that same `main` commit. Supply the
+numeric run ID of the VS Code push and leave publication off for verification.
+The check compares the released VSIX to the unexpired test artifact, installed
+version and report. Only a separate run with publication enabled can upload.
+
+For Marketplace distribution, the publisher owner must first set up
+[Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#_publish-with-github-actions-and-trusted-publishing)
+under `fullbleed-engine` for `fullbleed-engine/fullbleed-node`, workflow
+`publish-vscode.yml`, environment `marketplace`. The publish job uses OIDC and
+passes the already verified package to `vsce`. Check the public listing after
+publication before changing the installation instructions.

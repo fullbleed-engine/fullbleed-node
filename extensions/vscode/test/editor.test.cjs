@@ -290,3 +290,67 @@ test('opening a link is review-only and direct export tracks the paired CSS', as
   await app.exportHtml();
   assert.equal(app.renders.at(-1).options.css, '');
 });
+
+test('TeX can be toggled independently of paper, theme, settings and images', async t => {
+  const app = setup(t);
+  app.config.math = true;
+  await app.save();
+  assert.equal(app.renders[0].options.math, true);
+  await app.show();
+  assert.equal(app.latest().math, true);
+  await app.message('math', { enabled: 'false' });
+  await app.message('math', { enabled: true });
+  assert.equal(app.renders.length, 2);
+  await app.message('math', { enabled: false });
+  await app.message('layout', { theme: 'studio', paper: 'Letter' });
+  await app.message('images');
+  app.emit('config', { affectsConfiguration: key => ['fullbleed', 'fullbleed.printCss'].includes(key) });
+  await app.show();
+  assert.equal(app.latest().math, false);
+  app.emit('config', { affectsConfiguration: key => ['fullbleed', 'fullbleed.math'].includes(key) });
+  await app.show();
+  assert.equal(app.latest().math, true);
+  assert.equal(app.latest().theme, 'studio');
+  assert.equal(app.latest().paper, 'Letter');
+  assert.equal(app.latest().images, 1);
+  assert.deepEqual(app.errors, []);
+});
+
+test('a failed TeX preview blocks saving the last good PDF until correction', async t => {
+  const app = setup(t, (number, result) => {
+    if (number === 2) throw new Error('Equation 2. Check the TeX syntax or simplify the expression.');
+    return result(number === 1 ? 'plain' : 'fixed');
+  });
+  await app.show();
+  await app.message('math', { enabled: true });
+  assert.match(app.latest().status, /Equation 2/);
+  assert.equal(app.latest().src, '');
+  assert.equal(app.latest().pages, 0);
+  assert.equal(app.latest().math, true);
+  await app.save();
+  assert.match(app.errors[0], /successful preview/);
+  assert.equal(app.commits.length, 0);
+  app.edit('# Energy\n\n$E=mc^2$');
+  await app.save();
+  assert.equal(app.renders.at(-1).options.math, true);
+  assert.deepEqual(app.commits, [['/desk/note.pdf', 'fixed']]);
+});
+
+test('switching TeX while choosing a destination never saves an obsolete preview', async t => {
+  const app = setup(t);
+  await app.show();
+  app.window.showSaveDialog = async ({ defaultUri }) => {
+    await app.message('math', { enabled: true });
+    return defaultUri;
+  };
+  await app.save();
+  assert.match(app.errors[0], /layout changed/);
+  assert.equal(app.commits.length, 0);
+  app.doc.languageId = 'html';
+  app.emit('dispose');
+  await app.emit('fullbleed.previewHtml');
+  const count = app.renders.length;
+  await app.message('math', { enabled: true });
+  assert.equal(app.renders.length, count);
+  assert.equal(app.latest().math, false);
+});

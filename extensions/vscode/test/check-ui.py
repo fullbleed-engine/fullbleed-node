@@ -40,6 +40,12 @@ with sync_playwright() as pw:
             postMessage: msg => window.sent.push(msg) });""")
         page.goto((out / 'panel.html').as_uri())
         assert page.evaluate('sent') == [{'type': 'ready'}], errors
+        # VS Code constrains all webview images, including the printed page.
+        page.evaluate('''() => {
+          const host = new CSSStyleSheet();
+          host.replaceSync('img { max-width: 100%; max-height: 100% }');
+          document.adoptedStyleSheets = [host];
+        }''')
         page.evaluate("""([bg, fg, muted, btn, hover, accent, panel, edge]) => {
           const vars = {
             'editor-background': bg, foreground: fg, descriptionForeground: muted,
@@ -57,7 +63,19 @@ with sync_playwright() as pw:
         update()
         page.wait_for_function("document.querySelector('img').naturalWidth > 0")
         assert page.locator('#save').evaluate('e => !e.disabled') and page.locator('#next').evaluate('e => e.disabled')
-        page.locator('#zoom').select_option('page')
+        for zoom in ('width', 'actual', 'detail', 'page'):
+            page.locator('#zoom').select_option(zoom)
+            width, height, source_w, source_h, area_w, area_h = page.locator('#page').evaluate('''img => {
+              const box = img.getBoundingClientRect(), area = img.parentElement;
+              const style = getComputedStyle(area);
+              return [box.width, box.height, img.naturalWidth, img.naturalHeight,
+                area.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+                area.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)];
+            }''')
+            assert abs(height - width * source_h / source_w) < 1, (zoom, width, height)
+            target = {'width': area_w, 'actual': source_w, 'detail': 1.5 * source_w,
+                      'page': min(source_w, area_w, area_h * source_w / source_h)}
+            assert abs(width - target[zoom]) < 1, (zoom, width, target[zoom])
         page.screenshot(path=out / ('preview-' + mode + '.png'))
         for width in [640, 375, 320, 260]:
             page.set_viewport_size({'width': width, 'height': 640})
@@ -84,6 +102,34 @@ with sync_playwright() as pw:
         assert page.locator('#empty').is_visible() and not page.locator('#page').is_visible()
         update()
         assert page.locator('#save').evaluate('e => !e.disabled')
+        # Toggle TeX by keyboard, cover stale output on errors, then recover.
+        worksheet = 'data:image/png;base64,' + base64.b64encode((out / 'physics.png').read_bytes()).decode()
+        page.set_viewport_size({'width': 648, 'height': 960})
+        toggle = page.get_by_role('checkbox', name='TeX math')
+        assert not toggle.is_checked()
+        toggle.focus()
+        page.keyboard.press('Space')
+        assert page.evaluate('sent.at(-1)') == {'type': 'math', 'enabled': True}
+        assert page.locator('#save').is_disabled()
+        update(src='', math=True, status='Equation 2. Check the TeX syntax or simplify the expression.')
+        assert toggle.is_checked() and page.locator('#save').is_disabled()
+        assert 'Equation 2.' in page.locator('#empty').inner_text()
+        assert page.locator('#page').is_hidden()
+        page.locator('#zoom').select_option('page')
+        update(math=True, src=worksheet,
+               status=f"PDF ready · {((out / 'physics.pdf').stat().st_size + 1023) // 1024} KiB")
+        page.wait_for_function("document.querySelector('img').naturalHeight > 1260")
+        assert toggle.is_checked() and page.locator('#save').is_enabled()
+        page.locator('main').focus()
+        page.screenshot(path=out / ('math-preview-' + mode + '.png'))
+        for width in [375, 320, 260]:
+            page.set_viewport_size({'width': width, 'height': 640})
+            for selector in ['body', 'header', 'footer', 'main']:
+                assert page.locator(selector).evaluate('e => e.scrollWidth <= e.clientWidth'), (width, selector)
+            assert toggle.is_visible()
+        toggle.uncheck()
+        assert page.evaluate('sent.at(-1)') == {'type': 'math', 'enabled': False}
+        assert page.locator('#save').is_disabled()
         # Switch to authored HTML. Untrusted editor names remain text.
         ticket = 'data:image/png;base64,' + base64.b64encode((out / 'ticket.png').read_bytes()).decode()
         page.set_viewport_size({'width': 662, 'height': 488})
@@ -93,6 +139,7 @@ with sync_playwright() as pw:
         page.wait_for_function("document.querySelector('img').naturalWidth === 630")
         assert page.locator('#stylesheet').text_content() == 'CSS · ticket.css'
         assert page.locator('#paper').is_hidden() and page.locator('#theme').is_hidden()
+        assert page.locator('#math').is_hidden()
         page.screenshot(path=out / ('ticket-preview-' + mode + '.png'))
         for name in ('stylesheet', 'copy', 'unlink', 'save'):
             page.locator('#' + name).click()
@@ -109,7 +156,7 @@ with sync_playwright() as pw:
         update()
         assert page.locator('#copy').is_hidden() and page.locator('#theme').is_visible()
         assert not errors, errors
-        results.append(dict(mode=mode, browser=browser.version, bridge='simulated', minWidth=260))
+        results.append(dict(mode=mode, browser=browser.version, bridge='simulated', math=True, minWidth=260))
         page.close()
     browser.close()
 (out / 'panel.json').write_text(json.dumps(results, indent=2), 'utf8')

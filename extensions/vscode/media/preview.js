@@ -22,6 +22,10 @@
     $(type).addEventListener('click', () => send(type));
   }
   $('theme').onchange = $('paper').onchange = layout;
+  $('math').onchange = () => {
+    $('save').disabled = true;
+    send('math', { enabled: $('math').checked });
+  };
   $('previous').onclick = () => send('page', { index: index - 1 });
   $('next').onclick = () => send('page', { index: index + 1 });
   canvas.onkeydown = e => {
@@ -38,7 +42,8 @@
     const html = !!data.isHtml;
     $('styles').hidden = $('copy').hidden = !html;
     $('html-hint').hidden = !html || !!data.stylesheet;
-    $('theme-row').hidden = $('paper-row').hidden = html;
+    $('theme-row').hidden = $('paper-row').hidden = $('math-row').hidden = html;
+    $('math').checked = !html && data.math === true;
     $('copy').disabled = !!data.images || data.font;
     $('copy').title = $('copy').disabled ? 'Clear images and fonts before sharing source.' :
       'Copy an editable link to the Fullbleed playground';

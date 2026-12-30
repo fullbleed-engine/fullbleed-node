@@ -29,6 +29,9 @@ function html(view, media, join) {
     <label id="paper-row">Paper
       <select id="paper"><option>A4</option><option>Letter</option></select>
     </label>
+    <label id="math-row" title="Typeset TeX in $...$, $$...$$ and math fences">
+      <input type="checkbox" id="math"> TeX math
+    </label>
     <div class="row" id="styles" hidden>
       <button id="stylesheet" title="Choose an open CSS editor or another stylesheet">+ CSS</button>
       <button id="unlink" title="Unlink stylesheet" aria-label="Unlink stylesheet" hidden>×</button>

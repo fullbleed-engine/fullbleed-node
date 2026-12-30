@@ -82,6 +82,7 @@ exports.run = async () => {
   const folder = path.dirname(process.env.FULLBLEED_RESULT);
   let opened = 0;
   let name = 'installed-ticket';
+  let mathSample, mathRevision;
   const close = async () => {
     await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
   };
@@ -126,6 +127,30 @@ exports.run = async () => {
     assert.ok(source.isDirty && sheet.isDirty);
     name = 'installed-moonlight';
     await saveHtml();
+
+    // The sample must turn on TeX without changing the workspace default.
+    mathSample = await invoke('sampleMath');
+    assert.deepEqual(mathSample, { pages: 1, skippedImages: 0 });
+    const mathEditor = vscode.window.activeTextEditor;
+    const doc = mathEditor.document;
+    assert.equal(doc.languageId, 'markdown');
+    assert.ok(doc.isUntitled);
+    assert.equal(doc.getText().replace(/\r\n/g, '\n'), fs.readFileSync(path.join(folder, 'physics.md'), 'utf8'));
+    async function exportSheet(prefix) {
+      name = 'installed-' + prefix;
+      const result = await invoke('exportMarkdown');
+      assert.deepEqual(result, mathSample);
+      const bytes = fs.readFileSync(path.join(path.dirname(directory), name + '.pdf'));
+      assert.deepEqual(bytes, fs.readFileSync(path.join(folder, prefix + '.pdf')));
+      fs.writeFileSync(path.join(folder, name + '.pdf'), bytes);
+      return result;
+    }
+    await exportSheet('physics');
+    const revision = fs.readFileSync(path.join(folder, 'swing.md'), 'utf8');
+    assert.ok(await mathEditor.edit(edit => edit.replace(
+      new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), revision)));
+    assert.ok(doc.isDirty);
+    mathRevision = await exportSheet('swing');
   } finally {
     for (const item of ticket.subscriptions) await item.dispose();
   }
@@ -138,6 +163,6 @@ exports.run = async () => {
   fs.writeFileSync(process.env.FULLBLEED_RESULT, JSON.stringify({
     profile: path.basename(path.dirname(directory)), version: vscode.version,
     node: process.version, platform: process.platform, extension: extension.packageJSON.version,
-    sample, edited, dialogs, htmlSample, htmlPreview,
+    sample, edited, dialogs, htmlSample, htmlPreview, mathSample, mathRevision,
   }, null, 2));
 };
