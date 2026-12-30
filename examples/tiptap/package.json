@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node licenses.mjs && vite build --base=./",
+    "test": "node --test draft.test.mjs",
+    "build": "node --test draft.test.mjs && node licenses.mjs && vite build --base=./",
     "preview": "vite preview",
     "print": "node print.mjs"
   },

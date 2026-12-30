@@ -2,7 +2,13 @@
 
 [Edit the sample](https://fullbleed-engine.github.io/fullbleed-node/tiptap/) · [Download this starter](https://fullbleed-engine.github.io/fullbleed-node/tiptap/tiptap-starter.zip) · [PDF](https://fullbleed-engine.github.io/fullbleed-node/tiptap/garden.pdf) · [API guide](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tiptap.md)
 
-Change a tour time, check a task and select **Download PDF**. Select **Save JSON** to keep the editable draft. Try **+ Page** for a fresh page of field observations.
+Select **New** to start writing, **Open JSON** for a saved Tiptap draft, or **Sample** for the night garden. Check a task, add a page and select **Download PDF**. **Save JSON** keeps an editable copy on your device.
+
+## Open a draft
+
+Choose a UTF-8 JSON file containing the document returned by `editor.getJSON()`. The editor checks the file and tries printing it before replacing your work. If you’ve edited the current draft, choose **Cancel** to keep it. Each document has a separate undo history. **Style** and **Paper** stay selected in this tab and are separate from the JSON.
+
+Files must fit the starter’s extensions, use at most 1 MiB, 5,000 nodes and marks, 32 levels of nesting and 12 printed pages. Tables allow up to 256 rows and 64 columns per row. The only bundled image is `garden.png`. For other pictures, map their exact names to bytes in your own app. See [the supported content](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tiptap.md).
 
 ## Run locally
 
@@ -13,7 +19,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open the localhost link. For a production build, run `npm run build` and `npm run preview`. Serve the whole `dist` folder over HTTP or HTTPS so the worker can fetch the engine, bundled fonts and notices.
+Open the localhost link. Run `npm test` to check the draft importer. For a production build, run `npm run build` and `npm run preview`. Serve the whole `dist` folder over HTTP or HTTPS so the worker can fetch the engine, bundled fonts and notices.
 
 ## Reprint your edits
 

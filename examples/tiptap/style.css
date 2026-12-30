@@ -44,7 +44,16 @@ header a:hover { text-decoration: underline }
 }
 .tag { font-size: 11.5px; text-transform: uppercase; font-weight: 750; letter-spacing: .12em; margin-right: auto }
 .bar, .settings { padding: 12px 18px; min-height: 68px; gap: 10px; border-bottom: 1px solid var(--line); font-size: 14px }
-.bar { color: var(--green) }
+.bar { color: var(--green); gap: 5px; flex-wrap: wrap; justify-content: space-between }
+.open { background: var(--muted) }
+.draft [role=alert] { font-size: 14px; margin: 0; line-height: 1.5 }
+.tiptap > p:only-child:has(> br:only-child)::before {
+  content: "Start writing or paste plain text…"; float: left; pointer-events: none; height: 0; color: var(--faint);
+}
+@media (max-width: 500px), (min-width: 901px) and (max-width: 1010px) {
+  .bar .tag { display: none }
+  .bar button { padding: 0 6px }
+}
 .tools { flex-wrap: wrap; gap: 2px; padding: 7px 15px; font-size: 13.5px; border-bottom: 1px solid var(--line); background: #fafbf8 }
 .tools button { min-width: 33px }
 .bold { font-size: 16px; font-weight: 800 }
