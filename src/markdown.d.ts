@@ -28,3 +28,8 @@ export interface PreparedMarkdown {
 /** Convert Markdown to a print document synchronously. Reads no files or URLs.
  * Raw HTML prints as text. Supplied font and image bytes are shared with the result. */
 export function prepareMarkdown(source: string, options?: MarkdownOptions): PreparedMarkdown;
+
+/** As prepareMarkdown, with inline $...$, display $$...$$ and math fences.
+ * Loads the bundled TeX converter on demand. Equations print as vector paths.
+ * Rejects on unsupported commands and oversized expressions. */
+export function prepareMarkdownWithMath(source: string, options?: MarkdownOptions): Promise<PreparedMarkdown>;

@@ -22,4 +22,5 @@ async function example() {
 void example;
 
 import md = require('fullbleed/markdown');
+void md.prepareMarkdownWithMath('$x$').then(result => api.renderPdf(result.document));
 void api.renderPdf(md.prepareMarkdown('Notes', { theme: 'field', css: 'p { color: red }' }).document);

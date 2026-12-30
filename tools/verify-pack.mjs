@@ -50,7 +50,7 @@ for (const family of ['Liberation', 'NotoSans', 'NotoSansMath', 'NotoSansSymbols
   const required = `dist/preview-font-notices/LICENSE-${family}.txt`;
   assert(names.includes(required), 'Packed preview font notice is missing: ' + required);
 }
-for (const name of ['src/markdown.d.ts', 'dist/markdown.js', 'dist/markdown.cjs', 'dist/markdown.d.cts', 'dist/MARKDOWN_NOTICES.txt']) {
+for (const name of ['src/markdown.d.ts', 'dist/markdown.js', 'dist/markdown.cjs', 'dist/markdown-math.mjs', 'dist/markdown.d.cts', 'dist/MARKDOWN_NOTICES.txt']) {
   assert(names.includes(name), 'Missing Markdown export or notice: ' + name);
 }
 for (const name of ['src/tailwind.d.ts', 'dist/tailwind.js', 'dist/tailwind.cjs', 'dist/tailwind.d.cts', 'dist/TAILWIND_NOTICES.txt']) {

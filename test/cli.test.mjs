@@ -258,3 +258,22 @@ test('csv rejects invalid flags before opening files and invalid data before wri
   run(['csv', '-', '-o', 'out.pdf'], { input: Buffer.from([0xfe, 0xff]), error: /utf-8/i });
   assert.deepEqual(await list(), []);
 });
+
+test('Markdown math matches the API through pipes and leaves existing files intact on errors', async t => {
+  const { run, read, save } = await fixture(t);
+  const { prepareMarkdownWithMath } = await import('fullbleed/markdown');
+  const input = '# Area\n\nRadius $r$.\n\n$$A = \\pi r^2$$';
+  const options = { paper: 'Letter', theme: 'ink' };
+  const expected = await renderPdf((await prepareMarkdownWithMath(input, options)).document);
+  const args = ['markdown', '-', '-o', '-', '--paper', 'Letter', '--theme', 'ink'];
+  const piped = run([...args, '--math', '--isolation', 'process'], { input });
+  assert.deepEqual(piped, expected.pdf);
+  assert.notDeepEqual(run(args, { input }), piped);
+  await save('keep.pdf', piped);
+  run(['markdown', '-', '--math', '-o', 'keep.pdf', '--force'],
+    { input: 'First $x$. Then $\\frac{1}$.', error: /Equation 2\. Check/, status: 1 });
+  assert.deepEqual(await read('keep.pdf'), piped);
+  run(['markdown', '-', '--math', '--strict-images', '-o', '-'],
+    { input: '$x$ ![Plot](missing.png)', error: /Unmapped Markdown images: 1/ });
+  for (const mode of ['render', 'csv']) run([mode, '--math'], { error: /Unknown option/, status: 2 });
+});

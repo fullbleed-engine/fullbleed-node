@@ -18,6 +18,15 @@ function record(value) {
 // Share the browser editor's conversion and print rules. No path from a document
 // is ever opened. The renderer sees only generated names and explicit bytes.
 export function prepareMarkdown(source, options = {}) {
+  return prepare(source, options);
+}
+
+export async function prepareMarkdownWithMath(source, options = {}) {
+  const { equations } = await import('../examples/markdown/math/math.mjs');
+  return prepare(source, options, equations);
+}
+
+function prepare(source, options, equations) {
   check(typeof source === 'string' && source.trim(), 'Supply nonempty Markdown text.');
   check(record(options), 'Expected Markdown options.');
   for (const key of Object.keys(options)) {
@@ -58,7 +67,7 @@ export function prepareMarkdown(source, options = {}) {
     pictures.push({ name, path });
     available.set(path, bytes(value));
   }
-  const { html, skipped, used } = documentHtml(MarkdownIt, source, pictures);
+  const { html, skipped, used } = documentHtml(MarkdownIt, source, pictures, equations);
   const styles = stylesheet(theme, paper, fonts[0]?.name, css);
   check(encoder.encode(html).length + encoder.encode(styles).length <= sourceLimit,
     'Generated HTML and CSS together exceed ' + sourceLimit + ' bytes.');
