@@ -1,7 +1,7 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
 Generate PDFs with selectable text and optional PNG previews from HTML and CSS,
-components, Markdown with optional TeX equations or data. Fullbleed runs locally with a bundled Rust engine
+components, Tiptap JSON, Markdown with optional TeX equations or data. Fullbleed runs locally with a bundled Rust engine
 compiled to WebAssembly and four font faces. MIT licensed.
 
 [Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
@@ -78,6 +78,20 @@ Use `renderElement` from the same module when you only want the bytes.
 [Complete example and deployment requirements](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md) ·
 [Plain HTML](#use-it-in-a-browser) ·
 [External worker for stricter CSP](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md)
+
+## Export Tiptap to PDF
+
+Pass an editor instance to a download button in Vite or webpack.
+
+```js
+import { downloadTiptapPdf } from 'fullbleed/tiptap';
+
+await downloadTiptapPdf(editor, { fileName: 'notes.pdf', paper: 'Letter' });
+```
+
+For a stored draft, use `renderPdf(prepareTiptap(json))` in Node.js.
+The formatter reads Tiptap JSON without an editor installation.
+[React button, Node script and supported content](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/tiptap.md)
 
 ## Examples by task
 
@@ -729,6 +743,10 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.24.0 prints Tiptap editor content and saved JSON in the browser
+and Node.js. [Export a draft](#export-tiptap-to-pdf) with headings, lists,
+tasks, images, tables and manual page breaks.
 
 Version 0.23.0 adds [Markdown equations](#print-tex-in-markdown) to the
 CLI and JavaScript API. The bundled converter includes Apache-2.0 and

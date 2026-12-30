@@ -41,6 +41,19 @@ for i in range(43):
     cents = (i + 7) * (i % 7 + 4) * 125
     assert f"{sku} {product} {i + 7} ${cents / 100:.2f}" in " ".join(pages[:2])
     assert f"{sku} D{200 + i} SO-{2000 + i} {carrier}" in " ".join(pages[2:])
+# A saved Tiptap draft must keep authored numbering and split at the requested break.
+editor = root / "tiptap/editor.pdf"
+assert hashlib.sha256(editor.read_bytes()).hexdigest() == packed["tiptap"]["pdf"]
+first, second = [" ".join(p.extract_text().split()) for p in PdfReader(editor).pages]
+assert first.startswith("The night garden") and first.endswith("1 / 2")
+assert "18:30 Open west gate Lin 19:45 Orchid walk Sam" in first
+assert "[x] Mark the route [ ] Set out lanterns" in first
+assert second.startswith("Closing checklist 3. Count lanterns 4. Return keys")
+assert "visitors < 80" in second and second.endswith("2 / 2")
+for index in range(2):
+    image = editor.with_name(f"editor-{index + 1}.png")
+    assert hashlib.sha256(image.read_bytes()).hexdigest() == packed["tiptap"]["previews"][index]
+
 reader = PdfReader(pdf)
 text = " ".join(" ".join(page.extract_text() for page in reader.pages).split())
 expected = "Installed package Invoice NS-1042"
