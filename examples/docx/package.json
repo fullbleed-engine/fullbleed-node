@@ -1,0 +1,17 @@
+{
+  "name": "fullbleed-docx-print",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.23.0",
+    "saxes": "6.0.0"
+  }
+}
