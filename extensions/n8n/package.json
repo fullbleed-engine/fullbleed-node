@@ -1,0 +1,19 @@
+{
+  "name": "fullbleed-n8n-local",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Generate PDF attachments in self-hosted n8n.",
+  "type": "commonjs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/node.test.cjs",
+    "build": "node build.cjs",
+    "examples": "node test/samples.cjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.25.0"
+  }
+}

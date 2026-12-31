@@ -1,0 +1,11 @@
+@page { size: 4in 6in; margin: 18px }
+body { color: #10273a; font: 15px/1.45 Inter, sans-serif }
+article { background: #eff3ef }
+header { padding: 18px 22px; background: #faad67; font-weight: bold; letter-spacing: 2px }
+section { padding: 24px 22px }
+span { color: #12645a; font-weight: bold; font-size: 13px }
+h1 { font: 54px/1 "DM Serif Display", Georgia, serif; margin: 18px 0 }
+aside { margin-top: 26px; padding-top: 18px; border-top: 1px solid #99aab7 }
+h2 { font-size: 23px; margin: 4px 0 }
+footer { display: flex; align-items: center; justify-content: space-between; color: white; background: #10273a; padding: 14px 22px }
+footer b { color: #faad67; font-size: 28px }

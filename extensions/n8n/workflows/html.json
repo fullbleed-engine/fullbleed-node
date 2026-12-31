@@ -1,0 +1,93 @@
+{
+  "name": "Fullbleed PDF - Workshop pass from HTML",
+  "active": false,
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "edit",
+      "name": "Sample data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"html\": \"<article>\\n  <header>FIELDWORK &nbsp; / &nbsp; ADMIT ONE</header>\\n  <section>\\n    <span>19 OCTOBER &nbsp; · &nbsp; 09:30</span>\\n    <h1>Sketch the<br>shoreline</h1>\\n    <p>Bring a pencil and a field notebook.<br>Meet us at the west gate.</p>\\n    <aside>\\n      <span>GUEST</span>\\n      <h2>Ren Taylor</h2>\\n    </aside>\\n  </section>\\n  <footer><strong>WEST GATE</strong><b>017</b></footer>\\n</article>\\n\",\n  \"fileName\": \"pass-017.pdf\"\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "export",
+      "name": "Fullbleed PDF",
+      "type": "CUSTOM.fullbleedPdf",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "format": "html",
+        "field": "data",
+        "paper": "A4",
+        "css": "@page { size: 4in 6in; margin: 18px }\nbody { color: #10273a; font: 15px/1.45 Inter, sans-serif }\narticle { background: #eff3ef }\nheader { padding: 18px 22px; background: #faad67; font-weight: bold; letter-spacing: 2px }\nsection { padding: 24px 22px }\nspan { color: #12645a; font-weight: bold; font-size: 13px }\nh1 { font: 54px/1 \"DM Serif Display\", Georgia, serif; margin: 18px 0 }\naside { margin-top: 26px; padding-top: 18px; border-top: 1px solid #99aab7 }\nh2 { font-size: 23px; margin: 4px 0 }\nfooter { display: flex; align-items: center; justify-content: space-between; color: white; background: #10273a; padding: 14px 22px }\nfooter b { color: #faad67; font-size: 28px }\n",
+        "fileName": "={{ $json.fileName }}",
+        "html": "={{ $json.html }}"
+      }
+    },
+    {
+      "id": "instructions",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -220
+      ],
+      "parameters": {
+        "width": 670,
+        "height": 170,
+        "color": 4,
+        "content": "## Workshop pass from HTML\nRun the workflow, select **Fullbleed PDF**, then download **data** from the Binary tab. Edit **Sample data** and run it again. Connect an upload or email node only when ready to share the PDF."
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample data": {
+      "main": [
+        [
+          {
+            "node": "Fullbleed PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

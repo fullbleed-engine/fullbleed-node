@@ -1,0 +1,63 @@
+name: Self-hosted n8n PDF attachments
+
+on:
+  pull_request:
+    paths:
+      - 'extensions/n8n/**'
+      - '.github/workflows/n8n.yml'
+      - 'tools/browser-requirements.txt'
+  push:
+    branches: [main]
+    paths:
+      - 'extensions/n8n/**'
+      - '.github/workflows/n8n.yml'
+      - 'tools/browser-requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: n8n ${{ matrix.n8n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        n8n: ['2.50.22', '3.7.8']
+    defaults:
+      run:
+        working-directory: extensions/n8n
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install the public renderer and PDF readers
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          python -m pip install --only-binary=:all: -r ../../tools/browser-requirements.txt
+      - name: Test node behavior, build a self-contained extension and print samples
+        run: |
+          npm test
+          npm run build
+          npm run examples
+      - name: Execute the workflows and check binary attachments in disconnected n8n
+        run: python test/verify.py --n8n ${{ matrix.n8n }}
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: n8n-${{ matrix.n8n }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            extensions/n8n/output/kit/fullbleed-n8n-0.1.0.zip
+            extensions/n8n/output/kit/verification.json
+            extensions/n8n/output/samples
+            extensions/n8n/output/proof

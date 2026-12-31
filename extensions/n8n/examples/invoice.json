@@ -1,0 +1,13 @@
+{
+  "seller": "Hemlock Paper Co.",
+  "customer": "Tidewater Field Station",
+  "number": "HP-1042",
+  "date": "2026-10-19",
+  "currency": "USD",
+  "items": [
+    { "description": "Waterproof field journal", "quantity": 12, "unitPrice": "18.50" },
+    { "description": "Coastal trail map set", "quantity": 4, "unitPrice": "23.25" },
+    { "description": "Archival pencil kit", "quantity": 6, "unitPrice": "9.00" },
+    { "description": "Field sketch folio", "quantity": 2, "unitPrice": "32.75" }
+  ]
+}
