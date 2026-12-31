@@ -72,8 +72,8 @@ export async function buildBrowser(root, manifest) {
     bundle: false, platform: 'browser', format: 'esm', target: 'es2022', legalComments: 'inline' });
   // The optional editor download resolves the same worker entry as a direct import.
   // Keep it lazy so preparing JSON in Node does not load browser assets.
-  for (const entry of ['table', 'tiptap']) {
-    const external = entry === 'tiptap' ? ['fullbleed/download'] : [];
+  for (const entry of ['table', 'tiptap', 'quill']) {
+    const external = entry !== 'table' ? ['fullbleed/download'] : [];
     const authoring = { absWorkingDir: root, entryPoints: [`src/${entry}.js`], external,
       bundle: true, legalComments: 'inline' };
     const output = await build({ ...authoring, outfile: join(root, `dist/${entry}.js`),
@@ -122,7 +122,8 @@ export async function buildBrowser(root, manifest) {
   const outputs = {};
   for (const path of ['dist/ui.js', 'dist/jsx-runtime.js', 'dist/button.js', 'dist/download.js',
     'dist/download-dev.js', 'dist/download-notices.txt', 'dist/table.js', 'dist/table.cjs', 'dist/table.d.cts',
-    'dist/tiptap.js', 'dist/tiptap.cjs', 'dist/tiptap.d.cts']) {
+    'dist/tiptap.js', 'dist/tiptap.cjs', 'dist/tiptap.d.cts',
+    'dist/quill.js', 'dist/quill.cjs', 'dist/quill.d.cts']) {
     const bytes = await readFile(join(root, path));
     outputs[path] = { bytes: bytes.length, sha256: hash(bytes) };
   }

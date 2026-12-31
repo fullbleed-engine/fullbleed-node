@@ -43,7 +43,9 @@ assert(manifest.files['dist/jsx-runtime.js'], 'Browser JSX runtime must be recor
 assert.deepEqual(await readFile(new URL('src/table.d.ts', root)), await readFile(new URL('dist/table.d.cts', root)));
 assert(manifest.files['dist/table.js'] && manifest.files['dist/table.cjs'] && manifest.files['dist/table.d.cts'], 'Missing table build outputs.');
 assert.deepEqual(await readFile(new URL('src/tiptap.d.ts', root)), await readFile(new URL('dist/tiptap.d.cts', root)));
+assert.deepEqual(await readFile(new URL('src/quill.d.ts', root)), await readFile(new URL('dist/quill.d.cts', root)));
 assert(manifest.files['dist/tiptap.js'] && manifest.files['dist/tiptap.cjs'] && manifest.files['dist/tiptap.d.cts'], 'Missing tiptap build outputs.');
+assert(manifest.files['dist/quill.js'] && manifest.files['dist/quill.cjs'] && manifest.files['dist/quill.d.cts'], 'Missing quill build outputs.');
 assert(manifest.files['dist/cloudflare.js'], 'Workers adapter must be recorded in the build');
 assert(manifest.files['dist/button.js'], 'Build the hosted PDF button before packing.');
 for (const file of ['dist/download.js', 'dist/download-dev.js', 'dist/download-notices.txt']) {

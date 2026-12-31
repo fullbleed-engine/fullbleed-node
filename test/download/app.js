@@ -1,5 +1,6 @@
 import { downloadPdf, renderElement, renderPdf, getNoticesUrl, FullbleedError, version } from 'fullbleed/download';
 
+import { downloadQuillPdf } from 'fullbleed/quill';
 import { downloadTiptapPdf } from 'fullbleed/tiptap';
 
 const order = document.querySelector('#order');
@@ -9,6 +10,15 @@ const options = { fileName: 'order.pdf', copyStyles: true, css, previewDpi: 72 }
 
 window.check = { version, notices: getNoticesUrl(), async run(mode) {
   try {
+    if (mode === 'quill' || mode === 'quill-stale') {
+      let title = 'Session 04';
+      const editor = { getContents: () => ({ ops: [
+        { insert: title }, { insert: '\n', attributes: { align: 'right' } },
+      ] }) };
+      const job = downloadQuillPdf(editor, { fileName: 'quill.pdf', paper: 'Letter' });
+      if (mode === 'quill-stale') title = 'Session 05';
+      return (await job).pages;
+    }
     if (mode === 'editor' || mode === 'editor-stale') {
       let label = 'Proof 2514';
       const editor = { getJSON: () => ({ type: 'doc', content: [
