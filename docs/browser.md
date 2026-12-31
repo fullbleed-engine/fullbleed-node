@@ -90,6 +90,13 @@ Only save or send a snapshot if its contents can be shared.
 
 ## Export a Chart.js dashboard
 
+[Make a weekly report](https://fullbleed-engine.github.io/fullbleed-node/chartjs/) ·
+[Download the starter](https://fullbleed-engine.github.io/fullbleed-node/chartjs/chartjs-starter.zip) ·
+[Open the sample PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.25.0/bayline.pdf)
+
+Paste seven days of counts into the editor and save a one-page PDF.
+Try changing the start date to see the weekend totals move.
+
 A canvas stores its drawing outside the HTML markup. Set `copyCanvas: true` on
 a mounted report to include its charts. The surrounding headings, totals and
 table cells remain text. The canvas itself becomes a PNG, including any axis

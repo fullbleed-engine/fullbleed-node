@@ -1,0 +1,72 @@
+* { box-sizing: border-box }
+body { color: #102f3a; background: #eaf0ef; font: 15px/1.5 system-ui, sans-serif }
+button, input { font: inherit; font-variant-numeric: tabular-nums }
+button { cursor: pointer; border: 0; font-weight: 650 }
+button:disabled { opacity: .55; cursor: wait }
+input:focus, button:focus-visible, a:focus-visible { outline: 3px solid #dd7230; outline-offset: 2px }
+.toolbar { padding: 16px max(5vw, 20px); display: flex; align-items: center;
+  justify-content: space-between; background: #102f3a; color: #f5ffff; gap: 10px }
+.toolbar strong { font-size: 19px }
+.toolbar span { color: #7ecac1; margin: 0 6px }
+#save { background: #8cf1c3; color: #102f3a; padding: 12px 18px; border-radius: 7px }
+main { display: grid; max-width: 1250px; margin: 36px auto; padding: 0 24px; gap: 38px;
+  grid-template-columns: minmax(255px, 315px) minmax(0, 816px) }
+aside { padding: 16px 0 }
+.overline { font-weight: bold; color: #08675f; font-size: 12px; letter-spacing: .12em }
+h1 { font-size: 29px; line-height: 1.2; margin: 10px 0; letter-spacing: -.03em }
+p { color: #47636a }
+fieldset { padding: 0; margin: 24px 0 12px; border: 0 }
+legend { font-weight: bold; padding: 0; margin-bottom: 14px }
+.labels, #counts div { display: grid; grid-template-columns: 42px 1fr 1fr; align-items: center; gap: 12px; margin-bottom: 7px }
+.labels { font-size: 13px; color: #436265 }
+input { display: block; padding: 8px; width: 100%; min-width: 0; font-size: 16px; border-radius: 5px; border: 1px solid #9ab2b2; color: inherit }
+input:invalid { border-color: #bd3f2c; outline: 1px solid #bd3f2c }
+#reset, a { background: none; padding: 0; text-decoration: underline; color: #076960 }
+output { display: block; margin-top: 14px; color: #075f55 }
+.note { font-size: 13px }
+.paper { background: white; overflow: auto; box-shadow: 0 4px 22px #173c4010 }
+#report { width: 816px; padding: 48px 56px }
+#report p { color: inherit }
+@media (max-width: 1000px) {
+  main { display: flex; flex-direction: column; padding: 0 16px; margin: 12px auto; gap: 8px }
+  aside { max-width: 620px; width: 100%; margin: auto }
+  .paper { width: 100%; align-self: center; max-width: 816px }
+  .toolbar { position: sticky; z-index: 1; top: 0; padding: 12px 16px }
+  .toolbar strong { font-size: 14px }
+  #save { font-size: 14px; padding: 10px 12px }
+}
+.toolbar div, nav, .controls { display: flex; align-items: center; gap: 14px }
+.toolbar a { color: #dbfbf2; font-size: 14px }
+.controls { justify-content: space-between }
+.controls button { padding: 0; background: none; color: #076960; text-decoration: underline }
+details { background: #fff; padding: 12px 16px; border: 1px solid #c7d8d7; border-radius: 7px }
+summary { font-weight: 650; cursor: pointer }
+details label { display: block; font-size: 14px; margin-top: 12px; width: 100%; min-width: 0 }
+details input { display: block; margin-top: 4px }
+.pair { display: flex; gap: 12px }
+#report { zoom: var(--fit, 1) }
+.labels { overflow-wrap: anywhere }
+.small { font-size: 13px }
+#counts input, details input { font-family: inherit }
+#status { line-height: 1.4 }
+aside { min-width: 0 }
+@media (min-width: 1001px) {
+  .paper { align-self: start; position: sticky; top: 20px }
+}
+@media (max-width: 600px) {
+  .toolbar span { display: none }
+  .toolbar div { gap: 6px }
+  .toolbar { z-index: 2; gap: 4px; padding: 10px 12px }
+  .toolbar nav { gap: 10px }
+  .toolbar img { width: 23px; height: 23px }
+  .toolbar a { font-size: 13px }
+  main { margin-top: 6px }
+  fieldset { min-width: 0; margin-top: 14px }
+  aside { padding: 8px 0 }
+  input { padding: 6px 8px }
+}
+@media (max-width: 359px) {
+  .toolbar img { display: none }
+  .toolbar nav { gap: 8px }
+  #save { padding: 10px }
+}

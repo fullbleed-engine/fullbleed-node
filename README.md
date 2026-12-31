@@ -82,6 +82,13 @@ Use `renderElement` from the same module when you only want the bytes.
 
 ## Export a Chart.js dashboard
 
+[Make a weekly report](https://fullbleed-engine.github.io/fullbleed-node/chartjs/) ·
+[Download the starter](https://fullbleed-engine.github.io/fullbleed-node/chartjs/chartjs-starter.zip) ·
+[Open the sample PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.25.0/bayline.pdf)
+
+Paste seven days of counts into the editor and save a one-page PDF.
+Try changing the start date to see the weekend totals move.
+
 Include canvas charts in a report with selectable headings and totals.
 Wait for the charts to finish drawing, then call this from a download button.
 

@@ -1,0 +1,35 @@
+@page { size: Letter; margin: 48px 56px }
+body { margin: 0 }
+#report { color: #142c3a; font: 16px/1.4 Inter, sans-serif; }
+#report h2, #report h3, #report p { margin: 0 }
+.mast, .heading, .summary, #report footer { display: flex; justify-content: space-between; align-items: center }
+.mast { border-top: 6px solid #123944; border-bottom: 1px solid #c3d6d6; padding: 12px 0 }
+.mast strong { font-size: 19px }
+.mast span, .kicker, .label { font-size: 12px; font-weight: bold }
+.mast span, .kicker { color: #087167 }
+.headline { padding: 28px 0 24px }
+.headline h2 { font: 47px/1.2 "DM Serif Display", Georgia, serif; padding: 10px 0 }
+#report h2.medium { font-size: 36px }
+#report h2.short { font-size: 27px }
+.summary { background: #103644; color: white; padding: 22px 28px }
+.summary div { width: 31% }
+.summary .lead { width: 38% }
+.summary .label { width: auto; color: #c4e8e7; font-size: 14px }
+.summary strong { display: block; margin-top: 5px; font-size: 36px; line-height: 1.2 }
+.lead strong { color: #8cf1c3 }
+.figure { padding: 25px 0 20px }
+.heading { margin-bottom: 18px }
+.heading h3 { font-size: 20px }
+.key { font-size: 14px }
+.key i { display: inline-block; width: 12px; height: 12px; background: #08675f; margin: 0 4px 0 16px }
+.key .city { background: #ee7845 }
+#report .plot { display: block; width: 616px; height: auto; margin-left: 88px }
+#report table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px }
+#report th, #report td { width: 12.5%; text-align: center; padding: 7px 0; border-bottom: 1px solid #d7e0dd }
+#report thead th { border-top: 2px solid #123944; color: #3d5864 }
+#report tr th:first-child { text-align: left }
+#report tbody tr:last-child { font-weight: bold; background: #eff5f4 }
+.reading { border-left: 4px solid #087167; padding: 6px 18px; margin-top: 5px }
+.reading p { padding-top: 5px; line-height: 1.5 }
+#report footer { border-top: 1px solid #c3d6d6; margin-top: 26px; padding-top: 12px; font-size: 13px; color: #435963 }
+#report th.compact { font-size: 10.5px; overflow-wrap: anywhere }
