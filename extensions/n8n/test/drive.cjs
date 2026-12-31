@@ -52,14 +52,14 @@ const imported = read('/tmp/imported.json');
 assert.equal(imported.length, records.length);
 
 function execution(raw) {
-  // The CLI can print startup warnings ahead of the JSON.
-  for (const match of raw.matchAll(/^\{/gm)) {
+  // n8n logs pretty-printed JSON at info level, between other log lines.
+  for (const match of raw.matchAll(/^\{\r?\n[\s\S]*?^\}/gm)) {
     try {
-      const data = JSON.parse(raw.slice(match.index));
+      const data = JSON.parse(match[0]);
       if (data.data?.resultData) return data.data.resultData;
     } catch {}
   }
-  throw Error('Unexpected CLI output. ' + raw.slice(-1200));
+  throw Error('The CLI did not return a workflow result');
 }
 
 for (const { name, flow, input } of records) {

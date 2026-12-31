@@ -113,7 +113,7 @@ def in_container(kit, version, local):
         '--mount', f'type=bind,src={ROOT / "test/drive.cjs"},dst=/drive.cjs,readonly',
         '-e', 'N8N_CUSTOM_EXTENSIONS=/kit/fullbleed', '-e', 'N8N_DIAGNOSTICS_ENABLED=false',
         '-e', 'N8N_VERSION_NOTIFICATIONS_ENABLED=false', '-e', 'N8N_PERSONALIZATION_ENABLED=false',
-        '-e', 'N8N_TEMPLATES_ENABLED=false', '-e', 'N8N_LOG_LEVEL=warn',
+        '-e', 'N8N_TEMPLATES_ENABLED=false', '-e', 'N8N_LOG_LEVEL=info',  # n8n logs --rawOutput at info level
         '--entrypoint', 'node', image, '/drive.cjs', version,
     ]
     subprocess.run(['docker', 'pull', image], check=True, timeout=360)
