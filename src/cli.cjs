@@ -12,7 +12,7 @@ const { sourceLimit, assetLimit } = require('./render-input.cjs');
 const help = `Fullbleed ${version} · HTML, Markdown and CSV to PDF · Node.js 22+
 
   npx fullbleed demo [NEW_DIRECTORY]
-  npx fullbleed render INPUT.html [--tailwind] [--css FILE] [-o OUTPUT.pdf]
+  npx fullbleed render INPUT.html [--asset-root DIR] [--tailwind] [--css FILE] [-o OUTPUT.pdf]
   npx fullbleed render - -o OUTPUT.pdf
   npx fullbleed csv INPUT.csv [--column NAME] [--title TEXT] [--landscape]
   npx fullbleed markdown INPUT.md [--math] [--theme field|studio|ink] [--paper A4|Letter]
@@ -24,6 +24,7 @@ Write beside the input by default. Use - for stdin or stdout.
   --force             Replace an existing PDF file
   --css FILE          Use a separate UTF-8 stylesheet
   --tailwind          Compile Tailwind classes in the HTML before rendering
+  --asset-root DIR    Load linked CSS, images and fonts inside DIR for trusted HTML files
   --font FILE         Add a TTF or OTF font (repeatable for HTML)
   --asset NAME=FILE   Map NAME in Markdown or assets/NAME in HTML (repeatable)
   --column NAME       CSV heading to print, repeat in order (default all columns)
@@ -49,12 +50,13 @@ Examples
   npx fullbleed markdown physics.md --math
   npx fullbleed markdown notes.md --paper Letter --theme studio --asset plot.png=chart.png
   npx fullbleed render invoice.html --css print.css -o order.pdf
+  npx fullbleed render invoice.html --asset-root .
   npx fullbleed render ticket.html --tailwind
   npx fullbleed render letter.html --asset logo.svg=brand.svg
   npx fullbleed render order.html --isolation process --max-pages 2 --timeout-ms 15000
 
 Markdown prints raw HTML as text and links as labels. Map local PNG or JPEG images
-explicitly. Only the files you supply are available to the template.
+explicitly. Only supplied files are available unless you opt into --asset-root.
 https://docs.fullbleed.dev/getting-started/node/`;
 
 function usage(message) {
@@ -92,7 +94,7 @@ const options = {
 const assets = { asset: { type: 'string', multiple: true }, font: { type: 'string', multiple: true } };
 const paper = { theme: { type: 'string' }, paper: { type: 'string' } };
 const commands = {
-  render: { kind: 'HTML', ext: /\.html?$/i, flags: { ...options, ...assets, tailwind: { type: 'boolean' } } },
+  render: { kind: 'HTML', ext: /\.html?$/i, flags: { ...options, ...assets, 'asset-root': { type: 'string' }, tailwind: { type: 'boolean' } } },
   markdown: { kind: 'Markdown', ext: /\.(?:md|markdown)$/i,
     flags: { ...options, ...assets, ...paper, math: { type: 'boolean' }, 'strict-images': { type: 'boolean' } } },
   csv: { kind: 'CSV', ext: /\.(?:csv|tsv)$/i, flags: {
@@ -141,6 +143,10 @@ function parseRender(args, command) {
       orientation: landscape ? 'landscape' : 'portrait', columnsPerPage, repeatColumns };
   }
   const input = positionals[0];
+  if (values['asset-root']) {
+    if (input === '-') usage('--asset-root requires a local HTML file.');
+    if (values.asset || values.font) usage('Choose --asset-root or explicit --asset and --font mappings.');
+  }
   if (input === '-' && (!values.output || process.stdin.isTTY)) usage(`Pipe ${kind} to stdin and supply --output.`);
   const output = values.output ?? (input.replace(ext, '') + '.pdf');
   if (output === '-') {
@@ -160,6 +166,9 @@ function parseRender(args, command) {
 
 async function readInputs(request) {
   const { input, css, asset = [], font = [], command, kind } = request;
+  if (request['asset-root']) {
+    return require('./file-input.cjs').readProject(input, { assetRoot: request['asset-root'], cssFile: css });
+  }
   const files = [];
   let sourceBytes = 0, assetBytes = 0;
   async function load(path, text = false, stdin = false) {
@@ -198,12 +207,7 @@ async function readInputs(request) {
       usage(error.message);
     }
   }
-  if (command === 'render') {
-    const job = { html: source, css: styles, assets, fonts };
-    if (!request.tailwind) return { files, job };
-    const { prepareTailwind } = require('../dist/tailwind.cjs');
-    return { files, job: await prepareTailwind(job) };
-  }
+  if (command === 'render') return { files, job: { html: source, css: styles, assets, fonts } };
 
   const { prepareMarkdown, prepareMarkdownWithMath } = require('../dist/markdown.cjs');
   const prepare = request.math ? prepareMarkdownWithMath : prepareMarkdown;
@@ -274,7 +278,8 @@ async function main([command, ...args]) {
   if (!Object.hasOwn(commands, command)) usage('Choose demo, render, markdown or csv.');
   const request = parseRender(args, command);
   const { files, job } = await readInputs(request);
-  const { pdf, pages } = await renderPdf({ ...job, ...request.limits });
+  const source = request.tailwind ? await require('../dist/tailwind.cjs').prepareTailwind(job) : job;
+  const { pdf, pages } = await renderPdf({ ...source, ...request.limits });
   await writePdf(request.output, request.force, files, pdf);
   if (request.output !== '-') console.log(`${request.output} · ${pages} page${pages === 1 ? '' : 's'} · ${pdf.length} bytes`);
 }

@@ -42,6 +42,21 @@ export class FullbleedError extends Error {
   constructor(code: string, message: string, options?: ErrorOptions);
 }
 export function renderPdf(options: RenderOptions): Promise<RenderResult>;
+
+export interface FileOptions {
+  /** Directory containing the HTML and all referenced files. Defaults to the HTML file's directory. */
+  assetRoot?: string;
+  /** Additional CSS file, relative to the working directory, applied after the document styles. */
+  cssFile?: string;
+  signal?: AbortSignal;
+}
+export type RenderFileOptions = FileOptions & Omit<RenderOptions, 'html' | 'css' | 'assets' | 'fonts'>;
+export type PreparedFile = Required<Pick<RenderOptions, 'html' | 'css' | 'assets' | 'fonts'>>;
+/** Read a trusted local HTML file and its referenced print styles, images and fonts into memory. */
+export function prepareFile(file: string, options?: FileOptions): Promise<PreparedFile>;
+/** Render trusted local HTML, resolving linked files inside the asset root. Node.js only. */
+export function renderFile(file: string, options?: RenderFileOptions): Promise<RenderResult>;
+
 export type { TableCell, TableColumn, TableOptions } from 'fullbleed/table';
 export type TableRenderOptions<Row> = import('fullbleed/table').TableOptions<Row>
   & Omit<RenderOptions, 'html' | 'defaultStyles' | 'css'>;

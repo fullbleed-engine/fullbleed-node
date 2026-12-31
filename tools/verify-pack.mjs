@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir, mkdtemp, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, mkdtemp, copyFile, cp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
@@ -31,6 +31,8 @@ for (const name of ['src/ui.js', 'src/ui.cjs', 'src/ui.d.ts', 'dist/ui.js', 'dis
   assert(names.includes(name), 'Missing component authoring export: ' + name);
 for (const name of ['src/browser-assets.cjs', 'src/vite.js', 'src/vite.d.ts'])
   assert(names.includes(name), 'The Vite plugin must ship in the tarball: ' + name);
+for (const name of ['src/file-input.cjs', 'dist/file-parser.cjs', 'dist/FILE_PARSER_NOTICES.txt'])
+  assert(names.includes(name), 'Missing local file support or license notice: ' + name);
 assert(names.includes('src/render-queue.cjs'), 'The Node render queue must ship in the tarball.');
 for (const name of ['dist/download.js', 'dist/download-dev.js', 'dist/download-notices.txt', 'src/download.d.ts', 'src/download.js'])
   assert(names.includes(name), 'Missing download entry point or assets: ' + name);
@@ -151,6 +153,19 @@ const quillDir = join(output, 'quill');
 await mkdir(quillDir, { recursive: true });
 for (const file of ['quill.pdf', 'quill-1.png', 'quill-2.png']) {
   await copyFile(join(install, file), join(quillDir, file));
+}
+
+await cp(join(root, 'examples/local-files'), join(install, 'trip pass'), {
+  recursive: true, filter: path => !/\.(?:pdf|png)$/i.test(path),
+});
+await copyFile(join(root, 'tools/check-installed-file.mjs'), join(install, 'check-file.mjs'));
+const fileRun = spawnSync(process.execPath, ['check-file.mjs'], { cwd: install, env, encoding: 'utf8', timeout: 90000 });
+checkProcess('check-file.mjs', fileRun);
+const localFile = JSON.parse(fileRun.stdout);
+const fileDir = join(output, 'local-file');
+await mkdir(fileDir, { recursive: true });
+for (const file of ['reservation.pdf', 'reservation.png']) {
+  await copyFile(join(install, 'trip pass', file), join(fileDir, file));
 }
 
 // Exercise both module formats and the real CLI from the offline install.
@@ -320,6 +335,6 @@ assert.equal(inline.stdout.trim().replaceAll('\r', ''), '1\n1');
 const report = { ok: true, node: process.version, platform: process.platform, package: packed.filename,
   tarballSha256: createHash('sha256').update(await readFile(tarball)).digest('hex'), files: names,
   freshCacheInstall: true, offlineInstallFromGeneratedLock: true, runtimePath: 'Node executable directory only', installDirectory: install.slice(output.length + 1),
-  inlineModule: true, tailwindSha256, table, tiptap, quill, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
+  inlineModule: true, tailwindSha256, table, tiptap, quill, localFile, smoke, processSmoke, queueSmoke, styleSmoke, componentSmoke, namedFonts, batchSmoke, cliSmoke };
 await writeFile(join(output, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));

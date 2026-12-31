@@ -1,0 +1,13 @@
+@import "type.css";
+
+@page { size: 148mm 210mm; margin: 12mm; }
+body { margin: 0; color: #113d3d; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 0; vertical-align: middle; }
+.right { text-align: right; }
+img { display: block; margin: 6mm 0 8mm; width: 124mm; height: 51mm; }
+.details { border-top: 1pt solid #113d3d; }
+.details td { padding: 4mm 0; border-bottom: 0.5pt solid #9bbab3; }
+.details b { display: block; margin-bottom: 1mm; }
+section { margin: 7mm 0 8mm; padding: 5mm; background-color: #edf4ee; }
+footer { border-top: 1pt solid #113d3d; padding-top: 3mm; }

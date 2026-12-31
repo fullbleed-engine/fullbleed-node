@@ -6,6 +6,7 @@ compiled to WebAssembly and four font faces. MIT licensed.
 
 [Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
+[Local HTML files](#print-a-local-html-file) ·
 [Browser download](#download-an-element-as-a-pdf) ·
 [Chart.js](#export-a-chartjs-dashboard) ·
 [Quill](#export-quill-to-pdf) ·
@@ -40,6 +41,34 @@ Open `invoice.pdf` or `invoice.png`. Inter is the default font. CommonJS
 supports `const { renderPdf } = require('fullbleed')`. TypeScript declarations
 are included. Use `npm install --save-exact fullbleed` to pin the installed
 version for your project.
+
+## Print a local HTML file
+
+Already have a template with a stylesheet and a logo? Run this inside a trusted
+project folder to create `reservation.pdf` beside the input.
+
+```sh
+npx fullbleed render reservation.html --asset-root .
+```
+
+[Download the editable trip pass](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.27.0/trip-pass.zip) ·
+[Open the PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.27.0/reservation.pdf) ·
+[Read the guide](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/local-files.md)
+
+The CLI reads linked files only with `--asset-root`. In Node, `renderFile`
+defaults to the HTML file's folder. Relative URLs resolve beside the HTML or
+CSS file that contains them, including nested `@import` and `@font-face` rules.
+
+```js
+import { writeFile } from 'node:fs/promises';
+import { renderFile } from 'fullbleed';
+
+const { pdf } = await renderFile('reservation.html');
+await writeFile('trip.pdf', pdf);
+```
+
+Keep the template, CSS, images and fonts in a trusted, stable directory.
+Fullbleed does not run scripts or fetch remote resources.
 
 ## Download an element as a PDF
 
@@ -719,6 +748,12 @@ delivery. See the [queue guide and retained checks](docs/render-queue.md) and th
 This section describes the Node entry. The browser entry returns browser byte
 arrays through a configured renderer; see its [API guide](docs/browser.md).
 
+`await renderFile(path, options)` reads local HTML and returns the same result as
+`renderPdf`. Use `assetRoot` for a shared directory and `cssFile` for a final
+stylesheet. `await prepareFile(path, { assetRoot, cssFile, signal })` returns
+`{ html, css, assets, fonts }` for a render queue or in-memory edits.
+[File inputs and limits](docs/local-files.md)
+
 `await renderPdf(options)` returns `{ pdf, previews, pages, missingGlyphs,
 engineVersion }`. PDF and PNG values are Node `Buffer` objects. Previews are
 generated from the finalized PDF and are empty when disabled.
@@ -805,6 +840,9 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.27.0 adds [local HTML templates](#print-a-local-html-file)
+with linked CSS, images and fonts to the CLI and Node API.
 
 Version 0.26.0 adds [Quill PDF export](#export-quill-to-pdf) for editor instances
 and saved Deltas in Node.js and browsers.
