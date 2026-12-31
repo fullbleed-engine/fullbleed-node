@@ -80,6 +80,16 @@ for index in range(2):
     image = editor.with_name(f"editor-{index + 1}.png")
     assert hashlib.sha256(image.read_bytes()).hexdigest() == packed["tiptap"]["previews"][index]
 
+reservation = root / "local-file/reservation.pdf"
+assert hashlib.sha256(reservation.read_bytes()).hexdigest() == packed["localFile"]["pdf"]
+assert hashlib.sha256(reservation.with_suffix(".png").read_bytes()).hexdigest() == packed["localFile"]["preview"]
+[page] = PdfReader(reservation).pages
+assert abs(float(page.mediabox.width) - 148 * 72 / 25.4) < 1
+assert abs(float(page.mediabox.height) - 210 * 72 / 25.4) < 1
+trip = " ".join(page.extract_text().split())
+for phrase in ("NI-0482", "Sunset on the inlet", "Mira Reed", "2 paddlers", "trips@example.org"):
+    assert trip.count(phrase) == 1, phrase
+
 reader = PdfReader(pdf)
 text = " ".join(" ".join(page.extract_text() for page in reader.pages).split())
 expected = "Installed package Invoice NS-1042"

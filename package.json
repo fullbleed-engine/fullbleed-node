@@ -1,6 +1,6 @@
 {
   "name": "fullbleed",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Generate PDFs from HTML, CSS, React, Angular, Quill Delta, Tiptap JSON, tables, CSV or Markdown with TeX math. Export canvas charts with searchable report text in Vite or webpack. Node.js, browser and Cloudflare Workers APIs, bundled fonts and a CLI.",
   "type": "module",
   "main": "./src/index.cjs",
@@ -258,6 +258,7 @@
     "adapterVersion": "0.9.5"
   },
   "devDependencies": {
+    "@csstools/css-tokenizer": "4.0.3",
     "@mathjax/mathjax-tex-font": "4.1.3",
     "@mathjax/src": "4.1.3",
     "@mdit/plugin-tex": "1.3.0",

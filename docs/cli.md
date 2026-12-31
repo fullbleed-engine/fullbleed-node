@@ -4,13 +4,13 @@ You need Node.js 22 or newer. From the directory where you want the sample proje
 run this once to create an editable invoice.
 
 ```sh
-npx fullbleed@0.10.0 demo
+npx fullbleed@0.27.0 demo
 ```
 
 Open `fullbleed-demo/invoice.pdf` for the finished Northstar invoice or
 `fullbleed-demo/page-1.png` for a 96 dpi preview. The example uses fictional
 data and fonts included in the package. Pick a new directory with
-`npx fullbleed@0.10.0 demo my-invoice` if the first one already exists.
+`npx fullbleed@0.27.0 demo my-invoice` if the first one already exists.
 
 ## Print CSV and TSV
 
@@ -179,6 +179,22 @@ The initial npm download needs a registry connection. Rendering runs locally.
 The sample script writes `invoice.pdf` and `page-N.png` in its working directory,
 replacing files with the same names.
 
+## Print HTML with linked styles and images
+
+From inside the [trip pass example](../examples/local-files/), run
+
+```sh
+npx fullbleed@0.27.0 render reservation.html --asset-root .
+```
+
+The result is `reservation.pdf`. Choose a trusted directory containing the
+HTML and its linked files. Nested CSS imports, images and fonts resolve from
+the file that references them. To add a final stylesheet, pass `--css` with
+a path inside the same root. [See supported inputs and limits](local-files.md).
+
+This mode requires a file. Omit `--asset-root` for stdin or explicit `--asset`
+and `--font` mappings.
+
 ## Render an existing document
 
 ```sh
@@ -191,7 +207,7 @@ npx fullbleed@0.10.0 render letter.html --css print.css --asset logo.svg=brand.s
 - Use static UTF-8 HTML. Pass a separate stylesheet with `--css`. The engine
   does not run scripts or fetch URLs. Paths on the command line are relative
   to the working directory.
-- Supply images explicitly. In the second example, `<img src="assets/logo.svg">`
+- Without `--asset-root`, supply images explicitly. In the second example, `<img src="assets/logo.svg">`
   uses `brand.svg`. You can repeat `--asset` and `--font`.
 - Use the font's intrinsic family or declare a CSS alias with
   `@font-face { font-family: Brand; src: url("assets/Brand.ttf"); }`.

@@ -1,0 +1,10 @@
+body { font: 10pt/1.5 Inter, sans-serif; }
+.brand, h1, h2 { font-family: "DM Serif Display", serif; font-weight: normal; line-height: 1.1; }
+p, h1, h2 { margin: 0; }
+.brand { font-size: 19pt; }
+h1 { font-size: 29pt; margin: 1mm 0 6mm; }
+h2 { font-size: 15pt; margin-bottom: 1.5mm; }
+.label, .details b { font-weight: bold; font-size: 8pt; }
+.label { color: #b64323; }
+.details b { color: #356964; }
+footer { font-size: 8.5pt; }

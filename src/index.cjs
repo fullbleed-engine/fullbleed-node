@@ -282,6 +282,30 @@ async function renderTablePdf(rows, options) {
   return renderPdf(tableInput(rows, options));
 }
 
+async function prepareFile(file, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new FullbleedError('INVALID_INPUT', 'Pass file options as an object.');
+  }
+  for (const key of Object.keys(options)) {
+    if (!['assetRoot', 'cssFile', 'signal'].includes(key)) throw new FullbleedError('INVALID_INPUT', 'Unknown file option: ' + key);
+  }
+  return (await require('./file-input.cjs').readProject(file, options)).job;
+}
+
+async function renderFile(file, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new FullbleedError('INVALID_INPUT', 'Pass render options as an object.');
+  }
+  const { assetRoot, cssFile, ...render } = options;
+  for (const key of ['html', 'css', 'assets', 'fonts']) {
+    if (Object.hasOwn(render, key)) throw new FullbleedError('INVALID_INPUT', `Use prepareFile and renderPdf to override ${key}.`);
+  }
+  const job = await prepareFile(file, { assetRoot, cssFile, signal: render.signal });
+  return renderPdf({ ...job, ...render });
+}
+
+exports.prepareFile = prepareFile;
+exports.renderFile = renderFile;
 exports.renderTablePdf = renderTablePdf;
 exports.renderPdf = renderPdf;
 exports.renderPdfBatch = renderPdfBatch;
