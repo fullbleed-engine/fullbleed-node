@@ -79,6 +79,11 @@ synchronous. The browser renderer runs layout in its worker.
 
 ## Print a filtered view
 
+For AG Grid Community, [try the packing list](https://fullbleed-engine.github.io/fullbleed-node/ag-grid/)
+or [copy the TypeScript helper](../examples/ag-grid/agGridPdf.ts). Print the
+flat client-side view in sort order, with a separate list of columns allowed
+in the PDF. [Choose rows and fields](../examples/ag-grid/README.md#choose-rows-and-fields).
+
 For MUI X Community, [try the React grid](https://fullbleed-engine.github.io/fullbleed-node/mui/)
 or [add a PDF button to your grid](../examples/mui/README.md#add-a-button-to-an-existing-grid).
 Use the filtered, sorted IDs across pages or restrict the report to the current

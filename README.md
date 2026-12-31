@@ -224,6 +224,11 @@ await writeFile('pick-list.pdf', pdf);
 [Copy the pdf-lib helper](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/pdf-lib)
 to use a rich-text editor's HTML in a Node.js or browser app.
 
+**Using AG Grid Community?** [Try a packing list](https://fullbleed-engine.github.io/fullbleed-node/ag-grid/)
+with all filtered rows, the current page or a selection across pages.
+[Add a PDF button](examples/ag-grid/README.md#add-a-button-to-an-existing-grid)
+or [download the TypeScript starter](https://fullbleed-engine.github.io/fullbleed-node/ag-grid/ag-grid-fullbleed.zip).
+
 **Using MUI X Data Grid?** [Export filtered or selected rows](https://fullbleed-engine.github.io/fullbleed-node/mui/)
 from a real React grid. [Copy the TypeScript helper](examples/mui/gridPdf.ts)
 or [download the starter](https://fullbleed-engine.github.io/fullbleed-node/mui/mui-grid-project.zip).

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Export AG Grid Community to PDF · Fullbleed</title>
+  <meta name="description" content="Print filtered, selected or paginated rows from AG Grid Community. Try the packing list in your browser and take the TypeScript project with you.">
+  <meta name="theme-color" content="#f8f8f2">
+  <link rel="icon" href="./fruit.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./screen.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <nav aria-label="Project">
+    <a class="brand" href="https://github.com/fullbleed-engine/fullbleed-node">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M1 6h4V1m14 0v5h4M1 18h4v5m14 0v-5h4" stroke="currentColor" stroke-width="2"/>
+        <path fill="currentColor" d="M8 3h9v18H8z"/>
+      </svg>Fullbleed
+    </a>
+    <span class="context">AG Grid Community</span>
+    <a class="code" href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/ag-grid">Source ↗</a>
+    <a class="jump" href="#export">PDF ↓</a>
+    <a class="project" id="project" download href="./ag-grid-fullbleed.zip">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 5-5 5 5 5m8-10 5 5-5 5M12 3 8 17"/></svg>
+      Starter ZIP
+    </a>
+  </nav>
+  <main>
+    <section class="left" aria-labelledby="title">
+      <header>
+        <img src="./fruit.svg" width="98" height="82" alt="">
+        <div><div class="kicker">Grove Supply</div><h1 id="title">Packing list</h1></div>
+      </header>
+      <p class="lede">Sort a column, filter the route or select lots to change the PDF.</p>
+      <div class="toolbar">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+          <input id="find" aria-label="Search lots, fruit or stores" type="search" placeholder="Find a lot, fruit or store" maxlength="60">
+        </label>
+        <select id="route" aria-label="Delivery route">
+          <option value="">All routes</option>
+          <option>Harbor</option><option>Old Town</option><option>Parkside</option>
+        </select>
+        <label class="prices"><input type="checkbox" id="prices" checked>Show prices</label>
+      </div>
+      <div id="grid" aria-label="Citrus lots"></div>
+      <div class="paging">
+        <span id="range"></span>
+        <button type="button" id="reset">Reset</button>
+        <button type="button" id="prev" aria-label="Previous grid page" disabled>←</button>
+        <button type="button" id="next" aria-label="Next grid page" disabled>→</button>
+      </div>
+      <p class="tip"><strong>For the warehouse.</strong> Bay codes appear in the grid only. The price column prints when shown.<span class="hint"> Scroll the grid sideways for more columns.</span></p>
+    </section>
+    <section class="right" id="export" aria-label="PDF export">
+      <div class="options">
+        <fieldset>
+          <legend>Rows to print</legend>
+          <div class="segmented">
+            <label><input type="radio" name="scope" value="all" checked>All matches</label>
+            <label><input type="radio" name="scope" value="page">This page</label>
+            <label><input type="radio" name="scope" value="selected">Selected<span id="selection"></span></label>
+          </div>
+        </fieldset>
+        <div class="save">
+          <span id="count" aria-live="polite"></span>
+          <a id="save" download="grove-packing-list.pdf" aria-disabled="true">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>
+            Download PDF
+          </a>
+        </div>
+      </div>
+      <div class="proof">
+        <div class="pager">
+          <button type="button" id="back" aria-label="Previous PDF page" disabled>←</button>
+          <span id="number">PDF preview</span>
+          <button type="button" id="forward" aria-label="Next PDF page" disabled>→</button>
+        </div>
+        <div class="paper">
+          <button type="button" id="enlarge" aria-label="Enlarge current PDF page" title="Enlarge current PDF page" hidden>
+            <img id="preview" alt="Packing list PDF preview">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6M2 12v6h6"/></svg>
+          </button>
+          <p role="status" id="message">Preparing the preview…</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog aria-label="Enlarged PDF page">
+    <form method="dialog"><span id="zoom-title"></span><button autofocus>Close</button></form>
+    <img id="large" alt="Enlarged packing list">
+  </dialog>
+  <footer><span>Sample data · Rendered in this browser</span>
+    <a href="./agGridPdf.ts" download>Get the TypeScript helper</a>
+    <a href="./licenses.txt">Licenses</a>
+  </footer>
+</body>
+</html>
