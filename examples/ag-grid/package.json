@@ -1,0 +1,23 @@
+{
+  "name": "fullbleed-ag-grid-example",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "fullbleed-browser-assets site/fullbleed && node build.mjs",
+    "check": "tsc --noEmit",
+    "start": "esbuild --servedir=site --serve=127.0.0.1:4173"
+  },
+  "dependencies": {
+    "ag-grid-community": "37.0.0",
+    "fullbleed": "0.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

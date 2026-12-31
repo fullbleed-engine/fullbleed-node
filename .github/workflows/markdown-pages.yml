@@ -20,6 +20,7 @@ on:
       - 'examples/resume/**'
       - 'src/csv-reader.mjs'
       - 'examples/table/**'
+      - 'examples/ag-grid/**'
       - 'examples/mui/**'
       - 'examples/recharts/**'
       - 'examples/pdf-lib/**'
@@ -73,6 +74,7 @@ jobs:
           npm ci --prefix examples/docx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/ag-grid --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/mui --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/recharts --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/pdf-lib --ignore-scripts --no-audit --no-fund
@@ -189,6 +191,11 @@ jobs:
         run: |
           npm run build --prefix examples/table -- --hosted
           python examples/table/verify.py
+      - name: Print AG Grid Community rows and verify the TypeScript starter in three browsers
+        run: |
+          npm run check --prefix examples/ag-grid
+          npm run build --prefix examples/ag-grid -- --hosted
+          python examples/ag-grid/verify.py
       - name: Export MUI X grid rows with React in three browsers
         run: |
           npm run check --prefix examples/mui
