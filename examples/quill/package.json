@@ -1,0 +1,23 @@
+{
+  "name": "fullbleed-quill-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node licenses.mjs && vite --host 127.0.0.1",
+    "build": "tsc --noEmit && node licenses.mjs && vite build --base=./",
+    "print": "node print.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.26.0",
+    "quill": "2.0.3"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.3.2"
+  }
+}

@@ -1,0 +1,67 @@
+* { box-sizing: border-box; }
+:root { color: #142540; background: #f8f7f2; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: auto; width: min(100% - 7vw, 1460px); }
+header, .intro, .bar, .actions, nav, .brand, .primary, footer { display: flex; align-items: center; gap: 16px; }
+header, .intro, .bar { justify-content: space-between; }
+header { min-height: 70px; border-bottom: 1px solid #d0d4d7; }
+a, button { color: inherit; }
+a { text-underline-offset: 4px; }
+a:hover { color: #ad3716; }
+.brand { font-size: 21px; font-weight: 750; letter-spacing: -.04em; text-decoration: none; gap: 7px; }
+nav, footer { font-size: .88rem; }
+nav { font-weight: 600; gap: 24px; }
+.intro { padding: clamp(20px, 3vw, 40px) 0; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.15rem, 4vw, 3.4rem); line-height: 1.09; letter-spacing: -.055em; }
+.intro p { margin-top: 8px; color: #45576b; }
+button, summary { cursor: pointer; }
+button { border: 1px solid transparent; font: 600 14px/1.3 system-ui; border-radius: 7px; background: transparent; padding: 7px 10px; }
+button:focus-visible, a:focus-visible, summary:focus-visible, .ql-editor:focus-visible { outline: 3px solid #197666; outline-offset: 2px; }
+.actions { gap: 1px; }
+.actions button:hover { background: #edf2f4; }
+.primary { justify-content: center; flex: none; gap: 10px; color: white; background: #142540; font-size: 16px; padding: 15px 22px; }
+.primary:enabled:hover { background: #125e57; }
+.primary:disabled { opacity: .62; cursor: wait; }
+.workspace { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 22px; }
+.workspace section { background: white; min-width: 0; border: 1px solid #cfd4d8; border-radius: 12px; }
+.bar { padding: 10px 20px; border-bottom: 1px solid #d9dde0; min-height: 59px; }
+.bar h2 { font-size: 1rem; letter-spacing: -.025em; }
+#status { color: #156456; font-size: 14px; font-weight: 550; }
+#pages { background: #e2e9ed; padding: 5%; border-radius: 0 0 12px 12px; }
+#pages:empty::before { content: ""; display: block; aspect-ratio: 17/22; background: white; }
+#pages img { display: block; width: 100%; box-shadow: 0 1px 4px #10233832, 0 8px 20px #10233812; }
+#pages img + img { margin-top: 24px; }
+.ql-toolbar.ql-snow, #editor { border: none; font-family: inherit; height: auto; }
+.ql-toolbar.ql-snow { display: flex; gap: 6px; padding: 11px 15px; flex-wrap: wrap; border-bottom: 1px solid #d9dde0; background: #fbfcfd; }
+.ql-toolbar.ql-snow .ql-formats { margin: 0; }
+.ql-snow .ql-editor { padding: clamp(16px, 2.4vw, 36px); min-height: 32rem; font: 15px/1.48 system-ui, sans-serif; }
+.ql-editor p { margin-bottom: .65em; }
+.ql-snow .ql-editor h1 { font: bold 2.4em/1.1 Georgia, serif; margin-bottom: .3em; }
+.ql-snow .ql-editor h2 { margin: .8em 0 .3em; font-size: 1.3em; letter-spacing: -.03em; }
+.ql-editor li { margin-bottom: .3em; }
+.ql-snow .ql-editor blockquote { border-left: 3px solid #bd431c; padding: 10px 12px; margin: 16px 0; background: #fff1dd; }
+.ql-snow .ql-editor img { display: block; max-width: 100%; height: auto; }
+.ql-snow .ql-editor a { overflow-wrap: anywhere; }
+.note { margin: 22px 0; }
+summary { font-weight: 650; }
+details { max-width: 720px; }
+details p { margin-top: 12px; }
+pre { overflow-x: auto; padding: 16px; background: #142540; color: white; border-radius: 8px; }
+#message:not(:empty) { padding: 12px; margin-bottom: 12px; color: #812107; background: #ffebdb; overflow-wrap: anywhere; }
+footer { color: #41556a; border-top: 1px solid #d0d4d7; padding: 20px 0 26px; flex-wrap: wrap; }
+footer span { margin-right: auto; }
+@media (max-width: 850px) {
+  .workspace { grid-template-columns: 1fr; }
+  .intro { flex-wrap: wrap; }
+  .bar { padding: 10px 12px; gap: 4px; }
+  .actions button { padding: 8px 6px; font-size: 13px; }
+  .primary { width: 100%; }
+  nav { gap: 12px; font-size: 13px; }
+  .brand { font-size: 18px; }
+  .ql-toolbar.ql-snow { padding: 10px; }
+  .ql-snow .ql-tooltip { max-width: calc(100vw - 34px); white-space: normal; }
+  .ql-snow .ql-tooltip input[type=text] { max-width: 38vw; }
+}
+@media (max-width: 360px) {
+  header, .bar { flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+}

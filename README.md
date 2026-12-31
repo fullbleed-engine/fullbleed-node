@@ -8,6 +8,7 @@ compiled to WebAssembly and four font faces. MIT licensed.
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
 [Browser download](#download-an-element-as-a-pdf) ·
 [Chart.js](#export-a-chartjs-dashboard) ·
+[Quill](#export-quill-to-pdf) ·
 [Examples](#examples-by-task) ·
 [API](#api) ·
 [CSS coverage](https://docs.fullbleed.dev/css-coverage/)
@@ -109,6 +110,10 @@ For plain HTML, add `data-fullbleed-copy-canvas` to the npm script's print butto
 [Chart.js example, Angular options and size limits](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#export-a-chartjs-dashboard)
 
 ## Export Quill to PDF
+
+[Try the editor](https://fullbleed-engine.github.io/fullbleed-node/quill/) ·
+[Download the TypeScript starter](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.26.0/quill-starter.zip) ·
+[See the printed handout](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.26.0/paper-planets.pdf)
 
 Pass a Quill instance to print its current contents from a button.
 
