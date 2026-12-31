@@ -22,7 +22,8 @@ It is unavailable on n8n Cloud. It has no n8n review or endorsement.
    image. Open [localhost:5678](http://localhost:5678) and finish local setup.
    This demo binds only to loopback and disables secure cookies for local HTTP.
    Keep it off public networks.
-3. In a new workflow select **Import from File** and open `workflows/invoice.json`.
+3. In a new workflow, choose **Import** then **From file** in the workflow
+   menu. Open `workflows/invoice.json`. Skip the optional connector prompt.
    Run the workflow. Select **Fullbleed PDF**, then open the **Binary** tab
    and download `data`. The total on `HP-1042.pdf` is **$434.50**.
 4. Open **Sample data**. Change the first quantity from 12 to 2, run the

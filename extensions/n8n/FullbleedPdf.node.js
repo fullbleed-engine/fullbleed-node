@@ -52,7 +52,7 @@ class FullbleedPdf {
   description = {
     displayName: 'Fullbleed PDF',
     name: 'fullbleedPdf',
-    icon: 'file:fullbleed.svg',
+    icon: 'file:icons/fullbleed.svg',
     group: ['transform'],
     version: 1,
     description: 'Create a local PDF attachment from HTML, Markdown or invoice JSON',
