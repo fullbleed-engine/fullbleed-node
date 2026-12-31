@@ -1,0 +1,93 @@
+{
+  "name": "Fullbleed PDF - Invoice from JSON",
+  "active": false,
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "edit",
+      "name": "Sample data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"invoice\": {\n    \"seller\": \"Hemlock Paper Co.\",\n    \"customer\": \"Tidewater Field Station\",\n    \"number\": \"HP-1042\",\n    \"date\": \"2026-10-19\",\n    \"currency\": \"USD\",\n    \"items\": [\n      {\n        \"description\": \"Waterproof field journal\",\n        \"quantity\": 12,\n        \"unitPrice\": \"18.50\"\n      },\n      {\n        \"description\": \"Coastal trail map set\",\n        \"quantity\": 4,\n        \"unitPrice\": \"23.25\"\n      },\n      {\n        \"description\": \"Archival pencil kit\",\n        \"quantity\": 6,\n        \"unitPrice\": \"9.00\"\n      },\n      {\n        \"description\": \"Field sketch folio\",\n        \"quantity\": 2,\n        \"unitPrice\": \"32.75\"\n      }\n    ]\n  },\n  \"fileName\": \"HP-1042.pdf\"\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "export",
+      "name": "Fullbleed PDF",
+      "type": "CUSTOM.fullbleedPdf",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "format": "invoice",
+        "field": "data",
+        "paper": "A4",
+        "css": "",
+        "fileName": "={{ $json.fileName }}",
+        "invoice": "={{ $json.invoice }}"
+      }
+    },
+    {
+      "id": "instructions",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -220
+      ],
+      "parameters": {
+        "width": 670,
+        "height": 170,
+        "color": 4,
+        "content": "## Invoice from JSON\nRun the workflow, select **Fullbleed PDF**, then download **data** from the Binary tab. Edit **Sample data** and run it again. Connect an upload or email node only when ready to share the PDF."
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample data": {
+      "main": [
+        [
+          {
+            "node": "Fullbleed PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

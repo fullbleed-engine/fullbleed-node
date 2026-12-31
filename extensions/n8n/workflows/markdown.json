@@ -1,0 +1,93 @@
+{
+  "name": "Fullbleed PDF - Report from Markdown",
+  "active": false,
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "edit",
+      "name": "Sample data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"output\": \"# Shoreline survey\\n\\n**North inlet** · 19 October 2026\\n\\n## Morning observations\\n\\nTeams walked three sections of the foreshore, covering **12.4 km** before high tide. The eastern path reopened at 10:30.\\n\\n| Station | Distance | Samples |\\n| --- | ---: | ---: |\\n| Breakwater | 3.2 km | 8 |\\n| East spit | 5.6 km | 14 |\\n| Dunes | 3.6 km | 9 |\\n\\n## Next visit\\n\\n- Return the marked samples to the field station.\\n- Photograph the new sandbar from the east viewpoint.\\n- Bring a replacement marker for plot 17.\\n\\n*Field notes from a fictional survey.*\\n\",\n  \"fileName\": \"survey.pdf\"\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "export",
+      "name": "Fullbleed PDF",
+      "type": "CUSTOM.fullbleedPdf",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "format": "markdown",
+        "field": "data",
+        "paper": "Letter",
+        "css": "",
+        "fileName": "={{ $json.fileName }}",
+        "markdown": "={{ $json.output }}"
+      }
+    },
+    {
+      "id": "instructions",
+      "name": "Try the example",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -220
+      ],
+      "parameters": {
+        "width": 670,
+        "height": 170,
+        "color": 4,
+        "content": "## Report from Markdown\nRun the workflow, select **Fullbleed PDF**, then download **data** from the Binary tab. Edit **Sample data** and run it again. Connect an upload or email node only when ready to share the PDF."
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample data": {
+      "main": [
+        [
+          {
+            "node": "Fullbleed PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

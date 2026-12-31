@@ -128,6 +128,10 @@ The formatter reads Tiptap JSON without an editor installation.
 
 ## Examples by task
 
+[Generate PDF attachments in self-hosted n8n](https://github.com/fullbleed-engine/fullbleed-node/tree/main/extensions/n8n).
+Import a workflow for invoices, Markdown reports or HTML workshop passes. The
+node runs on your n8n host and returns one binary file per input item.
+
 [Compare two PDFs](https://fullbleed-engine.github.io/fullbleed-node/compare/) in
 your browser. Highlight changes, check a print stylesheet against an approved
 PDF and download a visual report. [Run the example locally](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/compare).

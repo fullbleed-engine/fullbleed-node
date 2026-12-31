@@ -1,0 +1,21 @@
+# Disposable local learning instance. Use a new volume for this example.
+services:
+  n8n:
+    image: n8nio/n8n:3.7.8@sha256:17c429f174cac6406a9a6167323bbe1e27716df09cab6e170cfba20384d2ebce
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      N8N_CUSTOM_EXTENSIONS: /opt/n8n-custom
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
+    volumes:
+      - ./fullbleed:/opt/n8n-custom:ro
+      - sample_data:/home/node/.n8n
+volumes:
+  sample_data:
