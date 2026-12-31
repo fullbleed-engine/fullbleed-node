@@ -21,8 +21,13 @@ for (const name of packages) {
     },
   });
 }
-for (const file of ['FullbleedPdf.node.js', 'invoice.cjs', 'fullbleed.svg', 'LICENSE']) {
+mkdirSync(join(dest, 'icons'));
+for (const file of ['FullbleedPdf.node.js', 'invoice.cjs', 'icons/fullbleed.svg', 'LICENSE']) {
   copyFileSync(join(__dirname, file), join(dest, file));
 }
-assert.equal(new (require(join(dest, 'FullbleedPdf.node.js')).FullbleedPdf)().description.name, 'fullbleedPdf');
+const { description } = new (require(join(dest, 'FullbleedPdf.node.js')).FullbleedPdf)();
+assert.equal(description.name, 'fullbleedPdf');
+// n8n's icon route requires a directory between the package name and the SVG.
+assert.match(description.icon, /^file:icons\/[a-zA-Z0-9_-]+\.svg$/);
+assert.ok(lstatSync(join(dest, description.icon.slice('file:'.length))).isFile());
 console.log('Built dist/fullbleed with Fullbleed', lock['node_modules/fullbleed'].version);

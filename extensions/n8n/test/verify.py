@@ -86,7 +86,7 @@ def kit_files():
 
 def pack(archive):
     files = kit_files()
-    for path in ('fullbleed/FullbleedPdf.node.js', 'fullbleed/fullbleed.svg', 'fullbleed/invoice.cjs',
+    for path in ('fullbleed/FullbleedPdf.node.js', 'fullbleed/icons/fullbleed.svg', 'fullbleed/invoice.cjs',
                  'fullbleed/node_modules/fullbleed/dist/THIRD_PARTY_NOTICES.txt',
                  'fullbleed/node_modules/fullbleed/dist/MARKDOWN_NOTICES.txt',
                  'fullbleed/node_modules/@bjorn3/browser_wasi_shim/LICENSE-MIT'):
