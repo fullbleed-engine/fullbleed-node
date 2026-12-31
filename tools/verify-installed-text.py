@@ -41,6 +41,32 @@ for i in range(43):
     cents = (i + 7) * (i % 7 + 4) * 125
     assert f"{sku} {product} {i + 7} ${cents / 100:.2f}" in " ".join(pages[:2])
     assert f"{sku} D{200 + i} SO-{2000 + i} {carrier}" in " ".join(pages[2:])
+# A separate newline operation right-aligns both marked runs in the packed Quill export.
+quill_pdf = root / "quill/quill.pdf"
+assert hashlib.sha256(quill_pdf.read_bytes()).hexdigest() == packed["quill"]["pdf"]
+front, back = PdfReader(quill_pdf).pages
+positions = {}
+
+
+def record_position(text, cm, tm, font, size):
+    if text.strip() in ("Session", "04", "Paper planets"):
+        positions[text.strip()] = (float(tm[4]), float(tm[5]), float(size))
+
+
+studio = " ".join(front.extract_text(visitor_text=record_position).split())
+assert studio.startswith("Saturday studio Session 04 Paper planets / Family workshop")
+assert "1. Trace a circle 2. Cut along the line" in studio
+assert studio.endswith("Keep the scraps for stars. 1 / 2")
+assert abs(float(front.mediabox.width) - 612) < .1
+sx, sy, ss = positions["Session"]
+nx, ny, ns = positions["04"]
+assert 470 < sx < nx < 546 and abs(sy - ny) < .1 and ss == ns == 15, positions
+assert 50 < positions["Paper planets"][0] < 59, positions
+assert " ".join(back.extract_text().split()) == "Print desk [x] Paper ready [ ] Count copies Use < 20 sheets 2 / 2"
+for index in range(2):
+    image = quill_pdf.with_name(f"quill-{index + 1}.png")
+    assert hashlib.sha256(image.read_bytes()).hexdigest() == packed["quill"]["previews"][index]
+
 # A saved Tiptap draft must keep authored numbering and split at the requested break.
 editor = root / "tiptap/editor.pdf"
 assert hashlib.sha256(editor.read_bytes()).hexdigest() == packed["tiptap"]["pdf"]

@@ -1,7 +1,7 @@
 # Fullbleed for Node.js, browsers, and Cloudflare Workers
 
 Generate PDFs with selectable text and optional PNG previews from HTML and CSS,
-components, Tiptap JSON, Markdown with optional TeX equations or data. Fullbleed runs locally with a bundled Rust engine
+components, Quill Delta, Tiptap JSON, Markdown with optional TeX equations or data. Fullbleed runs locally with a bundled Rust engine
 compiled to WebAssembly and four font faces. MIT licensed.
 
 [Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
@@ -107,6 +107,21 @@ the surrounding HTML. For React, use `<PdfDownloadButton targetRef={report} copy
 For plain HTML, add `data-fullbleed-copy-canvas` to the npm script's print button.
 
 [Chart.js example, Angular options and size limits](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/browser.md#export-a-chartjs-dashboard)
+
+## Export Quill to PDF
+
+Pass a Quill instance to print its current contents from a button.
+
+```javascript
+import { downloadQuillPdf } from 'fullbleed/quill';
+
+await downloadQuillPdf(quill, { fileName: 'workshop.pdf', theme: 'studio' });
+```
+
+In Node.js, pass the saved result of `quill.getContents()` to
+`renderPdf(prepareQuill(delta))`. The formatter reads headings, lists,
+checklists, line alignment and images without loading Quill on the server.
+[Node.js example, print styles and supported Delta formats](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/quill.md)
 
 ## Export Tiptap to PDF
 
@@ -785,6 +800,9 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.26.0 adds [Quill PDF export](#export-quill-to-pdf) for editor instances
+and saved Deltas in Node.js and browsers.
 
 Version 0.25.0 adds [canvas export](#export-a-chartjs-dashboard) for
 browser downloads, React and Angular. Canvas capture is off by default.
