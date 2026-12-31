@@ -182,10 +182,20 @@ const api = createGrid<Lot>(el('grid'), {
   onFirstDataRendered: refresh, onModelUpdated: refresh, onSelectionChanged: refresh,
   onPaginationChanged: refresh, onDisplayedColumnsChanged: refresh, onColumnMoved: refresh,
 });
-route.onchange = find.oninput = () => api.onFilterChanged();
-prices.onchange = () => api.setColumnsVisible(['total'], prices.checked);
-prev.onclick = () => api.paginationGoToPreviousPage();
-next.onclick = () => api.paginationGoToNextPage();
+
+// Grid callbacks can arrive after the control event. Invalidate the previous
+// PDF in the same turn, before the user can download it with stale prices or rows.
+function changeGrid(action: () => void) {
+  return () => {
+    refresh();
+    action();
+  };
+}
+
+route.onchange = find.oninput = changeGrid(() => api.onFilterChanged());
+prices.onchange = changeGrid(() => api.setColumnsVisible(['total'], prices.checked));
+prev.onclick = changeGrid(() => api.paginationGoToPreviousPage());
+next.onclick = changeGrid(() => api.paginationGoToNextPage());
 back.onclick = () => show(page - 1);
 forward.onclick = () => show(page + 1);
 document.querySelectorAll<HTMLInputElement>('input[name=scope]').forEach(radio => radio.onchange = refresh);
