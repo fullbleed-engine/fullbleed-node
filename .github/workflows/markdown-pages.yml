@@ -12,6 +12,7 @@ on:
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/tiptap/**'
+      - 'examples/quill/**'
       - 'examples/chartjs/**'
       - 'examples/docx/**'
       - 'examples/xlsx/**'
@@ -70,6 +71,7 @@ jobs:
           npm ci --prefix examples/angular --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/estimate --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/tiptap --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/quill --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/chartjs --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/docx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
@@ -101,6 +103,13 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: fullbleed==2.5.53
           python examples/photos/verify.py
+      - name: Export Quill to PDF and replay the saved Delta in Node
+        run: |
+          npm run build --prefix examples/quill
+          test ! -e examples/markdown/output/site/quill
+          cp -R examples/quill/dist examples/markdown/output/site/quill
+          python examples/quill/hosted.py --browser chrome
+          python examples/quill/hosted.py --browser chrome --mobile
       - name: Print a React Tiptap draft and reproduce a saved edit in Node
         run: |
           npm run build --prefix examples/tiptap -- --mode hosted
@@ -160,8 +169,10 @@ jobs:
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
           python examples/tiptap/verify.py --browser firefox
+          python examples/quill/hosted.py --browser firefox
           python examples/chartjs/verify.py --browser firefox
           python examples/tiptap/verify.py --browser webkit
+          python examples/quill/hosted.py --browser webkit
           python examples/chartjs/verify.py --browser webkit
           python examples/docx/verify.py --browser firefox --skip-projects
           python examples/docx/verify.py --browser webkit --skip-projects

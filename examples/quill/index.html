@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Edit a Quill document or open saved Delta JSON. Preview and download a searchable PDF locally. Get the browser and Node.js example with source.">
+  <link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/quill/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23132842'/%3E%3Cpath fill='%23ff925d' d='M7 5h12l6 6v16H7z'/%3E%3Cpath fill='white' d='M19 5v6h6zM11 15h10v2H11zM11 20h6v2h-6z'/%3E%3C/svg%3E">
+  <title>Quill to PDF · A local Delta editor | Fullbleed</title>
+</head>
+<body>
+  <header>
+    <a class="brand" href="https://fullbleed.dev/">
+      <svg aria-hidden="true" width="27" height="29" viewBox="0 0 28 30"><path fill="#f47847" d="M2 2h15l9 8v18H2z"/><path fill="#142540" d="M17 2v8h9zM7 14h14v2H7zM7 20h9v2H7z"/></svg>
+      Fullbleed
+    </a>
+    <nav aria-label="Developer resources">
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/quill.md">API guide</a>
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.26.0/quill-starter.zip">Starter ZIP</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Quill to PDF</h1>
+        <p>Edit the workshop sheet or open a Quill Delta. Your draft stays in this tab.</p>
+      </div>
+      <button class="primary" id="download" disabled>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 1v10m-5-5 5 5 5-5M2 12v4h14v-4"/></svg>
+        Download PDF
+      </button>
+    </section>
+    <p id="message" role="alert"></p>
+    <div class="workspace">
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="bar">
+          <h2 id="draft-title">Draft</h2>
+          <div class="actions">
+            <input type="file" id="file" accept=".json,application/json" hidden>
+            <button id="open">Open JSON</button>
+            <button id="save">Save JSON</button>
+            <button id="reset">Reset</button>
+          </div>
+        </div>
+        <div id="editor"></div>
+      </section>
+      <section class="proof" aria-labelledby="proof-title">
+        <div class="bar">
+          <h2 id="proof-title">Print preview</h2>
+          <span id="status" role="status">Preparing…</span>
+        </div>
+        <div id="pages"></div>
+      </section>
+    </div>
+    <div class="note">
+      <details>
+        <summary>How do I use this in my app?</summary>
+        <p>Install <code>fullbleed</code>. With your Quill instance, run this on a button click.</p>
+        <pre><code>import { downloadQuillPdf } from 'fullbleed/quill';
+
+await downloadQuillPdf(quill, {
+  fileName: 'handout.pdf',
+  theme: 'studio',
+  paper: 'Letter',
+});</code></pre>
+        <p>For Node.js, save the JSON above and run <code>node print.mjs draft.json</code> in the installed starter. The example shares the settings in <code>layout.js</code> between the browser and Node.js.</p>
+        <p>This editor supports a subset of Quill formats, embedded PNG and JPEG images, and up to 12 pages. Open a complete document ending in a newline. It cannot replay individual edits, load remote images or run custom embeds. Save your JSON before closing the tab.</p>
+      </details>
+    </div>
+  </main>
+  <footer><span>Quill 2 · Fullbleed 0.26.0</span><a href="./licenses.txt">Licenses</a><a id="notices">Font and engine notices</a></footer>
+  <script type="module" src="./editor.ts"></script>
+</body>
+</html>

@@ -8,6 +8,21 @@ Fullbleed package and the saved data. Quill and a DOM are optional there.
 npm install fullbleed
 ```
 
+## Try one edit in both places
+
+[Open the workshop sheet](https://fullbleed-engine.github.io/fullbleed-node/quill/). Change **Paper planets**
+to **Lunar studio**, choose **Download PDF**, then **Save JSON**. Unzip
+the [starter](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.26.0/quill-starter.zip),
+copy `draft.json` into its folder and use Node.js 22.12 or later.
+
+```sh
+npm ci --ignore-scripts
+node print.mjs draft.json
+```
+
+Compare `output/handout.pdf` with the browser download. The two paths
+share `layout.js`. Use `npm run dev` to run the editor locally.
+
 ## Download from an editor
 
 Add a button outside the editor and include an element for status messages.
