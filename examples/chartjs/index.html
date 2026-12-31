@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paste two columns of daily counts into a Chart.js dashboard. Download a US Letter PDF with a chart, a searchable table and a weekly summary. Runs locally.">
+  <title>Weekly report maker · Chart.js to PDF with Fullbleed</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./screen.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div><img width="30" height="30" src="./mark.svg" alt=""><strong>Fullbleed</strong><span> / &nbsp; Chart.js</span></div>
+    <nav aria-label="Report actions">
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/chartjs" id="source">Get code</a>
+      <button type="button" id="save" disabled>Download PDF</button>
+    </nav>
+  </header>
+  <main>
+    <aside>
+      <div class="overline">CHART.JS TO PDF</div>
+      <h1>Weekly report</h1>
+      <p id="paste">Paste seven rows and two columns from a spreadsheet into any count field, or edit each day below.</p>
+      <details>
+        <summary>Report details</summary>
+        <label>Name<input id="name" maxlength="24" autocomplete="off" required></label>
+        <label>Title<input id="title" maxlength="25" autocomplete="off" required></label>
+        <label>Week starting<input id="start" type="date" min="1900-01-01" max="2099-12-31" required></label>
+        <div class="pair">
+          <label>First series<input id="first" maxlength="8" autocomplete="off" required></label>
+          <label>Second series<input id="second" maxlength="8" autocomplete="off" required></label>
+        </div>
+      </details>
+      <fieldset aria-describedby="paste">
+        <legend>Daily counts</legend>
+        <div class="labels"><span>Day</span><span id="left"></span><span id="right"></span></div>
+        <div id="counts"></div>
+      </fieldset>
+      <div class="controls">
+        <button id="reset" type="button">Reset sample</button>
+        <button id="clear" type="button">Zero counts</button>
+      </div>
+      <output id="status" role="status"></output>
+      <p class="note">Your data stays in this tab. Refreshing clears your changes. <a id="guide" href="https://github.com/fullbleed-engine/fullbleed-node/blob/v0.25.0/docs/browser.md#export-a-chartjs-dashboard">Read the guide</a></p>
+      <a class="small" id="licenses">Fullbleed notices</a> · <a class="small" href="./licenses.txt">Other licenses</a>
+    </aside>
+    <div class="paper">
+      <article id="report">
+        <div class="mast"><strong id="company"></strong><span>WEEKLY REPORT</span></div>
+        <section class="headline">
+          <div class="kicker" id="range"></div>
+          <h2 id="headline"></h2>
+        </section>
+        <div class="summary">
+          <div class="lead"><div class="label">Weekly total</div><strong id="total"></strong></div>
+          <div><div class="label">Daily average</div><strong id="average"></strong></div>
+          <div><div class="label">Busiest day</div><strong id="peak"></strong></div>
+        </div>
+        <section class="figure">
+          <div class="heading">
+            <h3>Daily comparison</h3>
+            <div class="key"><i></i> <span id="a"></span> <i class="city"></i> <span id="b"></span></div>
+          </div>
+          <canvas width="616" height="188" class="plot" aria-label="Stacked daily totals. Values are in the table below."></canvas>
+          <table>
+            <thead><tr id="days"></tr></thead>
+            <tbody id="series"></tbody>
+          </table>
+        </section>
+        <section class="reading">
+          <div class="kicker">WEEK IN REVIEW</div>
+          <p id="insight"></p>
+        </section>
+        <footer><span id="caption"></span><strong>01 &nbsp; / &nbsp; 01</strong></footer>
+      </article>
+    </div>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

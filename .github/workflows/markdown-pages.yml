@@ -12,6 +12,7 @@ on:
       - 'examples/photos/**'
       - 'examples/csv/**'
       - 'examples/tiptap/**'
+      - 'examples/chartjs/**'
       - 'examples/docx/**'
       - 'examples/xlsx/**'
       - 'examples/labels/**'
@@ -68,6 +69,7 @@ jobs:
           npm ci --prefix examples/angular --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/estimate --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/tiptap --ignore-scripts --no-audit --no-fund
+          npm ci --prefix examples/chartjs --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/docx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/xlsx --ignore-scripts --no-audit --no-fund
           npm ci --prefix examples/table --ignore-scripts --no-audit --no-fund
@@ -102,6 +104,12 @@ jobs:
           npm run build --prefix examples/tiptap -- --mode hosted
           (cd examples/tiptap && node publish.mjs)
           python examples/tiptap/verify.py --browser chrome
+      - name: Paste weekly counts and check the PDF chart, searchable values and starter ZIP
+        run: |
+          npm test --prefix examples/chartjs
+          npm run build --prefix examples/chartjs -- --mode hosted
+          (cd examples/chartjs && node publish.mjs)
+          python examples/chartjs/verify.py --browser chrome
       - name: Print Word drafts locally and reproduce DOCX downloads in Node
         run: |
           node --test examples/docx/docx.test.mjs
@@ -150,7 +158,9 @@ jobs:
           python examples/button/check_button.py --browser firefox
           python examples/button/check_button.py --browser webkit
           python examples/tiptap/verify.py --browser firefox
+          python examples/chartjs/verify.py --browser firefox
           python examples/tiptap/verify.py --browser webkit
+          python examples/chartjs/verify.py --browser webkit
           python examples/docx/verify.py --browser firefox --skip-projects
           python examples/docx/verify.py --browser webkit --skip-projects
           python examples/xlsx/verify.py --browser firefox
