@@ -98,8 +98,26 @@ def check(browser, address, out, archive, probe=None):
         selected = page.locator('label').filter(has_text='Selected')
         status = page.locator('#message')
 
+        # Observe the state at the end of each event, before deferred grid callbacks.
+        page.evaluate('''() => {
+            for (const [id, event] of [['prices', 'change'], ['route', 'change'],
+                                       ['find', 'input'], ['prev', 'click'], ['next', 'click']]) {
+                document.getElementById(id).addEventListener(event, () => {
+                    if (document.querySelector('#save[href], #preview[src]') ||
+                        document.getElementById('save').getAttribute('aria-disabled') !== 'true') {
+                        throw new Error('Stale PDF after ' + id);
+                    }
+                });
+            }
+        }''')
+        last_pdf = None
+
         def ready():
+            nonlocal last_pdf
+            if last_pdf:
+                expect(save).not_to_have_attribute('href', last_pdf, timeout=45000)
             expect(save).to_have_attribute('href', re.compile('^blob:'), timeout=45000)
+            last_pdf = save.get_attribute('href')
             page.locator('#preview').evaluate('img => img.decode()')
 
         def read(label, lots, prices=True):
