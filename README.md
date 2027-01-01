@@ -202,6 +202,11 @@ The React project starts with a typed component invoice and editable line items;
 the JavaScript project includes HTML/CSS templates. Preview the result and
 download a PDF. Each starter also includes a ZIP for local development.
 
+**Using SvelteKit?** [Create a personal print fair program](https://fullbleed-engine.github.io/fullbleed-node/svelte/)
+or [get the starter ZIP](https://fullbleed-engine.github.io/fullbleed-node/svelte/fullbleed-sveltekit.zip).
+One [Svelte 5 component](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/svelte)
+and its print CSS drive the browser preview, the PDF download and a Node endpoint.
+
 Using Vue? The [Vue and TypeScript starter](examples/vue) includes editable
 templates, automatic previews, downloads, and a reusable `usePdfPreview` composable.
 
