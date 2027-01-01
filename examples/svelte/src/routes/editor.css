@@ -1,0 +1,95 @@
+/* Screen styles only. The PDF has its own shared stylesheet. */
+* { box-sizing: border-box }
+.document-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+:root { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #19191f; background: #faf9f5 }
+body, fieldset, h1, p { margin: 0 }
+a, button, input, label { -webkit-tap-highlight-color: transparent }
+a, button { font: inherit; color: inherit; text-underline-offset: 3px }
+button, input { font: inherit }
+button, a, input[type=radio], .slot label { cursor: pointer }
+button, fieldset, legend { padding: 0; border: 0; background: none; min-width: 0 }
+:focus-visible { outline: 3px solid #077082; outline-offset: 3px }
+header, footer, main { width: min(1100px, 92%); margin: auto }
+header, footer, nav, .brand, .topline, .starter, .actions, .primary, .secondary,
+.personal, .caption { display: flex; align-items: center }
+header, footer, .caption, .topline { justify-content: space-between }
+header { min-height: 74px; border-bottom: 1px solid #d6d5ce }
+.brand { font-size: 21px; font-weight: 750; gap: 9px; text-decoration: none; letter-spacing: -.8px }
+.framework { color: #58575f; margin-left: 16px; padding-left: 16px; border-left: 1px solid #c7c5c0 }
+nav { margin-left: auto; gap: 25px; font-size: 14px; font-weight: 600 }
+.starter { border: 1px solid #19191f; padding: 10px 15px; text-decoration: none; border-radius: 7px }
+.starter:hover { background: #19191f; color: white }
+main { --ink: #2424bb; --tint: #efeeff; --mat: #deddf0; display: grid;
+  grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(30px, 5vw, 86px); padding: 40px 0 }
+main.red { --ink: #b72d14; --tint: #ffece3; --mat: #f5dbd2 }
+.topline, .caption, legend { font: 600 12px/1.4 ui-monospace, "Cascadia Mono", monospace; letter-spacing: .055em }
+.topline, h1 span, .error { color: var(--ink) }
+i { margin-inline: 4px }
+.reset { text-decoration: underline; font: 14px Arial, sans-serif; text-underline-offset: 3px; color: #55545b }
+h1 { font-size: clamp(36px, 4.25vw, 52px); letter-spacing: -.065em; line-height: 1.08; margin: 14px 0 }
+.intro { line-height: 1.5; color: #53525b; font-size: 17px; max-width: 42ch }
+.personal { margin: 26px 0; gap: 26px; align-items: flex-start }
+.personal label[for], .personal legend { font: 600 14px Arial, sans-serif; letter-spacing: normal }
+.personal label[for] { flex: 1; min-width: 0 }
+#name { font: 17px Arial, sans-serif; padding: 0 14px; width: 100%; background: white;
+  margin-top: 8px; height: 46px; display: block; border: 1px solid #b9b8b6; border-radius: 7px }
+.inks input { appearance: none; height: 32px; width: 32px; margin: 15px 5px 0;
+  background: #2424bb; border-radius: 50%; vertical-align: top }
+.inks .red input { background: #bf3217; margin-left: 11px }
+.inks input:checked { box-shadow: 0 0 0 3px #faf9f5, 0 0 0 5px #202020 }
+.inks input:focus-visible { outline-offset: 7px }
+.choices { display: grid; gap: 14px; margin-bottom: 26px }
+.slot legend { margin-bottom: 6px; color: #53525b }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.slot label { display: flex; align-items: center; gap: 9px; line-height: 1.3; padding: 11px;
+  background: white; border: 1px solid #cdccc8; min-height: 45px; border-radius: 7px; font-size: 15px }
+.slot label:hover { border-color: var(--ink) }
+.slot input { margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--ink) }
+.slot label:has(:checked) { background: var(--tint); color: var(--ink); border-color: var(--ink); font-weight: 600 }
+.actions { gap: 10px; font-size: 15px; font-weight: 600 }
+.primary, .secondary { min-height: 50px; justify-content: center; text-decoration: none; text-align: center;
+  padding: 10px; gap: 12px; flex: 1; border-radius: 7px; border: 1px solid var(--ink) }
+.primary { background: var(--ink); color: white }
+.secondary { color: var(--ink) }
+.primary:hover, .secondary:hover { background: #19191f; color: white; border-color: #19191f }
+button:disabled { opacity: .55; cursor: wait }
+.jump { display: none }
+#status { margin-top: 11px; color: #585860; font-size: 14px; line-height: 1.4; min-height: 1.4em }
+#status.error { color: #a32914 }
+.mat { display: grid; place-items: center; background-color: var(--mat);
+  background-image: radial-gradient(#24243324 .8px, transparent .9px); background-size: 6px 6px;
+  border-radius: 12px; padding: 8.5% 0 }
+.paper { width: 80%; aspect-ratio: 148/210; box-shadow: 1px 3px 5px #2019341c, 3px 16px 26px #20193420;
+  display: grid; place-items: center; background: white }
+.paper.pending { opacity: .64 }
+.paper img { width: 100%; display: block }
+.caption { color: #55545b; font-size: 11px; margin-top: 12px }
+footer { color: #53525b; font-size: 14px; padding: 24px 0; border-top: 1px solid #d6d5ce }
+@media (min-width: 851px) and (max-width: 1025px) {
+  main { grid-template-columns: 1.08fr 1fr; gap: 28px }
+  .slot label { font-size: 14px; padding: 9px 7px }
+}
+@media (max-width: 850px) {
+  main { grid-template-columns: 100%; max-width: 550px; padding: 30px 0 }
+  .jump { display: block; padding: 12px }
+}
+@media (max-width: 570px) {
+  .framework { display: none }
+  header { min-height: 64px }
+  .brand { gap: 6px; font-size: 18px }
+  .brand svg { width: 23px }
+  nav { gap: 14px; font-size: 13px }
+  .starter { padding: 9px }
+  .intro { font-size: 16px }
+  .personal { gap: 16px; margin: 21px 0 }
+  h1 { font-size: min(9.35vw, 42px) }
+  .slot label { font-size: 14px; padding: 9px; gap: 6px }
+  .pair { gap: 7px }
+  .actions, #status, footer { font-size: 13px }
+  footer { flex-wrap: wrap; gap: 12px }
+}
+@media (max-width: 355px) {
+  nav { font-size: 12px; gap: 8px }
+  .starter { padding: 6px }
+  .brand svg { display: none }
+}

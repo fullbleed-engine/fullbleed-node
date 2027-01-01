@@ -1,0 +1,31 @@
+{
+  "name": "fullbleed-sveltekit",
+  "version": "1.0.0",
+  "description": "Build a print fair program in Svelte 5 and download the same design in a browser or a SvelteKit endpoint.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node start.mjs",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --experimental-strip-types --test tests/program.test.mjs"
+  },
+  "dependencies": {
+    "fullbleed": "0.27.0"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "6.0.9",
+    "@sveltejs/kit": "3.7.1",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@types/node": "26.6.12",
+    "svelte": "5.64.0",
+    "svelte-check": "4.8.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.6"
+  }
+}

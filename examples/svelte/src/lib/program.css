@@ -1,0 +1,23 @@
+@page { size: A5; margin: 10mm }
+body { margin: 0; font: 10pt/1.25 Inter; color: #181826 }
+h1, h2, p { margin: 0 }
+table { width: 100%; border-collapse: collapse; table-layout: fixed }
+th, td { text-align: left; vertical-align: top; padding: 0 }
+.right { text-align: right }
+.blue .edition, .blue h1, .blue .year, .blue th { color: #2424bb }
+.red .edition, .red h1, .red .year, .red th { color: #bf3217 }
+.edition, .kicker { font-size: 8pt; font-weight: bold; letter-spacing: 0.7pt }
+.edition td { width: 33.33% }
+.masthead { margin: 3mm 0 2mm }
+h1, .year { font: normal 62pt/1 "Bebas Neue" }
+.year { width: 25% }
+.poster { display: block; width: 128mm; height: 47.79mm }
+.kicker { margin-top: 6mm }
+h2 { font: normal 20pt/1.15 "DM Serif Display"; margin: 1mm 0 6mm; overflow-wrap: anywhere }
+.sessions { border-bottom: 1.5pt solid #181826 }
+.sessions th, .sessions td { padding: 3.9mm 0; border-top: 0.7pt solid #b0b0bd; font-weight: bold }
+.sessions th { width: 20%; font-size: 12pt }
+.sessions td { font-size: 11pt }
+.sessions .room { width: 26%; font-size: 9pt }
+.sessions p { margin-top: 0.6mm; color: #555561; font-size: 8.5pt; font-weight: normal }
+.footer { margin-top: 4mm; font-size: 8.5pt }
