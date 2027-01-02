@@ -37,6 +37,7 @@ button.primary:enabled:hover { background: #3728ac; color: white }
 h1 { font-size: clamp(27px, 4vw, 35px); letter-spacing: -.05em; line-height: 1.16; font-weight: 720 }
 #sample { color: #484095; background: #e9e7fc; padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 620 }
 .actions { margin-left: auto; gap: 15px }
+.prompt { color: var(--muted); font-size: 13px; font-weight: 600 }
 .inputs, .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px }
 .slot {
   padding: 15px 17px; background: white; border: 1px solid var(--line);
@@ -54,9 +55,9 @@ h1 { font-size: clamp(27px, 4vw, 35px); letter-spacing: -.05em; line-height: 1.1
 .file h2 span { font-weight: 440 }
 .file p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 630; font-size: 15px }
 .status { justify-content: space-between; padding: 13px 0; color: var(--muted); font-size: 13px }
-#message { font-size: 14px; color: #252336; font-weight: 650 }
+#message { margin-right: auto; font-size: 14px; color: #252336; font-weight: 650 }
 select { font-size: 12px; padding: 7px; color: #35344a }
-#tolerance { margin-left: 5px }
+#pairing, #tolerance { margin-left: 5px }
 #workspace { display: grid; grid-template-columns: 175px minmax(0,1fr); gap: 16px; align-items: start }
 #pages { padding: 2px; list-style: none; display: grid; gap: 9px; max-height: 76vh; overflow: auto }
 #pages button {
@@ -150,7 +151,10 @@ textarea {
   .wordmark { font-size: 17px }
   .wordmark img { width: 24px; height: 24px }
   nav button.link, .actions button { font-size: 12px }
-  .actions { gap: 9px }
+  .actions { width: 100%; gap: 4px 9px }
+  #clear { margin-left: auto }
+  .actions #report { flex: 1 1 51% }
+  .actions #json { padding-inline: 16px }
   .actions button { padding: 8px 5px }
   .actions .primary { padding-inline: 8px }
   .inputs { gap: 7px }
@@ -161,8 +165,9 @@ textarea {
   .slot .pick { flex-grow: 1 }
   #save, #edit { flex: 1 1 auto; padding: 5px 0 }
   .status { gap: 6px; padding: 9px 0; font-size: 12px }
-  #tolerance { padding: 5px }
-  #message { font-size: 13px }
+  #pairing, #tolerance { margin: 3px 0 0; padding: 6px 4px; display: block; width: 100% }
+  .status label { flex: 1 1 0; min-width: 0 }
+  #message { font-size: 13px; width: 100% }
   #legend { margin-left: 0 }
   #area { margin: 0 }
   #modes { flex: 1 }

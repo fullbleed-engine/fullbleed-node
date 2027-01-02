@@ -31,7 +31,28 @@ function sheet(number, title, content) {
 </section>`;
 }
 
-export function estimate(revised) {
+function proof() {
+  return `<section class="new">
+  <table><tr><td class="brand">Harbor Press</td>
+    <td class="end tag">INSERT &nbsp; / &nbsp; Q-1048</td></tr></table>
+  <div class="rule"><span class="tag">STUDIO OAK &nbsp; / &nbsp; COVER STOCK</span></div>
+  <h1>Color proof</h1>
+  <p>Two inks on uncoated paper &nbsp; / &nbsp; Autumn edition</p>
+  <table style="table-layout:fixed">
+    <tr>
+      <td style="background:#163c34;height:112pt"></td>
+      <td style="background:#e16842"></td>
+      <td style="background:#ebdfc5"></td>
+    </tr>
+    <tr><th style="padding-top:9pt">01 &nbsp; FIR</th>
+      <th style="padding-top:9pt">02 &nbsp; CLAY</th>
+      <th style="padding-top:9pt">03 &nbsp; PAPER</th></tr>
+  </table>
+  <p class="small">Check the physical press proof before approving the print run.</p>
+</section>`;
+}
+
+export function estimate(revised, insert = false) {
   const copies = revised ? 180 : 120;
   const date = revised ? '18 September' : '12 September';
   const price = n => '$' + n.toLocaleString('en-US') + '.00';
@@ -46,6 +67,7 @@ export function estimate(revised) {
   <table class="band"><tr><td class="tag">ESTIMATED TOTAL &nbsp; / &nbsp; USD</td>
     <td class="end amount">${price(total + 80)}</td></tr></table>
   <p class="small">Valid for 30 days. Delivery to the studio is included.</p>`),
+    ...(insert ? [proof()] : []),
     sheet(2, 'Print specifications', `<p>Press notes &nbsp; / &nbsp; Approved materials and finishes</p>
   <table class="lines">
     <tr><th>COMPONENT</th><th>SPECIFICATION</th></tr>
