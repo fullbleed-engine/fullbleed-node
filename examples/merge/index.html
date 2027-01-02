@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merge PDFs online for free · Combine and reorder pages | Fullbleed</title>
+  <meta name="description" content="Combine PDFs, reorder or extract pages and add a clickable table of contents. Preview the result and download it in your browser. No upload or sign-up.">
+  <link rel="canonical" href="https://fullbleed-engine.github.io/fullbleed-node/merge/">
+  <meta property="og:title" content="Merge PDFs with a clickable contents page">
+  <meta property="og:description" content="Reorder documents and pick pages in your browser. Try the field guide or use your own PDFs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fullbleed-engine.github.io/fullbleed-node/merge/">
+  <meta property="og:image" content="https://fullbleed-engine.github.io/fullbleed-node/merge/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="https://docs.fullbleed.dev/tools/"><img src="mark.svg" alt="" width="31" height="31">Fullbleed</a>
+    <nav aria-label="Resources">
+      <a href="https://docs.fullbleed.dev/tools/">All tools</a>
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/merge">Node.js code</a>
+      <a id="zip" href="merge-project.zip" download>Source ZIP ↓</a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Merge PDFs</h1>
+        <p>Choose files, arrange pages and add a clickable table of contents.</p>
+      </div>
+      <div class="actions">
+        <a id="download" class="primary" download="merged.pdf" aria-disabled="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download PDF
+        </a>
+      </div>
+    </div>
+    <noscript>Turn on JavaScript to arrange your files, or download the <a href="sample.pdf">sample PDF</a>.</noscript>
+    <div class="workspace">
+      <section class="panel" aria-label="PDF files and settings">
+        <fieldset id="settings">
+          <input type="file" accept=".pdf,application/pdf" id="files" multiple hidden>
+          <button id="add" type="button" class="drop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v6h16v-6M12 16V4M6 10l6-6 6 6"/></svg>
+            <span><b id="action">Choose PDFs</b> <span>or drop them here</span>
+              <small>Up to 10 files, 24 MiB and 200 pages in total</small></span>
+          </button>
+          <p class="privacy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg>Files stay in this tab. No upload or account.</p>
+          <div class="subhead">
+            <h2 id="heading">Files</h2>
+            <button id="sample" type="button" class="link" hidden>Try example</button>
+            <button id="clear" type="button" class="link">Clear all</button>
+          </div>
+          <ol id="list" aria-labelledby="heading"></ol>
+          <div id="empty" hidden>Choose two or more PDFs to combine, or one PDF to extract pages.</div>
+          <p id="hint">Leave pages blank for all, or enter an order like <b>3, 1-2</b>.</p>
+          <div class="index">
+            <label class="check"><input type="checkbox" id="indexed" checked> Add a linked contents page</label>
+            <div id="titleBox">
+            <label for="title">Document title
+              <input type="text" id="title" value="Pacific Headlands" maxlength="48" autocomplete="off" spellcheck="false">
+            </label>
+            <label for="style">Contents style
+              <select id="style"><option value="landscape">Illustrated</option><option value="minimal">Low ink</option></select>
+            </label>
+            <small>Section names appear in the PDF. Edit them before sharing.</small>
+            </div>
+          </div>
+        </fieldset>
+        <div id="error" role="alert" hidden></div>
+        <p class="note">For static documents. Original links, bookmarks and accessibility tags are lost. Use unsigned files without forms, layers, attachments or comments. Use a dedicated tool for redaction.</p>
+      </section>
+      <section class="view" aria-label="Merged PDF preview">
+        <div class="tools">
+          <button id="first" disabled>Contents</button>
+          <span class="paging"><button id="prev" aria-label="Previous page" disabled>←</button>
+            <span id="page">– / –</span>
+            <button id="next" aria-label="Next page" disabled>→</button></span>
+        </div>
+        <div id="preview">
+          <div id="paper" hidden>
+            <canvas id="canvas" aria-label="PDF preview"></canvas>
+            <div id="jumps"></div>
+          </div>
+          <p id="placeholder">Preparing the field guide…</p>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="how">
+      <h2>How to combine PDFs</h2>
+      <ol>
+        <li><b>Choose your files.</b> The first selection replaces the example. Add more files to append them.</li>
+        <li><b>Set the reading order.</b> Move files up or down. Choose individual pages or ranges, such as 4-2 to reverse three pages.</li>
+        <li><b>Check the preview.</b> Edit section names and the title, or switch off the contents page to get only the selected pages.</li>
+      </ol>
+      <p>Fullbleed renders the contents page from HTML and CSS. pdf-lib copies the source pages and writes the links. PDF.js shows the download. <a href="sample.pdf">Open the sample PDF</a> · <a href="licenses.txt">Licenses</a></p>
+    </section>
+  </main>
+  <template id="row">
+    <li>
+      <div class="file">
+        <span class="number"></span>
+        <div class="details">
+          <span class="filename"></span>
+          <input class="section" type="text" placeholder="Section name" maxlength="48" spellcheck="false" autocomplete="off">
+        </div>
+        <label class="selection">Pages<input class="range" type="text" maxlength="1000" placeholder="All" autocomplete="off" spellcheck="false" aria-describedby="hint"></label>
+        <div class="moves">
+          <button class="up" title="Move up"><svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5"/></svg></button>
+          <button class="down" title="Move down"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg></button>
+        </div>
+        <button class="remove" title="Remove"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M4 12l8-8"/></svg></button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
