@@ -218,6 +218,11 @@ The formatter reads Tiptap JSON without an editor installation.
 Import a workflow for invoices, Markdown reports or HTML workshop passes. The
 node runs on your n8n host and returns one binary file per input item.
 
+[Merge PDFs](https://fullbleed-engine.github.io/fullbleed-node/merge/) in your
+browser. Reorder pages and add a clickable contents page. Try **Route map** in
+the [sample field guide](https://fullbleed-engine.github.io/fullbleed-node/merge/sample.pdf)
+or [download the Node.js project](https://fullbleed-engine.github.io/fullbleed-node/merge/merge-project.zip).
+
 [Compare two PDFs](https://fullbleed-engine.github.io/fullbleed-node/compare/) in
 your browser. Highlight changes, check a print stylesheet against an approved
 PDF and download a visual report. [Run the example locally](https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/compare).
