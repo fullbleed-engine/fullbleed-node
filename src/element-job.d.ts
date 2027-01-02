@@ -7,7 +7,7 @@ interface Snapshot {
   html: string;
   fileName: string;
   assetBaseUrl: string;
-  options: Omit<Options, 'copyStyles' | 'copyCanvas'>;
+  options: Omit<Options, 'copyStyles' | 'copyCanvas' | 'copyFormValues'>;
 }
 export function snapshot(element: HTMLElement, options: Options & {
   fileName?: string;

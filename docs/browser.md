@@ -81,7 +81,8 @@ Only save or send a snapshot if its contents can be shared.
   Fullbleed lays out text with the supplied or bundled fonts. A responsive
   design can produce different rules at different viewport sizes.
 - **Choosing content.** Use a mounted element for style copying. For an inert
-  `<template>`, use explicit print CSS. Both paths skip controls, scripts,
+  `<template>`, use explicit print CSS. Controls are omitted unless you opt in to
+  [print marked answers as text](download.md#save-a-filled-form). Both paths skip scripts,
   `hidden` and `data-fullbleed-skip`. Copy mode also skips subtrees with
   `display: none`, hidden or collapsed visibility, or `content-visibility: hidden`.
   Do not rely on visual hiding for privacy. Offscreen or transparent text can

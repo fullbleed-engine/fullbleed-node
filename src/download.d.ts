@@ -8,6 +8,8 @@ export interface RenderElementOptions extends Omit<BrowserRenderOptions, 'html'>
   copyStyles?: boolean;
   /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
   copyCanvas?: boolean;
+  /** Print current values of controls marked data-fullbleed-value as text. Defaults to false. */
+  copyFormValues?: boolean;
 }
 export interface DownloadOptions extends RenderElementOptions {
   /** A filename ending in .pdf, without a directory. Default document.pdf. */

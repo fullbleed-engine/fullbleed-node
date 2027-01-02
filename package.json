@@ -1,7 +1,7 @@
 {
   "name": "fullbleed",
-  "version": "0.27.0",
-  "description": "Generate PDFs from HTML, CSS, React, Angular, Quill Delta, Tiptap JSON, tables, CSV or Markdown with TeX math. Export canvas charts with searchable report text in Vite or webpack. Node.js, browser and Cloudflare Workers APIs, bundled fonts and a CLI.",
+  "version": "0.28.0",
+  "description": "Generate PDFs from HTML, CSS, forms, React, Angular, Quill Delta, Tiptap JSON, tables, CSV or Markdown with TeX math. Export canvas charts with searchable report text in Vite or webpack. Node.js, browser and Cloudflare Workers APIs, bundled fonts and a CLI.",
   "type": "module",
   "main": "./src/index.cjs",
   "types": "./src/index.d.ts",
@@ -248,7 +248,8 @@
     "chartjs-pdf",
     "quill",
     "quill-delta",
-    "quill-to-pdf"
+    "quill-to-pdf",
+    "html-form-to-pdf"
   ],
   "publishConfig": {
     "access": "public"

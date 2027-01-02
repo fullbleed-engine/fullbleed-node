@@ -23,8 +23,8 @@ async function renderPdf(options) {
   }
 }
 
-async function renderElement(element, { copyStyles, copyCanvas, css, assets, ...options } = {}) {
-  return renderPdf({ ...options, ...prepareElement(element, { copyStyles, copyCanvas, css, assets }) });
+async function renderElement(element, { copyStyles, copyCanvas, copyFormValues, css, assets, ...options } = {}) {
+  return renderPdf({ ...options, ...prepareElement(element, { copyStyles, copyCanvas, copyFormValues, css, assets }) });
 }
 
 function uniqueId(id) {
@@ -48,7 +48,8 @@ function snapshot(button) {
   }
   const copyStyles = button.hasAttribute('data-fullbleed-copy-styles');
   const copyCanvas = button.hasAttribute('data-fullbleed-copy-canvas');
-  return { ...prepareElement(element, { css, copyStyles, copyCanvas }), name: filename(button.dataset.fullbleedFile ?? 'document.pdf') };
+  const copyFormValues = ['', 'true'].includes(button.getAttribute('data-fullbleed-copy-form-values'));
+  return { ...prepareElement(element, { css, copyStyles, copyCanvas, copyFormValues }), name: filename(button.dataset.fullbleedFile ?? 'document.pdf') };
 }
 
 const states = new WeakMap();

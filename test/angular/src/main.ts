@@ -11,7 +11,7 @@ import { FullbleedDownload, type FullbleedOptions } from 'fullbleed/angular';
       <article #invoice>
         <h1 style="color:#215287">{{ title() }}</h1>
         <canvas width="84" height="14"></canvas>
-        <p>Paid in full</p><p data-fullbleed-skip>Private note</p>
+        <p>Paid in full</p><p><input data-fullbleed-value value="Draft"></p><p data-fullbleed-skip>Private note</p>
       </article>
       @if (visible()) {
         <button #pdf="fullbleedDownload" [fullbleedDownload]="invoice"
@@ -34,7 +34,7 @@ class App {
   readonly title = signal('Invoice 52');
   readonly visible = signal(true);
   readonly options = signal<FullbleedOptions>({
-    fileName: 'order.pdf', copyStyles: true, copyCanvas: true, css: '@page { size: 4in 6in; margin: 0.25in }',
+    fileName: 'order.pdf', copyStyles: true, copyCanvas: true, copyFormValues: true, css: '@page { size: 4in 6in; margin: 0.25in }',
   });
   rename(fileName: string) { this.options.update(current => ({ ...current, fileName })); }
 }

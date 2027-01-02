@@ -8,6 +8,7 @@ compiled to WebAssembly and four font faces. MIT licensed.
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
 [Local HTML files](#print-a-local-html-file) ·
 [Browser download](#download-an-element-as-a-pdf) ·
+[Filled forms](#save-a-filled-html-form-as-a-pdf) ·
 [Chart.js](#export-a-chartjs-dashboard) ·
 [Quill](#export-quill-to-pdf) ·
 [Examples](#examples-by-task) ·
@@ -109,6 +110,41 @@ Use `renderElement` from the same module when you only want the bytes.
 [Complete example and deployment requirements](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md) ·
 [Plain HTML](#use-it-in-a-browser) ·
 [External worker for stricter CSP](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/vite.md)
+
+## Save a filled HTML form as a PDF
+
+[Edit a bike repair ticket](https://fullbleed-engine.github.io/fullbleed-node/forms/) ·
+[Download the offline example](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.28.0/repair-ticket.zip) ·
+[Open the PDF](https://github.com/fullbleed-engine/fullbleed-node/releases/download/v0.28.0/repair-ticket.pdf)
+
+Use the form you already have. Mark the answers that belong on paper.
+
+```html
+<form id="ticket">
+  <p><label>Bike <input data-fullbleed-value value="Orbit 42"></label></p>
+  <p><label>Ready <input data-fullbleed-value type="checkbox" checked></label></p>
+  <label data-fullbleed-skip>Internal note <input></label>
+</form>
+<button type="button" id="save">Save ticket</button>
+```
+
+```js
+import { downloadPdf } from 'fullbleed/download';
+
+const ticket = document.querySelector('#ticket');
+document.querySelector('#save').onclick = () => downloadPdf(ticket, {
+  fileName: 'ticket.pdf',
+  copyFormValues: true,
+  css: '.fullbleed-value { color: #125844; font-weight: bold }',
+});
+```
+
+The PDF shows the current answers as searchable, static text. The user can
+change the bike name without changing the HTML attribute. Only marked controls
+participate. Keep sensitive content outside the print area. For React, use
+`<PdfDownloadButton targetRef={formRef} copyFormValues />`.
+
+[Field choices, privacy and stale downloads](https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md#save-a-filled-form)
 
 ## Export a Chart.js dashboard
 
@@ -845,6 +881,10 @@ HTML/CSS for print layout; it does not execute document JavaScript or reproduce
 arbitrary browser pages.
 
 ## Release notes and verification
+
+Version 0.28.0 adds [opt-in form values](#save-a-filled-html-form-as-a-pdf)
+to mounted browser elements. A download checks the chosen answers again after
+rendering. The engine stays at 2.5.51.
 
 Version 0.27.0 adds [local HTML templates](#print-a-local-html-file)
 with linked CSS, images and fonts to the CLI and Node API.

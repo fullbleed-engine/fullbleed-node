@@ -1,0 +1,22 @@
+@page { size: 148mm 210mm; margin: 0 }
+body { margin: 0; font-family: Inter, sans-serif; color: #16273d; font-size: 12pt; line-height: 1.35 }
+table { width: 100%; border-collapse: collapse }
+td { padding: 0; vertical-align: middle }
+.mast { background: #16273d; color: #fff6e6; padding: 9mm 10mm; border-bottom: 5pt solid #f36b3d }
+.wordmark { font-size: 30pt; font-weight: 800; line-height: 1.05 }
+.sub { font-size: 8pt; font-weight: 700; margin-top: 4pt }
+.art { text-align: right; width: 42mm }
+.sheet { padding: 11mm 10mm 0 }
+.reference { color: #ae3e19; font-weight: 700; font-size: 10pt }
+.field label { display: block; text-transform: uppercase; color: #4e6473; font-weight: 700; font-size: 9pt; margin-bottom: 4pt }
+.fullbleed-value { font-weight: 600 }
+.bike { margin: 4mm 0 7mm; border-bottom: 2pt solid #16273d; padding-bottom: 6mm }
+.bike label { display: none }
+.bike .fullbleed-value { font-weight: 800; font-size: 23pt; line-height: 1.12 }
+.choices td { width: 50%; font-size: 13pt; vertical-align: top }
+.notes { margin: 8mm 0 0; border-top: 1pt solid #aebbc1; padding: 7mm 0 }
+.lines { margin-top: 4mm; font-size: 12pt; line-height: 1.2 }
+.notes .fullbleed-value { font-weight: 400 }
+.parts { border-top: 1pt solid #aebbc1; padding: 5mm 0; border-bottom: 1pt solid #aebbc1 }
+.parts .fullbleed-value { background: #ffe6d9; color: #8c2c10; padding: 2pt 8pt; margin-left: 8pt; font-weight: 700 }
+.foot { margin-top: 11mm; background: #f4f1e9; padding: 5mm; border-left: 4pt solid #f36b3d; font-weight: 600; font-size: 10pt }

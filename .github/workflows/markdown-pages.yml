@@ -29,6 +29,7 @@ on:
       - 'examples/pdf-lib/**'
       - 'examples/compare/**'
       - 'examples/button/**'
+      - 'examples/forms/**'
       - 'examples/html2pdf/**'
       - 'examples/react-print/**'
       - 'examples/tailwind/**'
@@ -189,6 +190,12 @@ jobs:
           python examples/resume/verify.py --browser webkit
           python examples/certificates/verify.py --browser firefox
           python examples/certificates/verify.py --browser webkit
+      - name: Compare filled forms in the hosted editor and the offline starter
+        run: |
+          python examples/forms/prepare.py
+          python examples/forms/verify.py --browser chrome
+          python examples/forms/verify.py --browser firefox
+          python examples/forms/verify.py --browser webkit
       - name: Compare the SvelteKit Node endpoint and three browser downloads
         run: |
           npm run check --prefix examples/svelte

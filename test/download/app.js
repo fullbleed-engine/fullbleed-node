@@ -43,6 +43,27 @@ window.check = { version, notices: getNoticesUrl(), async run(mode) {
         return (await job).pages;
       } finally { canvas.remove(); }
     }
+    if (mode === 'form' || mode === 'form-stale') {
+      const form = document.createElement('form');
+      form.innerHTML = '<p>Bike <input data-fullbleed-value value="Original"></p>' +
+        '<p>Pickup <select data-fullbleed-value><option>Original</option>' +
+        '<option value="Private" label="Saturday">Code</option></select></p>' +
+        '<p>Notes <textarea data-fullbleed-value>Original</textarea></p>' +
+        '<p>Ready <input type="checkbox" data-fullbleed-value></p>' +
+        '<input value="Private"><input data-fullbleed-value type="password" value="Private">';
+      order.after(form);
+      try {
+        const [bike, pickup, notes, ready, internal] = form.elements;
+        bike.value = 'Orbit 42';
+        pickup.selectedIndex = 1;
+        notes.value = 'A & B\n<care>';
+        ready.checked = true;
+        const job = downloadPdf(form, { fileName: 'form.pdf', css, copyFormValues: true });
+        internal.value = 'Private edit';
+        if (mode === 'form-stale') ready.checked = false;
+        return (await job).pages;
+      } finally { form.remove(); }
+    }
     if (mode === 'bytes') {
       const result = await renderElement(order, { css });
       return [result.pages, result.previews.length, result.pdf.slice(0, 5).join()];
