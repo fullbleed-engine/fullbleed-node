@@ -24,7 +24,9 @@
     <div class="headline">
       <h1>Compare PDFs</h1><span id="sample" hidden>Example</span>
       <div class="actions">
-        <button class="link" id="example">Use example</button>
+        <span class="prompt">Try</span>
+        <button class="link" id="example">Price change</button>
+        <button class="link" id="insert">Inserted page</button>
         <button class="link" id="clear">Clear</button>
         <button id="json" disabled>JSON</button>
         <button id="report" class="primary" disabled><svg viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M4 15v5h16v-5"/></svg>Download report</button>
@@ -48,6 +50,12 @@
     </div>
     <div class="status">
       <strong id="message" role="status">Opening the three-page example…</strong>
+      <label>Match pages
+        <select id="pairing" aria-label="Match pages">
+          <option value="content">By content</option>
+          <option value="number">By number</option>
+        </select>
+      </label>
       <label>Tolerance
         <select id="tolerance" aria-label="Pixel tolerance">
           <option value="0">Strict · 0</option>
@@ -99,9 +107,10 @@
   </main>
   <dialog id="help" aria-labelledby="how">
     <button class="close" aria-label="Close help">×</button><h2 id="how">How it works</h2>
-    <p>Choose two PDFs or drop them onto A and B. Try the example first. The quantity and total change on page 1, and the delivery date changes on page 3.</p>
-    <p>PDF.js paints each pair on white at 108 dpi, aligned by page number and top left corner. An inserted page can shift every pair that follows. Changes to page size and blank pages count too.</p>
-    <p>A pixel changes if any RGB channel differs by more than the tolerance (0–255). Nearby changes are grouped into areas. Pink marks lighter pixels in B. Teal marks darker pixels and changes with equal brightness.</p>
+    <p>Choose two PDFs or drop them onto A and B. Try <b>Price change</b> to inspect the total on page 1 and the delivery date on page 3. In <b>Inserted page</b>, a color proof appears on page 2 of the revision.</p>
+    <p><b>By content</b> pairs similar page previews in order. A2 → B3 means page 2 of the original matches up with page 3 of the revision. Repeated layouts, blank pages and reordered sections can be ambiguous. Choose <b>By number</b> to compare the same positions.</p>
+    <p>PDF.js paints each pair on white at 108 dpi, aligned at the top left. Changes to page size and blank pages count too.</p>
+    <p>A pixel changes if any RGB channel differs by more than the tolerance (0–255). Nearby changes are grouped into areas. Inserted and removed pages appear in full color. In changed pairs, pink marks lighter pixels in B. Teal marks darker pixels and changes with equal brightness.</p>
     <p>Use the arrows below <b>Changes</b> to inspect each area at a larger scale. Use <b>Wipe</b> to slide between files. Choose <b>Edit HTML</b> to render a revision with Fullbleed. All processing runs here. Clear removes the files and results from the tool.</p>
     <p>The PDF report contains document previews. JSON includes filenames, dimensions and pixel bounds. Review downloads before sharing them. Check links, text, tags and reading order separately.</p>
     <p>Use unlocked PDFs of up to 25 pages and 20 MiB each. Large canvases stop the comparison. Rendering can vary across browsers.</p>

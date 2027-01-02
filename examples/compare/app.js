@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: MIT
 import { checkFile, fraction, maxPages, sizeLabel } from './compare.js';
-import { canvas, inspect, open, release, scaled } from './reader.js';
-import { render, report, review } from './report.js';
+import { createRenderer } from './fullbleed/client.js';
+import { canvas, open, scaled } from './reader.js';
+import { inspect, pagePairs, release } from './raster.js';
+import { pageLabel } from './pairing.js';
+import { report, review, summary } from './report.js';
 import { estimate, css } from './estimate.js';
+
+const renderer = createRenderer({ assetBaseUrl: new URL('./fullbleed/', import.meta.url) });
+const render = options => renderer.renderPdf({ timeoutMs: 60000, ...options });
 
 const id = name => document.getElementById(name);
 const slots = [...document.querySelectorAll('.slot')];
 const modes = [...document.querySelectorAll('[data-mode]')];
-const controls = [...document.querySelectorAll('.pick, #example, #tolerance, #edit')];
+const controls = [...document.querySelectorAll('.pick, #example, #insert, #pairing, #tolerance, #edit')];
 let files = [null, null];
 let docs = [];
 let results = [];
 let view, work, generated;
 let example = false;
+let insert = false;
 let mode = 'changes';
 const previews = new Map();
 
@@ -62,8 +69,7 @@ function refresh() {
     message = 'Check the selected files';
   }
   if (results.length) {
-    const changed = results.filter(p => p.status !== 'Same').length;
-    message = `${changed} of ${results.length} page${results.length === 1 ? '' : 's'} changed`;
+    message = summary(results);
   }
   id('message').textContent = message;
 }
@@ -96,7 +102,7 @@ function zoom() {
 let focus = 0;
 function detail(index, mark = false) {
   const { areas, width, height } = view.result;
-  id('detail').hidden = mode !== 'changes' || !areas.length;
+  id('detail').hidden = mode !== 'changes' || !areas.length || !view.result.original || !view.result.revision;
   if (id('detail').hidden) return;
   focus = (index + areas.length) % areas.length;
   id('position').textContent = `Area ${focus + 1} of ${areas.length}`;
@@ -135,11 +141,12 @@ function draw() {
   const { result: page, original, revision, changes } = view;
   const paper = id('paper');
   const { areas, number } = page;
-  id('pageNumber').textContent = `Page ${number} · ${page.status}`;
-  id('area').textContent = `${areas.length} area${areas.length === 1 ? '' : 's'} · ${fraction(page)} of pixels`;
-  id('sizes').textContent = page.sizeChanged || !page.original || !page.revision
-    ? `A ${sizeLabel(page.original)} → B ${sizeLabel(page.revision)}` : sizeLabel(page.original);
-  id('legend').hidden = mode !== 'changes' || !areas.length;
+  id('pageNumber').textContent = `${pageLabel(page)} · ${page.status}`;
+  id('area').textContent = !page.original ? 'Only in revision' : !page.revision ? 'Only in original'
+    : `${areas.length} area${areas.length === 1 ? '' : 's'} · ${fraction(page)} of pixels`;
+  id('sizes').textContent = page.sizeChanged
+    ? `A ${sizeLabel(page.original)} → B ${sizeLabel(page.revision)}` : sizeLabel(page.original || page.revision);
+  id('legend').hidden = mode !== 'changes' || !areas.length || !page.original || !page.revision;
   for (const button of modes) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   for (const button of id('pages').querySelectorAll('button')) {
     if (+button.value === number) button.setAttribute('aria-current', 'page');
@@ -148,16 +155,18 @@ function draw() {
   paper.className = mode;
   paper.replaceChildren();
   zoom();
-  for (const [image, name] of [[original, 'Original'], [revision, 'Revision'], [changes, 'Highlighted areas']]) {
-    image.setAttribute('aria-label', `${name}, page ${number}`);
+  for (const [image, name, n] of [[original, 'Original', page.originalPage], [revision, 'Revision', page.revisionPage]]) {
+    image.setAttribute('aria-label', n ? `${name}, page ${n}` : `${name}, no page`);
     image.setAttribute('role', 'img');
   }
+  changes.setAttribute('aria-label', `${pageLabel(page)}, ${page.status}`);
+  changes.setAttribute('role', 'img');
   if (mode === 'changes') paper.append(changes);
   if (mode === 'side') {
-    for (const [image, name, size] of [[original, 'A · Original', page.original], [revision, 'B · Revision', page.revision]]) {
+    for (const [image, name, n] of [[original, 'A · Original', page.originalPage], [revision, 'B · Revision', page.revisionPage]]) {
       const panel = document.createElement('figure');
       const label = document.createElement('figcaption');
-      label.textContent = size ? name : name + ' (no page)';
+      label.textContent = n ? `${name} · Page ${n}` : name + ' (no page)';
       panel.append(label, image);
       paper.append(panel);
     }
@@ -174,18 +183,23 @@ function draw() {
   id('scroll').scrollTo(0, 0);
   detail(0);
 }
-function addPage({ changes, result: { number, status } }) {
+function addPage({ changes, result }, position) {
+  const { number, status } = result;
   const li = document.createElement('li');
   const button = document.createElement('button');
   const label = document.createElement('span');
   const text = document.createElement('small');
   text.textContent = status;
   if (status === 'Same') text.className = 'same';
-  label.append(`Page ${number}`, text);
+  label.append(pageLabel(result), text);
+  button.setAttribute('aria-label', [
+    result.originalPage && 'Original page ' + result.originalPage,
+    result.revisionPage && 'Revision page ' + result.revisionPage, status,
+  ].filter(Boolean).join(', '));
   button.value = number;
   button.append(scaled(changes, 125), label);
   button.onclick = () => run(async signal => {
-    const next = await inspect(docs, number, +id('tolerance').value, signal);
+    const next = await inspect(docs, position, +id('tolerance').value, signal, canvas);
     signal.throwIfAborted();
     release(view);
     view = next;
@@ -215,15 +229,17 @@ async function scan(signal) {
       signal.throwIfAborted();
       docs.push(doc);
     }
-    const total = Math.max(...docs.map(doc => doc.count));
-    for (let number = 1; number <= total; number++) {
-      id('message').textContent = `Comparing page ${number} of ${total}…`;
-      const current = await inspect(docs, number, tolerance, signal);
+    id('message').textContent = 'Matching pages…';
+    const pairs = await pagePairs(docs, id('pairing').value, signal, canvas);
+    for (const position of pairs) {
+      const { number } = position;
+      id('message').textContent = `Comparing ${number} of ${pairs.length}…`;
+      const current = await inspect(docs, position, tolerance, signal, canvas);
       try {
         signal.throwIfAborted();
         const { result, changes } = current;
         results.push(result);
-        addPage(current);
+        addPage(current, position);
         if (result.status !== 'Same') {
           const small = scaled(changes, 920);
           const blob = await new Promise(resolve => small.toBlob(resolve, 'image/jpeg', .96));
@@ -289,7 +305,7 @@ slots.forEach((slot, index) => {
 for (const type of ['dragover', 'drop']) window.addEventListener(type, event => event.preventDefault());
 for (const button of modes) button.onclick = () => { mode = button.dataset.mode; draw(); };
 id('zoom').onchange = zoom;
-id('tolerance').onchange = () => run(scan);
+id('tolerance').onchange = id('pairing').onchange = () => run(scan);
 id('clear').onclick = () => {
   work?.abort();
   work = generated = null;
@@ -311,11 +327,11 @@ function save(blob, name) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 15000);
 }
-const data = () => review(files, results, +id('tolerance').value);
+const data = () => review(files, results, +id('tolerance').value, id('pairing').value);
 id('json').onclick = () => save(new Blob([JSON.stringify(data(), null, 2)], { type: 'application/json' }), 'comparison.json');
 id('report').onclick = () => run(async signal => {
   id('message').textContent = 'Preparing report…';
-  const pdf = await report(data(), previews, signal);
+  const pdf = await report(data(), previews, render, signal);
   signal.throwIfAborted();
   save(new Blob([pdf], { type: 'application/pdf' }), 'comparison.pdf');
 });
@@ -323,7 +339,7 @@ id('save').onclick = () => save(generated, generated.name);
 for (const button of document.querySelectorAll('.close')) button.onclick = () => button.closest('dialog').close();
 id('learn').onclick = () => id('help').showModal();
 function reset() {
-  id('html').value = estimate(true);
+  id('html').value = estimate(!insert, insert);
   id('css').value = css;
 }
 id('reset').onclick = reset;
@@ -366,9 +382,9 @@ id('render').onclick = () => run(async signal => {
   }
 }, 'editError');
 
-function loadExample() {
+function loadExample(withInsert = false) {
   run(async signal => {
-    const examples = await Promise.all(['original.pdf', 'revision.pdf'].map(async name => {
+    const examples = await Promise.all(['original.pdf', withInsert ? 'insert.pdf' : 'revision.pdf'].map(async name => {
       const response = await fetch(name, { signal });
       if (!response.ok) throw Error('Example unavailable. Choose your own PDFs.');
       return new File([await response.blob()], name, { type: 'application/pdf' });
@@ -377,6 +393,8 @@ function loadExample() {
     files = examples;
     generated = null;
     example = true;
+    insert = withInsert;
+    id('pairing').value = 'content';
     mode = 'changes';
     id('zoom').value = '1';
     id('tolerance').value = '16';
@@ -384,5 +402,6 @@ function loadExample() {
     await scan(signal);
   });
 }
-id('example').onclick = loadExample;
-loadExample();
+id('example').onclick = () => loadExample();
+id('insert').onclick = () => loadExample(true);
+loadExample(location.hash === '#insert');

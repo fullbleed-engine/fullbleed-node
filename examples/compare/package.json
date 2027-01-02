@@ -7,12 +7,15 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "node --test compare.test.mjs",
+    "test": "node --test compare.test.mjs check.test.mjs",
     "build": "fullbleed-browser-assets site/fullbleed && node build.mjs",
     "sample": "node sample.mjs"
   },
   "dependencies": {
     "fullbleed": "0.22.0",
     "pdfjs-dist": "6.5.438"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas": "1.2.1"
   }
 }

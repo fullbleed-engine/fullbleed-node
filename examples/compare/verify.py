@@ -21,8 +21,9 @@ SITE = OUTPUT / "site/compare"
 CHECKS = OUTPUT / "checks/compare"
 PROJECT = (
     ".gitignore", "LICENSE", "README.md", "app.js", "build.mjs", "compare.js",
+    "action.mjs", "action.yml", "check.mjs", "check.test.mjs",
     "compare.test.mjs", "estimate.js", "index.html", "mark.svg", "package.json",
-    "package-lock.json", "reader.js", "report.js", "sample.mjs", "style.css",
+    "package-lock.json", "pairing.js", "raster.js", "reader.js", "report.js", "sample.mjs", "style.css",
 )
 
 
@@ -162,6 +163,55 @@ def check(browser, address, out, archive, revision):
         page.locator("#tolerance").select_option("0")
         strict = results("strict", ["Changed", "Same", "Changed"])
         assert strict["pages"][0]["changedPixels"] >= first["changedPixels"]
+        page.locator('#insert').click()
+        shifted = ["Same", "Added", "Same", "Same"]
+        proof = results("insert", shifted)
+        assert proof["pairing"] == "content"
+        assert [(p["originalPage"], p["revisionPage"]) for p in proof["pages"]] == [
+            (1, 1), (None, 2), (2, 3), (3, 4)
+        ]
+        expect(page.locator("#message")).to_have_text("1 added · 3 unchanged")
+        expect(page.locator("#pageNumber")).to_have_text("B · Page 2 · Added")
+        page.screenshot(path=out / "insert.png", full_page=True)
+        page.locator('#pages button[value="3"]').click()
+        ready()
+        expect(page.locator("#pageNumber")).to_have_text("A2 → B3 · Same")
+        page.locator('[data-mode="side"]').click()
+        expect(page.locator('#paper figcaption')).to_have_text(["A · Original · Page 2", "B · Revision · Page 3"])
+        assert page.locator("#paper canvas").evaluate_all(
+            "items => items[0].toDataURL() === items[1].toDataURL()")
+        for width in (320, 390):
+            page.set_viewport_size({"width": width, "height": 800})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path=out / "insert-mobile.png", full_page=True)
+        page.set_viewport_size({"width": 1366, "height": 940})
+        pages = text(take("#report", "insert.pdf"))
+        assert len(pages) == 2 and "1 added" in pages[0] and "B · Page 2" in pages[1]
+        assert all(ref in pages[0] for ref in ("A2", "B3", "A3", "B4"))
+        with pdfium.PdfDocument((out / "insert.pdf").read_bytes()) as pdf:
+            color = pdf[1].render().to_pil().convert("RGB")
+            # Look for the clay swatch in the original colors, outside the markup used for edits.
+            assert sum(r > 200 and 80 < g < 130 and b < 100 for r, g, b in color.get_flattened_data()) > 5000
+        ready()
+        page.locator('#pairing').select_option("number")
+        fixed = results("number", ["Same", "Changed", "Changed", "Added"])
+        assert fixed["pairing"] == "number"
+        assert fixed["pages"][2]["revisionPage"] == fixed["pages"][2]["originalPage"] == 3
+        page.locator('#pairing').select_option("content")
+        assert results("again", shifted) == proof
+        page.locator('#edit').click()
+        assert "Color proof" in page.locator('#html').input_value()
+        page.locator('#render').click()
+        results("rendered", shifted)
+        inserted = take("#save", "with-insert.pdf")
+        assert len(text(inserted)) == 4 and "Color proof" in text(inserted)[1]
+        upload(0, inserted)
+        upload(1, revision)
+        inverse = results("inverse", ["Changed", "Removed", "Same", "Changed"])
+        assert inverse["pages"][1]["revisionPage"] is None
+        assert inverse["pages"][3]["revisionPage"] == 3 and inverse["pages"][3]["changedPixels"]
+        page.locator("#example").click()
+        ready()
         page.locator("#edit").click()
         page.locator("#html").fill("")
         page.locator("#render").click()
@@ -236,6 +286,8 @@ def main():
     with serve() as address:
         for browser in ("chrome", "firefox", "webkit"):
             check(browser, address, CHECKS / browser, archive, revision)
+    for ext in ("json", "pdf"):
+        shutil.copyfile(CHECKS / "chrome" / f"insert.{ext}", SITE / f"insert-report.{ext}")
 
 
 if __name__ == "__main__":

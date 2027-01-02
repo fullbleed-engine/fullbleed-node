@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: MIT
+name: PDF visual comparison
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['examples/compare/**', '.github/workflows/pdf-compare.yml']
+  push:
+    branches: [main]
+    paths: ['examples/compare/**', '.github/workflows/pdf-compare.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build two revisions and run the CLI checks
+        working-directory: examples/compare
+        shell: bash
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run sample
+          cp revisions/original.pdf "approved copy.pdf"
+      - name: Accept an identical file
+        id: same
+        uses: ./examples/compare
+        with:
+          original: examples/compare/approved copy.pdf
+          revision: examples/compare/revisions/original.pdf
+      - name: Report an inserted page
+        id: proof
+        uses: ./examples/compare
+        with:
+          original: examples/compare/revisions/original.pdf
+          revision: examples/compare/revisions/insert.pdf
+          fail-on-change: 'false'
+      - name: Require review of a price and date change
+        id: price
+        continue-on-error: true
+        uses: ./examples/compare
+        with:
+          original: examples/compare/revisions/original.pdf
+          revision: examples/compare/revisions/revision.pdf
+          pairing: number
+          tolerance: '0'
+      - name: Verify exit behavior and inspect the reports
+        shell: bash
+        env:
+          MATCH: ${{ steps.same.outputs.different }}
+          INSERTS: ${{ steps.proof.outputs.added }}
+          EDITS: ${{ steps.price.outputs.changed }}
+          OUTCOME: ${{ steps.price.outcome }}
+          PROOF: ${{ steps.proof.outputs.report-directory }}
+          PRICE: ${{ steps.price.outputs.report-directory }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const { MATCH, INSERTS, EDITS, OUTCOME, PRICE, PROOF } = process.env;
+          assert.deepEqual([MATCH, INSERTS, EDITS, OUTCOME], ['false', '1', '2', 'failure']);
+          function read(dir) {
+            assert.equal(readFileSync(join(dir, 'comparison.pdf')).subarray(0, 5).toString(), '%PDF-');
+            return JSON.parse(readFileSync(join(dir, 'comparison.json')));
+          }
+          assert.deepEqual(read(PROOF).pages.map(p => p.status), ['Same', 'Added', 'Same', 'Same']);
+          const price = read(PRICE);
+          assert.equal(price.pairing, 'number');
+          assert.equal(price.tolerance, 0);
+          assert.deepEqual(price.pages.map(p => p.status), ['Changed', 'Same', 'Changed']);
+          JS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inserted-page-${{ runner.os }}
+          path: ${{ steps.proof.outputs.report-directory }}
+          if-no-files-found: error
+          retention-days: 14

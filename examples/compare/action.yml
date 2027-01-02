@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: MIT
+name: Compare PDFs with Fullbleed
+description: Detect visible PDF changes and prepare a page-by-page PDF and JSON report.
+inputs:
+  original:
+    description: Approved PDF relative to the workspace
+    required: true
+  revision:
+    description: Candidate PDF relative to the workspace
+    required: true
+  pairing:
+    description: Match pages by content or number
+    default: content
+  tolerance:
+    description: Maximum allowed difference in each RGB channel from 0 to 255
+    default: '16'
+  fail-on-change:
+    description: Fail after preparing the report if any page differs
+    default: 'true'
+outputs:
+  different:
+    description: 'true or false after a successful comparison'
+    value: ${{ steps.review.outputs.different }}
+  report-directory:
+    description: Absolute path to the folder containing comparison.pdf and comparison.json
+    value: ${{ steps.review.outputs.directory }}
+  added:
+    description: Number of added pages
+    value: ${{ steps.review.outputs.added }}
+  removed:
+    description: Number of removed pages
+    value: ${{ steps.review.outputs.removed }}
+  changed:
+    description: Number of paired pages with size or pixel changes
+    value: ${{ steps.review.outputs.changed }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - id: review
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        ORIGINAL_PDF: ${{ inputs.original }}
+        REVISION_PDF: ${{ inputs.revision }}
+        PDF_PAIRING: ${{ inputs.pairing }}
+        PDF_TOLERANCE: ${{ inputs.tolerance }}
+        PDF_FAIL_ON_CHANGE: ${{ inputs.fail-on-change }}
+      run: |
+        set -euo pipefail
+        review="$(mktemp -d ./fullbleed-review.XXXXXXXX)"
+        cp "$GITHUB_ACTION_PATH"/{action.mjs,check.mjs,compare.js,pairing.js,raster.js,report.js,package.json,package-lock.json} "$review/"
+        cd "$review"
+        npm ci --ignore-scripts --no-audit --no-fund --include=optional
+        node action.mjs
+    - if: steps.review.outputs.reject == 'true'
+      shell: bash
+      run: |
+        echo "::error::Visible PDF changes found. See the comparison in the job summary."
+        exit 1

@@ -8,7 +8,7 @@ await writeFile('site/index.html', process.argv.includes('--hosted') ? source : 
   'href="compare-project.zip" download', 'href="https://github.com/fullbleed-engine/fullbleed-node/tree/main/examples/compare"'
 ).replace('Source ZIP ↓', 'Source ↗'));
 for (const file of ['style.css', 'mark.svg', 'compare.js', 'app.js',
-  'estimate.js', 'reader.js', 'report.js', 'LICENSE']) {
+  'estimate.js', 'reader.js', 'report.js', 'pairing.js', 'raster.js', 'LICENSE']) {
   await copyFile(file, 'site/' + file);
 }
 for (const dir of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
