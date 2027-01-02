@@ -74,6 +74,8 @@ def check_report(data, out):
     pages = text(data)
     assert len(pages) == 3 and "2 of 3 pages changed" in pages[0]
     assert "Page 1" in pages[1] and "Page 3" in pages[2]
+    for page in pages[1:]:
+        assert 'A / ORIGINAL' in page and 'B / REVISION' in page
     with pdfium.PdfDocument(data) as pdf:
         for i in (1, 2):
             image = pdf[i].render(scale=1.5).to_pil().convert("RGB")
@@ -188,6 +190,7 @@ def check(browser, address, out, archive, revision):
         pages = text(take("#report", "insert.pdf"))
         assert len(pages) == 2 and "1 added" in pages[0] and "B · Page 2" in pages[1]
         assert all(ref in pages[0] for ref in ("A2", "B3", "A3", "B4"))
+        assert "A / ORIGINAL" not in pages[1] and "The whole page" in pages[1]
         with pdfium.PdfDocument((out / "insert.pdf").read_bytes()) as pdf:
             color = pdf[1].render().to_pil().convert("RGB")
             # Look for the clay swatch in the original colors, outside the markup used for edits.
@@ -286,6 +289,7 @@ def main():
     with serve() as address:
         for browser in ("chrome", "firefox", "webkit"):
             check(browser, address, CHECKS / browser, archive, revision)
+    shutil.copyfile(CHECKS / "chrome" / "comparison.pdf", SITE / "price-report.pdf")
     for ext in ("json", "pdf"):
         shutil.copyfile(CHECKS / "chrome" / f"insert.{ext}", SITE / f"insert-report.{ext}")
 

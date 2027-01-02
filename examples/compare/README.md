@@ -107,7 +107,9 @@ the minimum permissions needed.
   paired canvas may have at most 5 million pixels and 6,000 per side.
   Use unlocked files.
 - `report.js` turns results and smaller JPEG previews into a PDF with
-  `fullbleed/browser`. Use **JSON** for filenames, sizes, counts and
+  Fullbleed. On a changed page the report shows the largest compact edit
+  side by side above the full-page view when one fits. A whole added or
+  removed page keeps its original colors. Use **JSON** for filenames, sizes, counts and
   pixel bounds. `number` is the row in the comparison. `originalPage` and
   `revisionPage` are the 1-based source pages, or `null` when absent.
   Reports contain visible content. Check before sharing.

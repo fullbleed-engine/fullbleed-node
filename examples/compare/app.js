@@ -2,7 +2,7 @@
 import { checkFile, fraction, maxPages, sizeLabel } from './compare.js';
 import { createRenderer } from './fullbleed/client.js';
 import { canvas, open, scaled } from './reader.js';
-import { inspect, pagePairs, release } from './raster.js';
+import { inspect, pagePairs, preview, release } from './raster.js';
 import { pageLabel } from './pairing.js';
 import { report, review, summary } from './report.js';
 import { estimate, css } from './estimate.js';
@@ -209,6 +209,13 @@ function addPage({ changes, result }, position) {
   id('pages').append(li);
 }
 
+async function encode(image, format) {
+  const blob = await new Promise(resolve => image.toBlob(resolve, 'image/' + format, .96));
+  image.width = 0;
+  if (!blob) throw Error('Could not prepare the report preview.');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
 async function scan(signal) {
   clearResults();
   cards();
@@ -237,17 +244,13 @@ async function scan(signal) {
       const current = await inspect(docs, position, tolerance, signal, canvas);
       try {
         signal.throwIfAborted();
-        const { result, changes } = current;
+        const { result } = current;
         results.push(result);
         addPage(current, position);
         if (result.status !== 'Same') {
-          const small = scaled(changes, 920);
-          const blob = await new Promise(resolve => small.toBlob(resolve, 'image/jpeg', .96));
-          small.width = 0;
-          if (!blob) throw Error('Could not prepare the report preview.');
-          const bytes = new Uint8Array(await blob.arrayBuffer());
+          const images = await preview(current, canvas, encode);
           signal.throwIfAborted();
-          previews.set(number, bytes);
+          previews.set(number, images);
         }
         if (!view || (view.result.status === 'Same' && result.status !== 'Same')) {
           release(view);

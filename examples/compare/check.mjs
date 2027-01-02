@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { renderPdf } from 'fullbleed';
 import { checkFile } from './compare.js';
-import { inspect, openPdf, pagePairs, release } from './raster.js';
+import { inspect, openPdf, pagePairs, preview, release } from './raster.js';
 import { report, review, summary } from './report.js';
 import { pageLabel } from './pairing.js';
 
@@ -32,11 +32,8 @@ async function load(path, signal, getDocument, resources) {
   }
 }
 
-function preview(image, createCanvas) {
-  const scale = Math.min(1, 920 / Math.max(image.width, image.height));
-  const small = createCanvas(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)));
-  small.getContext('2d').drawImage(image, 0, 0, small.width, small.height);
-  return new Uint8Array(small.toBuffer('image/jpeg', 96));
+function encode(image, format) {
+  return new Uint8Array(format === 'png' ? image.toBuffer('image/png') : image.toBuffer('image/jpeg', 96));
 }
 
 // Local rendering only. Use the PDF.js resources from this project's lockfile.
@@ -64,7 +61,9 @@ export async function check(paths, { pairing = 'content', tolerance = '16', out 
       const view = await inspect(docs, position, +tolerance, signal, createCanvas);
       try {
         pages.push(view.result);
-        if (out && view.result.status !== 'Same') images.set(position.number, preview(view.changes, createCanvas));
+        if (out && view.result.status !== 'Same') {
+          images.set(position.number, await preview(view, createCanvas, encode));
+        }
       } finally {
         release(view);
       }

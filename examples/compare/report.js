@@ -45,6 +45,9 @@ th { background: #eae9ff; padding: 6pt; }
 .note { font-size: 9pt; color: #52586c; }
 .detail { page-break-before: always; }
 .frame { padding: 8pt; border: 1pt solid #d8dbea; text-align: center; margin: 12pt 0; }
+.zoom { table-layout: fixed; }
+.zoom th { font-size: 8pt; color: #43379a; }
+.zoom td { border: .6pt solid #dcddeb; padding: 5pt; vertical-align: middle; }
 .rose { color: #b20f50; }
 .green { color: #00675d; }
 `;
@@ -73,8 +76,23 @@ export async function report(data, previews, render, signal) {
     Review visible content before sharing this report.</p>`;
   for (const page of edited) {
     const key = 'page-' + page.number + '.jpg';
-    assets[key] = previews.get(page.number);
-    const scale = Math.min(505 / page.width, 510 / page.height);
+    const { page: image, detail } = previews.get(page.number);
+    assets[key] = image;
+    let focus = '';
+    if (detail) {
+      const left = 'original-' + page.number + '.png';
+      const right = 'revision-' + page.number + '.png';
+      assets[left] = detail.original;
+      assets[right] = detail.revision;
+      focus = `<table class="zoom"><tr>
+        <th>A &nbsp; / &nbsp; ORIGINAL &nbsp; · &nbsp; PAGE ${page.originalPage}</th>
+        <th>B &nbsp; / &nbsp; REVISION &nbsp; · &nbsp; PAGE ${page.revisionPage}</th></tr>
+        <tr><td><img src="assets/${left}" style="width:${detail.width}pt"></td>
+        <td><img src="assets/${right}" style="width:${detail.width}pt"></td></tr></table>`;
+    }
+    const scale = Math.min(505 / page.width, (detail ? 381 : 510) / page.height);
+    const width = Math.max(1, Math.floor(page.width * scale));
+    const inset = Math.max(0, Math.floor((505 - width) / 2));
     const paired = page.original && page.revision;
     const note = paired
       ? '<b class="rose">Pink</b> shows lighter pixels in the revision. <b class="green">Teal</b> shows darker pixels or a color change of equal brightness.'
@@ -83,7 +101,8 @@ export async function report(data, previews, render, signal) {
       <p>Original &nbsp; ${sizeLabel(page.original)} &nbsp; &nbsp; Revision &nbsp; ${sizeLabel(page.revision)}</p>
       ${paired ? `<p>${page.changedPixels} changed pixel${page.changedPixels === 1 ? '' : 's'} &nbsp; / &nbsp;
       ${page.areas.length} highlighted area${page.areas.length === 1 ? '' : 's'}</p>` : ''}
-      <div class="frame"><img src="assets/${key}" style="width:${Math.max(1, Math.floor(page.width * scale))}pt"></div>
+      ${focus}
+      <div class="frame" style="margin-left:${inset}pt;margin-right:${inset}pt"><img src="assets/${key}" style="width:${width}pt"></div>
       <p class="note">${note}</p></section>`;
   }
   const expected = Math.ceil(pages.length / rows) + edited.length;

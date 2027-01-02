@@ -124,6 +124,38 @@ export async function inspect(docs, position, tolerance, signal, canvas) {
   }
 }
 
+// Keep the full-page mask, and put unmarked crops of the same area next
+// to each other in the PDF. Prefer the largest compact edit by pixel count.
+// Always bound both the stored preview size and the amount of report space.
+export async function preview(view, canvas, encode) {
+  const { result, changes } = view;
+  const scale = Math.min(1, 920 / Math.max(result.width, result.height));
+  const small = canvas(Math.max(1, Math.round(result.width * scale)), Math.max(1, Math.round(result.height * scale)));
+  small.getContext('2d').drawImage(changes, 0, 0, small.width, small.height);
+  const page = await encode(small, 'jpeg');
+  if (result.status !== 'Changed') return { page };
+  let box;
+  for (const area of result.areas) {
+    if (area.width <= 264 && area.height <= 68 && (!box || area.pixels > box.pixels)) box = area;
+  }
+  if (!box) return { page };
+  // Leave room for neighboring words when only a digit in a large
+  // heading changes. Include a nearby page edge if the edit still fits.
+  const w = Math.min(result.width, Math.max(184, box.width + 68, Math.min(310, box.height * 13)));
+  const h = Math.min(result.height, Math.max(50, box.height + 30));
+  let x = Math.min(result.width - w, Math.max(0, Math.round(box.x + (box.width - w) / 2)));
+  if (result.width - w - x < w * .4 && box.x >= result.width - w + 12) x = result.width - w;
+  else if (x < w * .4 && box.x + box.width <= w - 12) x = 0;
+  const y = Math.min(result.height - h, Math.max(0, Math.round(box.y + (box.height - h) / 2)));
+  const detail = { width: Math.max(1, Math.floor(Math.min(240, 66 * w / h))) };
+  for (const name of ['original', 'revision']) {
+    const crop = canvas(w, h);
+    crop.getContext('2d').drawImage(view[name], x, y, w, h, 0, 0, w, h);
+    detail[name] = await encode(crop, 'png');
+  }
+  return { page, detail };
+}
+
 export function release(view) {
   if (view) for (const key of ['original', 'revision', 'changes']) view[key].width = 0;
 }
