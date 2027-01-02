@@ -6,6 +6,7 @@ compiled to WebAssembly and four font faces. MIT licensed.
 
 [Open an invoice PDF](https://docs.fullbleed.dev/assets/node/invoice.pdf) ·
 [Try the playground](https://docs.fullbleed.dev/playground/) ·
+[Free PDF tools](https://docs.fullbleed.dev/tools/) ·
 [Local HTML files](#print-a-local-html-file) ·
 [Browser download](#download-an-element-as-a-pdf) ·
 [Filled forms](#save-a-filled-html-form-as-a-pdf) ·
