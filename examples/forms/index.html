@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Edit a bike repair form and save the answers as a searchable PDF in your browser. Download the working HTML, CSS and JavaScript to use offline.">
+  <title>Save a filled HTML form as a PDF · Fullbleed</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316273d'/%3E%3Cpath d='M7 9h12l6 6v10H7z' fill='%23ff7650'/%3E%3Cpath d='M19 9v6h6' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="screen.css">
+  <style id="print" media="print">{{PRINT_CSS}}</style>
+  <script defer src="fullbleed.js" integrity="{{INTEGRITY}}"></script>
+  <script defer src="ticket.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="https://fullbleed.dev/"><svg width="25" height="25" viewBox="0 0 28 28" aria-hidden="true">
+      <path fill="#f36b3d" d="M2 7h15l8 8v12H2z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M7 21V2h12l7 7v12zM18 2v8h8"/>
+    </svg>Fullbleed</a>
+    <nav aria-label="Resources">
+      <a href="https://github.com/fullbleed-engine/fullbleed-node/blob/main/docs/download.md#save-a-filled-form">Field guide</a>
+      <a class="online" href="repair-ticket.zip" download>Offline starter ↓</a>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="title" class="editor">
+      <p class="eyebrow">HTML forms to PDF</p>
+      <h1 id="title">Repair ticket</h1>
+      <p class="intro">Edit the form to update the printed ticket. Everything runs in this browser.</p>
+      <form id="ticket" autocomplete="off">
+        <div class="paper mast">
+          <table><tr>
+            <td><div class="wordmark">Chainline</div><div class="sub">CYCLE WORKSHOP</div></td>
+            <td class="art">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 86" width="150" height="81" aria-hidden="true">
+                <g fill="none" stroke="#fff6e6" stroke-width="4">
+                  <circle cx="32" cy="55" r="26"/><circle cx="128" cy="55" r="26"/>
+                </g>
+                <g fill="none" stroke="#ff8559" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M32 55L54 19H109L73 55H32ZM73 55L48 9M39 9H57M128 55L104 6H121Q134 6 132 14Q131 19 124 19"/>
+                  <circle cx="73" cy="55" r="7" fill="#16273d"/>
+                </g>
+              </svg>
+            </td>
+          </tr></table>
+        </div>
+        <div class="sheet">
+          <div class="paper reference">REPAIR TICKET &nbsp; / &nbsp; CL-0482</div>
+          <div class="bike field">
+            <label for="bike">Bike</label>
+            <input id="bike" data-fullbleed-value value="Alpine Road 54" required maxlength="26">
+          </div>
+          <table class="choices" role="presentation"><tr>
+            <td class="field">
+              <label for="service">Service</label>
+              <select id="service" data-fullbleed-value>
+                <option value="annual">Annual tune-up</option>
+                <option value="brakes">Brake service</option>
+                <option value="wheels">Wheel repair</option>
+              </select>
+            </td>
+            <td class="field">
+              <label for="pickup">Pickup</label>
+              <select id="pickup" data-fullbleed-value>
+                <option value="fri">Friday, 4–6 pm</option>
+                <option value="sat">Saturday, 10–1</option>
+                <option value="sun">Sunday, 1–3 pm</option>
+              </select>
+            </td>
+          </tr></table>
+          <div class="field notes">
+            <label for="notes">Work requested</label>
+            <div class="lines"><textarea id="notes" data-fullbleed-value rows="3" maxlength="120">Replace the rear brake pads.
+Check the chain and adjust the gears.</textarea></div>
+          </div>
+          <div class="parts">
+            <label for="parts">Return replaced parts</label>
+            <input id="parts" type="checkbox" data-fullbleed-value checked>
+          </div>
+          <div class="paper foot">Bring this ticket to the workshop at pickup.</div>
+          <div class="field internal" data-fullbleed-skip>
+            <label for="staff">Shop note <small>Excluded from PDF</small></label>
+            <input id="staff" value="Rack C · blue tag" maxlength="72">
+          </div>
+        </div>
+      </form>
+      <div class="actions">
+        <button id="save" type="button" disabled>Download PDF <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4"/></svg></button>
+        <button id="reset" type="reset" form="ticket">Reset form</button>
+      </div>
+      <noscript>Enable JavaScript to create the PDF.</noscript>
+      <p id="status" role="status">Preparing the first page…</p>
+    </section>
+    <section class="preview" aria-labelledby="proof">
+      <h2 id="proof">PDF preview <span>A5 &nbsp; / &nbsp; 148 × 210 mm</span></h2>
+      <div id="pages" aria-busy="true"></div>
+    </section>
+  </main>
+  <footer><span>Answers print as searchable text.</span><a href="NOTICES.txt">Open source notices</a></footer>
+</body>
+</html>

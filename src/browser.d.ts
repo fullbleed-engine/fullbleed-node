@@ -40,6 +40,8 @@ export interface ElementOptions extends Pick<BrowserRenderOptions, 'assets' | 'c
   copyStyles?: boolean;
   /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
   copyCanvas?: boolean;
+  /** Print current values of controls marked data-fullbleed-value as text. Defaults to false. */
+  copyFormValues?: boolean;
 }
 /** Snapshot an HTML element for renderPdf. Print CSS follows any copied rules. */
 export function prepareElement(element: HTMLElement, options?: ElementOptions):

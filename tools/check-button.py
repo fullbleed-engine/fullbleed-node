@@ -219,6 +219,95 @@ def check_canvas(page, button, out, remote_image):
     return hashlib.sha256(dest.read_bytes()).hexdigest()
 
 
+def check_fields(page, button, out):
+    page.evaluate(r"""() => {
+      const form = document.createElement('form');
+      form.id = 'work-order';
+      form.innerHTML = `
+        <p>Bike <input data-fullbleed-value value="Original" name="Private"></p>
+        <p>Notes <textarea data-fullbleed-value>Original</textarea></p>
+        <p>Parts <select multiple data-fullbleed-value>
+          <option selected>Original</option>
+          <option value="Private" label="Bell">Private</option>
+          <option selected hidden>Private</option>
+          <option selected style="display:none">Private</option>
+          <optgroup data-fullbleed-skip label="Private"><option selected>Private</option></optgroup>
+          <option selected>Lock</option>
+        </select></p>
+        <p>Paid <input type="checkbox" data-fullbleed-value></p>
+        <p>Hold <input type="radio" value="Private" data-fullbleed-value></p>
+        <input value="Private"><input data-fullbleed-value="false" value="Private">
+        <input hidden data-fullbleed-value value="Private">
+        <div style="display:none"><textarea data-fullbleed-value>Private</textarea></div>
+        <div data-fullbleed-skip><input data-fullbleed-value value="Private"></div>
+        <datalist><option>Private</option></datalist>
+        <button>Private</button>`;
+      for (const type of ['file', 'hidden', 'button', 'submit', 'reset', 'password', 'invalid']) {
+        form.insertAdjacentHTML('beforeend', `<input data-fullbleed-value type="${type}" value="Private">`);
+      }
+      for (const name of ['one-time-code','section-order BILLING CC-number','current-password','new-password']) {
+        form.insertAdjacentHTML('beforeend', `<input data-fullbleed-value autocomplete="${name}" value="Private">`);
+      }
+      // A named control shadows ordinary form property access.
+      for (const name of ['lastElementChild', 'children', 'matches', 'classList', 'ownerDocument']) {
+        form.insertAdjacentHTML('beforeend', `<input name="${name}" value="Private">`);
+      }
+      form.insertAdjacentHTML('beforeend', '<textarea>Private</textarea>');
+      document.body.append(form);
+      const [bike, notes, parts, paid] = form.elements;
+      bike.value = 'Road 51';
+      notes.value = 'First & last\n<img src=x>';
+      parts.options[0].selected = false;
+      parts.options[1].selected = true;
+      paid.indeterminate = true;
+      const initial = form.outerHTML;
+      const capture = Fullbleed.prepareElement;
+      const options = { copyFormValues: true };
+      for (const config of [{}, {copyStyles:true}, {copyFormValues:false}]) {
+        const {html} = capture(form, config);
+        if (/Road 51|Original|first|fullbleed-value/i.test(html)) throw Error('Unexpected value');
+      }
+      for (const [el, config] of [[form, {copyFormValues: 'true'}], [form.cloneNode(true), options],
+                                  [document.createElement('template'), options]]) {
+        try { capture(el, config); throw Error('Expected a validation error'); }
+        catch (e) { if (e.code !== 'INVALID_INPUT') throw e; }
+      }
+      for (const copyStyles of [true, false]) {
+        const {html} = capture(form, {...options, copyStyles});
+        const result = document.createElement('template');
+        result.innerHTML = html;
+        const texts = Array.from(result.content.querySelectorAll('span.fullbleed-value'), s => s.textContent);
+        if (form.outerHTML !== initial || /Private|Original/.test(html) ||
+            result.content.querySelector('input,textarea,select,img') ||
+            !result.content.querySelector('br') ||
+            texts.join('|') !== 'Road 51|First & last<img src=x>|Bell, Lock|Mixed|No') {
+          throw Error('Unexpected form snapshot ' + html);
+        }
+      }
+      const trigger = document.querySelector('button[data-fullbleed]');
+      trigger.dataset.fullbleed = form.id;
+      trigger.dataset.fullbleedCopyFormValues = '';
+      trigger.dataset.fullbleedFile = 'work-order.pdf';
+      trigger.click();
+      bike.value = 'Road 52';
+      paid.indeterminate = false;
+      paid.checked = true;
+    }""")
+    expect(page.get_by_role('status')).to_contain_text('document changed', timeout=60000)
+    with page.expect_download() as event:
+        button.click()
+    assert event.value.suggested_filename == 'work-order.pdf'
+    dest = out / 'work-order.pdf'
+    event.value.save_as(dest)
+    sheet, = PdfReader(dest).pages
+    text = ' '.join(sheet.extract_text().split())
+    assert all(t in text for t in ('Road 52', 'First & last', '<img src=x>', 'Bell, Lock', 'Yes', 'No')), text
+    assert all(t not in text for t in ('Original', 'Private', 'Road 51', 'Mixed')), text
+    with pdfium.PdfDocument(dest) as pdf:
+        pdf[0].render(scale=2).to_pil().save(dest.with_suffix('.png'))
+    return hashlib.sha256(dest.read_bytes()).hexdigest()
+
+
 def check(browser, package, out):
     build = json.loads((package / 'dist/build.json').read_text('utf8'))
     version = json.loads((ROOT / 'package.json').read_text('utf8'))['version']
@@ -278,11 +367,13 @@ def check(browser, package, out):
             with server(picture, []) as remote:
                 chart = check_canvas(page, page.locator('button[data-fullbleed]'), out, remote + '/plot.png')
             assert not errors and len(downloads) == 3, (errors, downloads)
+            form = check_fields(page, page.locator('button[data-fullbleed]'), out)
+            assert not errors and len(downloads) == 4, (errors, downloads)
             assert [r[0] for r in pages] == ['/order']
             assert all(k in assets and not cookie and not ref for k, cookie, ref in requests)
             result = dict(styledPdfSha256=styled, browser=browser, browserVersion=engine.version, version=version,
                           integrity=integrity, bytes=len(script), assets=sorted(assets),
-                          pdfSha256=receipt, chartSha256=chart, rejectedCorruptFont=True, ok=True)
+                          pdfSha256=receipt, chartSha256=chart, formSha256=form, rejectedCorruptFont=True, ok=True)
             engine.close()
             return result
 

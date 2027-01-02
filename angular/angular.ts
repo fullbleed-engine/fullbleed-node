@@ -12,6 +12,8 @@ export interface FullbleedOptions extends Omit<BrowserRenderOptions, 'html' | 's
   copyStyles?: boolean;
   /** Include canvas pixels as inline PNGs from a mounted element. Defaults to false. */
   copyCanvas?: boolean;
+  /** Print current values of controls marked data-fullbleed-value as text. Defaults to false. */
+  copyFormValues?: boolean;
 }
 
 /** Print a mounted element from a button. No DOM or worker access during SSR. */

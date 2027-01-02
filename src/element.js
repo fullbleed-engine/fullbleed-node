@@ -62,11 +62,71 @@ function replaceCanvas(source, target, style, invalid) {
   target.replaceWith(image);
 }
 
+const fields = 'input,textarea,select';
+const printableTypes = new Set([
+  'text', 'search', 'email', 'tel', 'url', 'number', 'range', 'color',
+  'date', 'time', 'datetime-local', 'month', 'week', 'checkbox', 'radio',
+]);
+const sensitive = /(?:^|\s)(?:cc-\S+|current-password|new-password|one-time-code)(?:\s|$)/i;
+
+function hiddenStyle(style) {
+  return style.display === 'none' || style.visibility === 'hidden' ||
+    style.visibility === 'collapse' || style.contentVisibility === 'hidden';
+}
+
+function printableOption(option) {
+  if (option.closest('[hidden],[data-fullbleed-skip],[data-fullbleed-status]')) return false;
+  const group = option.parentElement;
+  return !hiddenStyle(getComputedStyle(option)) &&
+    (!(group instanceof HTMLOptGroupElement) || !hiddenStyle(getComputedStyle(group)));
+}
+
+// The caller must opt in AND mark each field. Never serialize a control's
+// attributes, option IDs, default contents or markup into a replacement.
+function replaceField(source, target) {
+  const marker = source.getAttribute('data-fullbleed-value');
+  if ((marker !== '' && marker !== 'true') || sensitive.test(source.getAttribute('autocomplete') || '')) {
+    target.remove();
+    return;
+  }
+
+  let text;
+  if (source instanceof HTMLInputElement) {
+    const type = (source.getAttribute('type') || 'text').toLowerCase();
+    if (!printableTypes.has(type) || source.type !== type) {
+      target.remove();
+      return;
+    }
+    if (type === 'checkbox' && source.indeterminate) text = 'Mixed';
+    else if (type === 'checkbox' || type === 'radio') text = source.checked ? 'Yes' : 'No';
+    else text = source.value;
+  } else if (source instanceof HTMLSelectElement) {
+    text = Array.from(source.selectedOptions)
+      .filter(printableOption)
+      .map(option => option.label).join(', ');
+  } else if (source instanceof HTMLTextAreaElement) {
+    text = source.value;
+  } else {
+    target.remove();
+    return;
+  }
+
+  const doc = target.ownerDocument;
+  const span = doc.createElement('span');
+  span.className = 'fullbleed-value';
+  for (const line of text.split(/\r\n?|\n/)) {
+    if (span.hasChildNodes()) span.append(doc.createElement('br'));
+    span.append(doc.createTextNode(line));
+  }
+  target.replaceWith(span);
+}
+
 // Walk the live tree and its inert clone in lockstep. Do not read styles from
 // an omitted subtree or perform layout-affecting writes to the source.
 function snapshotTree(element, clone, omit, invalid, copyStyles) {
-  if (!element.isConnected || element.ownerDocument !== document || element instanceof HTMLTemplateElement) {
-    invalid('Copying styles or canvases requires a mounted HTML element in this document.');
+  if (!Reflect.get(Node.prototype, 'isConnected', element) || Reflect.get(Node.prototype, 'ownerDocument', element) !== document ||
+      element instanceof HTMLTemplateElement) {
+    invalid('Copying styles, canvases or form values requires a mounted HTML element in this document.');
   }
   // Classes keep visually distinct cells distinct even on engine versions
   // that cache table styles by tag and class. Preserve all author classes.
@@ -77,21 +137,24 @@ function snapshotTree(element, clone, omit, invalid, copyStyles) {
   const pending = [[element, clone]];
   while (pending.length) {
     const [source, target] = pending.pop();
-    if (source.matches(omit)) {
-      target.remove();
+    if (Element.prototype.matches.call(source, omit)) {
+      Element.prototype.remove.call(target);
       continue;
     }
     const style = getComputedStyle(source);
-    if (style.display === 'none' || style.visibility === 'hidden' ||
-        style.visibility === 'collapse' || style.contentVisibility === 'hidden') {
+    if (hiddenStyle(style)) {
       if (source === element) invalid('Choose a visible element to print.');
-      target.remove();
+      Element.prototype.remove.call(target);
+      continue;
+    }
+    if (Element.prototype.matches.call(source, fields)) {
+      replaceField(source, target);
       continue;
     }
     if (copyStyles && source instanceof HTMLElement) {
       const css = declarations(style);
       if (!rules.has(css)) rules.set(css, `fullbleed-print-${rules.size}`);
-      target.classList.add(rules.get(css));
+      Reflect.get(Element.prototype, 'classList', target).add(rules.get(css));
     }
     if (source instanceof HTMLCanvasElement) {
       if (!source.width || !source.height) invalid('Give the canvas a nonzero width and height before printing.');
@@ -100,13 +163,12 @@ function snapshotTree(element, clone, omit, invalid, copyStyles) {
       replaceCanvas(source, target, style, invalid);
       continue;
     }
-    let child = source.lastElementChild;
-    let copy = target.lastElementChild;
-    while (child) {
-      pending.push([child, copy]);
-      child = child.previousElementSibling;
-      copy = copy.previousElementSibling;
-    }
+    // Named controls can shadow form.children, form.lastElementChild and
+    // even form.matches. Read the DOM directly so no sibling escapes filtering.
+    const children = Reflect.get(Element.prototype, 'children', source);
+    const copies = Reflect.get(Element.prototype, 'children', target);
+    if (children.length !== copies.length) invalid('The document changed while copying.');
+    for (let i = children.length - 1; i >= 0; i--) pending.push([children[i], copies[i]]);
   }
   return Array.from(rules, ([css, name]) => `.${name}{${css}}\n`).join('');
 }
@@ -117,10 +179,11 @@ export function elementTools(invalid) {
   // Import directly into the inert template document so copying an image or a
   // custom element cannot cause a request or execute a component constructor.
   const excluded = '[hidden],[data-fullbleed-skip],[data-fullbleed-status],script,style,link,base,meta,iframe,embed,object,' +
-    'noscript,template,button,input,textarea,select,audio,video,source,track';
-  function prepareElement(element, { assets, css = '', copyStyles = false, copyCanvas = false } = {}) {
+    'noscript,template,button,datalist,audio,video,source,track';
+  function prepareElement(element, { assets, css = '', copyStyles = false, copyCanvas = false, copyFormValues = false } = {}) {
     if (typeof copyCanvas !== 'boolean') invalid('copyCanvas must be a boolean.');
-    const omit = copyCanvas ? excluded : excluded + ',canvas';
+    if (typeof copyFormValues !== 'boolean') invalid('copyFormValues must be a boolean.');
+    const omit = excluded + (copyCanvas ? '' : ',canvas') + (copyFormValues ? '' : ',' + fields);
     if (typeof copyStyles !== 'boolean') invalid('copyStyles must be a boolean.');
     if (typeof css !== 'string') invalid('css must be a string.');
     if (typeof HTMLElement === 'undefined' || !(element instanceof HTMLElement) || element === document.documentElement ||
@@ -128,12 +191,12 @@ export function elementTools(invalid) {
     const template = document.createElement('template');
     const fragment = template.content;
     const isTemplate = element instanceof HTMLTemplateElement;
-    if (!isTemplate && element.matches(omit)) invalid('Choose a printable element.');
+    if (!isTemplate && Element.prototype.matches.call(element, omit)) invalid('Choose a printable element.');
     const node = fragment.ownerDocument.importNode(isTemplate ? element.content : element, true);
     fragment.append(node);
-    if (copyStyles || copyCanvas) css = snapshotTree(element, node, omit, invalid, copyStyles) + css;
+    if (copyStyles || copyCanvas || copyFormValues) css = snapshotTree(element, node, omit, invalid, copyStyles) + css;
     else {
-      for (const el of fragment.querySelectorAll(omit)) el.remove();
+      for (const el of fragment.querySelectorAll(omit)) Element.prototype.remove.call(el);
     }
     for (const img of fragment.querySelectorAll('img')) {
       const src = img.getAttribute('src') || '';

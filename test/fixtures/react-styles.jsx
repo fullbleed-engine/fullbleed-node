@@ -7,9 +7,9 @@ import { PdfDownloadButton, usePdf } from 'fullbleed/react';
 const css = '@page { size: 300pt 180pt; margin: 0 } body { margin: 0 } .price { color: #fff }';
 function Sample() {
   const ref = useRef(null);
-  const { render } = usePdf(ref, { css, copyStyles: true, copyCanvas: true });
+  const { render } = usePdf(ref, { css, copyStyles: true, copyCanvas: true, copyFormValues: true });
   async function compare() {
-    const job = prepareElement(ref.current, { css, copyStyles: true, copyCanvas: true });
+    const job = prepareElement(ref.current, { css, copyStyles: true, copyCanvas: true, copyFormValues: true });
     const result = await render();
     if (result) window.example = { job, pdf: Array.from(result.pdf) };
   }
@@ -21,8 +21,9 @@ function Sample() {
     `}</style>
     <article ref={ref} className="receipt">Canvas print
       <div className="price">$45.00</div><canvas width="72" height="12" /><span data-fullbleed-skip="">Internal</span>
+      <input data-fullbleed-value="" defaultValue="Draft" />
     </article>
-    <PdfDownloadButton targetRef={ref} copyStyles copyCanvas css={css} fileName="order.pdf" />
+    <PdfDownloadButton targetRef={ref} copyStyles copyCanvas copyFormValues css={css} fileName="order.pdf" />
     <button onClick={compare}>Check hook</button>
   </>;
 }

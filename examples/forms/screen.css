@@ -1,0 +1,62 @@
+* { box-sizing: border-box }
+:root { font-family: Inter, system-ui, sans-serif; color: #16273d; background: #fcfbf7; line-height: 1.5 }
+body { margin: 0 auto; max-width: 1170px; padding: 0 4vw }
+a { color: inherit; text-underline-offset: 4px }
+a:hover, #reset:hover { color: #ab3d1c }
+.top, nav, .brand, h2, footer, .parts, .actions, #save { display: flex; align-items: center }
+.top, h2, footer { justify-content: space-between }
+.top { padding: 21px 0; border-bottom: 1px solid #d7d8d3 }
+.brand { gap: 9px; font-size: 20px; font-weight: 800; letter-spacing: -.04em; text-decoration: none }
+nav { gap: 24px; font-size: 14px; font-weight: 600 }
+main { display: grid; grid-template-columns: 42fr 52fr; gap: 6%; padding: 32px 0 }
+.editor { min-width: 0; padding: 14px 0 0 }
+.eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: 12px; font-weight: 800; color: #a13816; margin: 0 0 6px }
+h1 { font-size: clamp(36px,4vw,50px); line-height: 1.1; letter-spacing: -.055em; margin: 0 }
+.intro { color: #48596b; max-width: 43ch; margin: 12px 0 24px }
+label { display: block; font-size: 14px; font-weight: 650 }
+input, select, textarea, button { font: inherit; color: inherit }
+.field :is(input,textarea,select) { display: block; width: 100%; min-width: 0; border: 1px solid #aab4bd; margin-top: 6px; border-radius: 7px; padding: 9px 11px; background: #fff }
+select { height: 44px }
+textarea { resize: vertical; min-height: 88px }
+:focus-visible { outline: 3px solid #1367ad; outline-offset: 3px }
+.choices { table-layout: fixed; margin: 17px 0; width: 100%; border-collapse: collapse }
+td { padding: 0 }
+.choices td:first-child { padding-right: 8px }
+.choices td:last-child { padding-left: 8px }
+.parts { margin: 17px 0 21px; gap: 9px }
+.parts input { order: -1; width: 19px; height: 19px; margin: 0; accent-color: #16273d }
+.parts label, button { cursor: pointer }
+.internal { padding: 14px 0 0; border-top: 1px dashed #aab4bd }
+small { color: #526474; font-size: 12px; font-weight: 450; margin-left: 8px }
+.actions { margin-top: 23px; gap: 22px }
+button { border: none; background: none; padding: 0; font-size: 15px; font-weight: 650 }
+#save { justify-content: center; padding: 13px 21px; border-radius: 8px; background: #16273d; color: white; gap: 16px }
+#save:disabled { opacity: .55; cursor: wait }
+#save:enabled:hover { background: #2b4866 }
+#reset { text-decoration: underline; text-underline-offset: 4px }
+#status, footer { font-size: 13px; color: #506072 }
+#status { min-height: 1.5em; margin: 10px 0 0 }
+.preview { background: #e8eae7; align-self: start; padding: 22px 7% 35px; border: 1px solid #d7dcd9; border-radius: 13px }
+h2 { margin: 0 auto 18px; font-size: 15px }
+h2 span { color: #495a6a; font-size: 12px; font-weight: 500 }
+#pages { display: grid; gap: 20px }
+#pages:empty::after, #pages img { display: block; width: 100%; aspect-ratio: 148/210; background: #fff; box-shadow: 0 10px 26px #182d431a,0 1px 4px #182d4326 }
+#pages:empty::after { content: '' }
+footer { padding: 19px 0 32px; border-top: 1px solid #d7d8d3 }
+/* These details belong on paper. Live snapshots omit display:none subtrees. */
+.paper { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.offline .online { display: none }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; padding: 18px 0; gap: 18px }
+  body { max-width: 630px; padding: 0 18px }
+  .preview { padding: 16px 5% 22px }
+}
+@media (max-width: 480px) {
+  .brand { font-size: 17px; gap: 5px }
+  nav { gap: 11px; font-size: 12px }
+  .top { flex-wrap: wrap; gap: 9px; padding: 15px 0 }
+  .choices, .choices tr, .choices td, .choices tbody { display: block }
+  .choices td:first-child { margin-bottom: 17px; padding-right: 0 }
+  .choices td:last-child { padding-left: 0 }
+  .actions, footer { flex-wrap: wrap; gap: 14px }
+}

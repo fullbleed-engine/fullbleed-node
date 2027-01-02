@@ -115,7 +115,8 @@ def check_copied_styles(page, address, public, out):
     page.goto(address + 'styles.html')
     button = page.get_by_role('button', name='Download PDF')
     expect(button).to_be_enabled()
-    assert not button.evaluate("btn => btn.hasAttribute('copystyles') || btn.hasAttribute('copycanvas')")
+    assert not button.evaluate("btn => btn.hasAttribute('copystyles') || btn.hasAttribute('copycanvas') || btn.hasAttribute('copyformvalues')")
+    page.locator('input').fill('Bay 19')
     page.locator('canvas').evaluate("c => c.getContext('2d').fillRect(0, 0, c.width, c.height)")
     button.evaluate("""btn => {
       btn.click();
@@ -135,6 +136,7 @@ def check_copied_styles(page, address, public, out):
     assert image.image.size == (72, 12)
     assert path.read_bytes() == bytes(page.evaluate('window.example.pdf'))
     text = PdfReader(path).pages[0].extract_text()
+    assert 'Bay 19' in text and 'Draft' not in text
     assert 'Canvas print' in text and '$45.00' in text and 'Internal' not in text
     # Apply the browser snapshot directly through the installed Node API.
     script = """

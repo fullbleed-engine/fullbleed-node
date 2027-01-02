@@ -2,12 +2,14 @@ import { createRenderer, prepareElement, FullbleedError, version, engineVersion 
 
 const renderer = createRenderer({ assetBaseUrl: new URL('/fullbleed/', location.href) });
 const card = document.createElement('article');
-const design = prepareElement(card, { copyStyles: true, copyCanvas: true, css: '@page { size: A5 }' });
+const design = prepareElement(card, { copyStyles: true, copyCanvas: true, copyFormValues: true, css: '@page { size: A5 }' });
 renderer.renderPdf({ ...design, previewDpi: 96 });
 // @ts-expect-error Style copying is opt-in with a boolean.
 prepareElement(card, { copyStyles: 'yes' });
 // @ts-expect-error Canvas pixels require an explicit boolean.
 prepareElement(card, { copyCanvas: 'false' });
+// @ts-expect-error opt in explicitly
+prepareElement(card, { copyFormValues: 'false' });
 renderer.renderPdf({ html: 'Named font', fonts: [{ name: 'brand.ttf', data: new Uint8Array([1]) }] });
 // @ts-expect-error Named font data must be bytes.
 renderer.renderPdf({ html: 'Named font', fonts: [{ name: 'brand.ttf', data: 'file contents' }] });
@@ -39,7 +41,7 @@ void renderer.renderPdf(prepareMarkdown('Notes', { paper: 'Letter', theme: 'stud
 
 import { downloadPdf, renderElement, renderPdf as renderHtml, getNoticesUrl, type DownloadOptions } from 'fullbleed/download';
 
-const opts: DownloadOptions = { copyStyles: true, copyCanvas: true, fileName: 'receipt.pdf', signal: new AbortController().signal };
+const opts: DownloadOptions = { copyStyles: true, copyCanvas: true, copyFormValues: true, fileName: 'receipt.pdf', signal: new AbortController().signal };
 const receipt = document.createElement('article');
 const downloadBytes: Uint8Array = (await downloadPdf(receipt, opts)).pdf;
 const pageCount: number = (await renderElement(receipt, { previewDpi: 96 })).pages;

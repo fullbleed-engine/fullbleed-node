@@ -34,6 +34,7 @@ def check(page, url, output):
 
     save = button('Save')
     expect(save).to_be_visible()
+    page.locator('input').fill('Bay 19')
     page.locator('canvas').evaluate("c => c.getContext('2d').fillRect(0, 0, c.width, c.height)")
     assert not any('/fullbleed/' in address for address in requests)
 
@@ -83,7 +84,7 @@ def check(page, url, output):
     assert image.image.size == (84, 14)
     assert (sheet.mediabox.width, sheet.mediabox.height) == (288, 432)
     text = ' '.join(sheet.extract_text().split())
-    assert text == 'Invoice 53 Paid in full', text
+    assert text == 'Invoice 53 Paid in full Bay 19', text
     with pdfium.PdfDocument(dest) as pdf:
         pdf[0].render(scale=1.5).to_pil().save(output / 'receipt.png')
     report = {'ok': True, 'text': text, 'sha256': sha256(dest.read_bytes()).hexdigest(),

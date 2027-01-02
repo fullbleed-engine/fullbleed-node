@@ -65,6 +65,7 @@ def check(browser, mode, url, dest):
         assert run('editor-stale') == 'DOCUMENT_CHANGED'
         assert run('quill-stale') == 'DOCUMENT_CHANGED'
         assert run('canvas-stale') == 'DOCUMENT_CHANGED'
+        assert run('form-stale') == 'DOCUMENT_CHANGED'
         assert not downloads
         assert run('bytes') == [1, 0, '37,80,68,70,45']
         html = run('html')
@@ -121,7 +122,18 @@ def check(browser, mode, url, dest):
         assert 'Session 04' in sheet.extract_text()
         assert abs(sheet.mediabox.width - 612) < .1 and abs(sheet.mediabox.height - 792) < .1
         assert len(downloads) == 4 and not errors and not external, (errors, external)
-        return {'pdf': digest(pdf.read_bytes()), 'preview': digest(png), 'chart': digest(chart.read_bytes())}
+        with page.expect_download(timeout=30_000) as received:
+            assert run('form') == 1
+        assert received.value.suggested_filename == 'form.pdf'
+        form = dest / (mode + '-form.pdf')
+        received.value.save_as(form)
+        sheet, = PdfReader(form).pages
+        text = ' '.join(sheet.extract_text().split())
+        assert all(t in text for t in ('Orbit 42', 'Saturday', 'A & B', '<care>', 'Yes')), text
+        assert all(t not in text for t in ('Original', 'Code', 'Private')), text
+        assert len(downloads) == 5 and not errors and not external, (errors, external)
+        return {'pdf': digest(pdf.read_bytes()), 'preview': digest(png), 'chart': digest(chart.read_bytes()),
+                'form': digest(form.read_bytes())}
     finally:
         if errors:
             print(errors)

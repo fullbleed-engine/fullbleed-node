@@ -16,7 +16,7 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(ROOT.parent / "markdown"))
 from pinned import PACKAGES, fetch, member
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 def inputs(work: Path) -> None:
