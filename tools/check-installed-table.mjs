@@ -40,8 +40,30 @@ assert.equal(result.missingGlyphs, 0);
 assert.equal(result.pages, 4);
 assert.equal(result.pages, result.previews.length);
 progress('four previews checked');
+// Two Linux runs stopped between the preview check and the second PDF
+// comparison. Record what this process observed without logging row data
+// or changing the worker's error handling. See issue #7.
 const changed = rows.map(row => ({ ...row, privateCost: 'DIFFERENT' }));
-assert.equal(hash(result.pdf), hash((await require('fullbleed').renderTablePdf(changed, options)).pdf));
+const previewHash = hash(result.pdf);
+progress('preview PDF hashed');
+const common = require('fullbleed');
+progress('CommonJS entry loaded');
+function observe(worker) {
+  progress('CommonJS worker created');
+  worker.once('online', () => progress('CommonJS worker online'));
+  worker.once('message', () => progress('CommonJS worker replied'));
+  worker.once('exit', code => progress('CommonJS worker exited ' + code));
+}
+process.once('worker', observe);
+try {
+  const pending = common.renderTablePdf(changed, options);
+  progress('CommonJS render submitted');
+  const plain = await pending;
+  progress('CommonJS render resolved');
+  assert.equal(previewHash, hash(plain.pdf));
+} finally {
+  process.off('worker', observe);
+}
 progress('CommonJS PDF matched');
 assert.equal(hash(result.pdf), hash((await renderPdf(input)).pdf));
 progress('direct PDF matched');
